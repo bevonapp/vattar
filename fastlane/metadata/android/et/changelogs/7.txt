@@ -1,0 +1,3 @@
+• Valikuline Shelly Cloud kaugjuurdepääs (Seaded → Kaugjuurdepääs) arvestite vaatamiseks ja PDF-arvete loomiseks kodust eemal
+• Automaatne kohalik Wi-Fi prioriteet koos Shelly Cloud varuühenduse ja Wi-Fi / Pilv märgisega
+• Ametlik Gradle 8.10.2 wrapper F-Droidi ehituste jaoks

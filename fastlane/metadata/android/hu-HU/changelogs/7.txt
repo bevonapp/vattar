@@ -1,0 +1,3 @@
+• Opcionális Shelly Cloud távoli elérés mérők ellenőrzéséhez és PDF-számlák készítéséhez távolról
+• Automatikus helyi Wi-Fi prioritás zökkenőmentes felhő-tartalékkal
+• Hivatalos Gradle 8.10.2 wrapper F-Droidhoz

@@ -1,0 +1,3 @@
+• Optionaler Shelly Cloud Fernzugriff für Zählerstände und PDF-Rechnungen unterwegs
+• Automatische lokale WLAN-Priorität mit nahtlosem Cloud-Fallback und WLAN/Cloud-Anzeige
+• Offizieller Gradle 8.10.2 Wrapper für F-Droid

@@ -1,0 +1,3 @@
+• Valgfri Shelly Cloud-fjernadgang til målere og PDF-fakturaer uden for hjemmet
+• Automatisk lokal Wi-Fi-prioritet med sømløs Cloud-reserve
+• Officiel Gradle 8.10.2-wrapper til F-Droid

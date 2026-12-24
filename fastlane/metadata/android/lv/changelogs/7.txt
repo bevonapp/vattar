@@ -1,0 +1,3 @@
+• Neobligāta Shelly Cloud attālinātā piekļuve skaitītājiem un PDF rēķiniem ārpus mājas
+• Automātiska vietējā Wi-Fi prioritāte ar Shelly Cloud rezerves savienojumu
+• Oficiālais Gradle 8.10.2 F-Droid būvējumiem

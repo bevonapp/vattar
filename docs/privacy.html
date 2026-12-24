@@ -42,8 +42,9 @@
     <h2>2. Local-Only Storage</h2>
     <p>
       All optional settings you enter (bidding zone, grid tariff package, supplier margin, optional fixed
-      monthly fees, custom meter names, or optional invoice header details such as sender/recipient name and IBAN)
-      are stored exclusively on your device. Vattar does not keep an in-app history of your invoices.
+      monthly fees, custom meter names, optional invoice header details such as sender/recipient name and IBAN,
+      or optional Shelly Cloud credentials) are stored exclusively on your device with cloud backup disabled.
+      Vattar does not keep an in-app history of your invoices.
     </p>
 
     <h2>3. Network Requests</h2>
@@ -51,6 +52,7 @@
     <ul>
       <li><strong>Your local Wi-Fi network (LAN):</strong> To discover and read energy data from your local energy meters (e.g., Shelly Pro 3EM) over local HTTP and mDNS.</li>
       <li><strong>Public European electricity market APIs:</strong> To fetch anonymous historical day-ahead electricity spot prices (<code>dashboard.elering.ee</code> and <code>api.energy-charts.info</code>). No personal or meter-identifying information is sent.</li>
+      <li><strong>Your own Shelly Cloud server (strictly opt-in):</strong> Disabled by default. Only if you explicitly enter your <code>https://*.shelly.cloud</code> Server URL and Authorization Cloud Key in Settings will Vattar connect directly from your phone to your Shelly Cloud account while away from home.</li>
     </ul>
 
     <h2>4. Sharing PDF Invoices</h2>

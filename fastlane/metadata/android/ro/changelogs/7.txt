@@ -1,0 +1,3 @@
+• Acces la distanță opțional Shelly Cloud pentru contoare și facturi PDF departe de casă
+• Prioritate automată Wi-Fi local cu rezervă Cloud transparentă
+• Wrapper oficial Gradle 8.10.2 pentru F-Droid

@@ -30,7 +30,7 @@ Vattar connects directly to a local energy meter over your home Wi-Fi (no cloud 
 - [x] Repository setup & architecture design
 - [x] Pure Kotlin `core` module (meter adapter interface, Shelly Pro 3EM client, 38 European bidding zones & grid tariff engine, public holidays, cent-reconciled multi-meter invoice calculator)
 - [x] Android app (Jetpack Compose, automatic mDNS discovery, month-to-date dashboard, in-app invoice preview, multi-page PDF generator & Share Sheet, 24 European languages)
-- [ ] Optional Shelly Cloud remote adapter
+- [x] Optional Shelly Cloud remote adapter
 - [ ] Additional energy meter adapters
 - [ ] iOS app (SwiftUI sharing the Kotlin Multiplatform `core` module)
 

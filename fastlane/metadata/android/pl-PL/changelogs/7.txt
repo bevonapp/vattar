@@ -1,0 +1,3 @@
+• Opcjonalny dostęp zdalny Shelly Cloud do odczytu liczników i tworzenia faktur PDF poza domem
+• Automatyczny priorytet lokalnego Wi-Fi z płynnym przełączaniem na chmurę
+• Oficjalny wrapper Gradle 8.10.2 dla F-Droid

@@ -1,0 +1,3 @@
+• Pasirinktinė Shelly Cloud nuotolinė prieiga skaitikliams ir PDF sąskaitoms ne namuose
+• Automatinis vietinio Wi-Fi prioritetas su Shelly Cloud atsarginiu ryšiu
+• Oficialus Gradle 8.10.2 wrapperis F-Droid rinkiniams

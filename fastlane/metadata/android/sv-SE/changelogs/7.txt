@@ -1,0 +1,3 @@
+• Valfri Shelly Cloud-fjärråtkomst för mätare och PDF-fakturor hemifrån
+• Automatisk lokal Wi-Fi-prioritet med sömlös Cloud-reserv
+• Officiell Gradle 8.10.2-wrapper för F-Droid

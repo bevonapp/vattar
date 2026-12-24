@@ -89,4 +89,14 @@
     <string name="settings_custom_grid_night">Custom night grid fee (c/kWh, excl. VAT)</string>
     <string name="pdf_row_fixed_energy">Electricity (fixed avg %1$s c/kWh)</string>
     <string name="dialog_meter_custom_pricing">Pielāgoti tarifi šim skaitītājam</string>
+
+    <string name="badge_connection_wifi">Wi-Fi</string>
+    <string name="badge_connection_cloud">Mākonis</string>
+    <string name="settings_shelly_cloud_section">Attālinātā piekļuve (Shelly Cloud — neobligāta)</string>
+    <string name="settings_shelly_cloud_hint">Neobligāta: piekļūstiet skaitītājiem ārpus mājas. Servera URL un Authorization Cloud Key atrodami lietotnē Shelly Smart Control: User Settings → Authorization Cloud Key.</string>
+    <string name="settings_shelly_cloud_server_url">Shelly Cloud servera URL</string>
+    <string name="settings_shelly_cloud_auth_key">Authorization Cloud Key</string>
+    <string name="action_clear">Notīrīt</string>
+    <string name="error_shelly_cloud_url_invalid">Jābūt derīgam https://*.shelly.cloud URL</string>
+    <string name="error_shelly_cloud_auth">Shelly Cloud autentifikācija neizdevās. Pārbaudiet servera URL un atslēgu.</string>
 </resources>

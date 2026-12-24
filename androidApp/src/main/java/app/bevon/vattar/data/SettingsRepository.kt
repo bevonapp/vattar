@@ -14,6 +14,7 @@ import app.bevon.vattar.core.billing.BillingConfig
 import app.bevon.vattar.core.billing.EnergyPricingMode
 import app.bevon.vattar.core.billing.FixedFeeItem
 import app.bevon.vattar.core.billing.InvoiceHeaderInfo
+import app.bevon.vattar.core.meter.ShellyCloudAdapter
 import app.bevon.vattar.core.pricing.EuropeanBiddingZones
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -59,11 +60,25 @@ data class AppSettings(
     val knownMeterHosts: Set<String>,
     val meterCustomNames: Map<String, String> = emptyMap(),
     val meterRecipients: Map<String, String> = emptyMap(),
-    val meterPricingOverrides: Map<String, MeterPricingOverride> = emptyMap()
+    val meterPricingOverrides: Map<String, MeterPricingOverride> = emptyMap(),
+    val shellyCloudServerUrl: String = "",
+    val shellyCloudAuthKey: String = ""
 ) {
+    val hasShellyCloudCredentials: Boolean
+        get() = ShellyCloudAdapter.isValidConfiguration(shellyCloudServerUrl, shellyCloudAuthKey)
+
+    fun customNameForMeter(meterId: String): String? =
+        lookupByMeterIdOrMac(meterCustomNames, meterId)
+
+    fun recipientForMeter(meterId: String): String? =
+        lookupByMeterIdOrMac(meterRecipients, meterId)
+
+    fun pricingOverrideForMeter(meterId: String): MeterPricingOverride? =
+        lookupByMeterIdOrMac(meterPricingOverrides, meterId)
+
     fun billingConfigForMeter(meterId: String, defaultFixedFeeLabel: String): BillingConfig {
         val base = toBillingConfig(defaultFixedFeeLabel)
-        val override = meterPricingOverrides[meterId] ?: return base
+        val override = pricingOverrideForMeter(meterId) ?: return base
         val safeMargin = if (override.supplierMarginCentsPerKwh.isFinite() && override.supplierMarginCentsPerKwh >= 0.0) {
             override.supplierMarginCentsPerKwh / 100.0
         } else {
@@ -154,7 +169,9 @@ class SettingsRepository(private val context: Context) {
                 knownMeterHosts = prefs[KEY_KNOWN_HOSTS] ?: emptySet(),
                 meterCustomNames = decodeStringMap(prefs[KEY_METER_CUSTOM_NAMES]),
                 meterRecipients = decodeStringMap(prefs[KEY_METER_RECIPIENTS]),
-                meterPricingOverrides = decodePricingOverrides(prefs[KEY_METER_PRICING_OVERRIDES])
+                meterPricingOverrides = decodePricingOverrides(prefs[KEY_METER_PRICING_OVERRIDES]),
+                shellyCloudServerUrl = prefs[KEY_SHELLY_CLOUD_URL] ?: "",
+                shellyCloudAuthKey = prefs[KEY_SHELLY_CLOUD_KEY] ?: ""
             )
         }
 
@@ -166,21 +183,29 @@ class SettingsRepository(private val context: Context) {
         recipientName: String,
         pricingOverride: MeterPricingOverride? = null
     ) {
+        val hexSuffix = extractHexDeviceSuffix(meterId)
+        fun <T> MutableMap<String, T>.removeMatchingIds() {
+            remove(meterId)
+            if (hexSuffix != null) {
+                keys.filter { extractHexDeviceSuffix(it) == hexSuffix }.forEach { remove(it) }
+            }
+        }
         context.vattarDataStore.edit { prefs ->
             val names = decodeStringMap(prefs[KEY_METER_CUSTOM_NAMES]).toMutableMap()
+            names.removeMatchingIds()
             val cleanName = sanitizeText(customName)
-            if (cleanName.isBlank()) names.remove(meterId) else names[meterId] = cleanName
+            if (cleanName.isNotBlank()) names[meterId] = cleanName
             prefs[KEY_METER_CUSTOM_NAMES] = json.encodeToString(names)
 
             val recipients = decodeStringMap(prefs[KEY_METER_RECIPIENTS]).toMutableMap()
+            recipients.removeMatchingIds()
             val cleanRecipient = sanitizeText(recipientName)
-            if (cleanRecipient.isBlank()) recipients.remove(meterId) else recipients[meterId] = cleanRecipient
+            if (cleanRecipient.isNotBlank()) recipients[meterId] = cleanRecipient
             prefs[KEY_METER_RECIPIENTS] = json.encodeToString(recipients)
 
             val overrides = decodePricingOverrides(prefs[KEY_METER_PRICING_OVERRIDES]).toMutableMap()
-            if (pricingOverride == null) {
-                overrides.remove(meterId)
-            } else {
+            overrides.removeMatchingIds()
+            if (pricingOverride != null) {
                 overrides[meterId] = pricingOverride
             }
             prefs[KEY_METER_PRICING_OVERRIDES] = json.encodeToString(overrides)
@@ -202,7 +227,9 @@ class SettingsRepository(private val context: Context) {
         supplierMarginCentsPerKwh: Double,
         fixedFeeLabel: String,
         fixedFeeAmountEur: Double,
-        headerInfo: InvoiceHeaderInfo
+        headerInfo: InvoiceHeaderInfo,
+        shellyCloudServerUrl: String = "",
+        shellyCloudAuthKey: String = ""
     ) {
         fun cleanPos(v: Double) = if (v.isFinite() && v >= 0.0) v else 0.0
         context.vattarDataStore.edit { prefs ->
@@ -228,6 +255,16 @@ class SettingsRepository(private val context: Context) {
             prefs[KEY_SENDER_IBAN] = sanitizeText(headerInfo.senderIban)
             prefs[KEY_RECIPIENT_NAME] = sanitizeText(headerInfo.recipientName)
             prefs[KEY_PAYMENT_TERMS] = headerInfo.paymentTermsDays.coerceIn(1, 90)
+
+            val cleanUrl = shellyCloudServerUrl.trim().take(128)
+            val cleanKey = shellyCloudAuthKey.trim().filterNot { it.isWhitespace() || it.isISOControl() }.take(512)
+            if (cleanUrl.isBlank() && cleanKey.isBlank()) {
+                prefs.remove(KEY_SHELLY_CLOUD_URL)
+                prefs.remove(KEY_SHELLY_CLOUD_KEY)
+            } else {
+                prefs[KEY_SHELLY_CLOUD_URL] = cleanUrl
+                prefs[KEY_SHELLY_CLOUD_KEY] = cleanKey
+            }
         }
     }
 
@@ -291,5 +328,24 @@ class SettingsRepository(private val context: Context) {
         private val KEY_METER_CUSTOM_NAMES = stringPreferencesKey("meter_custom_names_json")
         private val KEY_METER_RECIPIENTS = stringPreferencesKey("meter_recipients_json")
         private val KEY_METER_PRICING_OVERRIDES = stringPreferencesKey("meter_pricing_overrides_json")
+        private val KEY_SHELLY_CLOUD_URL = stringPreferencesKey("shelly_cloud_server_url")
+        private val KEY_SHELLY_CLOUD_KEY = stringPreferencesKey("shelly_cloud_auth_key")
     }
+}
+
+internal fun extractHexDeviceSuffix(meterId: String): String? {
+    val suffix = meterId.substringAfterLast('-').trim().lowercase()
+    return if (suffix.length in 6..16 && suffix.all { it in '0'..'9' || it in 'a'..'f' }) {
+        suffix
+    } else {
+        null
+    }
+}
+
+private fun <T> lookupByMeterIdOrMac(map: Map<String, T>, meterId: String): T? {
+    map[meterId]?.let { return it }
+    val hexSuffix = extractHexDeviceSuffix(meterId) ?: return null
+    return map.entries.firstOrNull { (k, _) ->
+        extractHexDeviceSuffix(k) == hexSuffix
+    }?.value
 }

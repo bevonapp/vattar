@@ -1,0 +1,3 @@
+• Accesso remoto opzionale a Shelly Cloud per controllare i contatori e creare fatture PDF fuori casa
+• Priorità automatica al Wi-Fi locale con fallback Cloud trasparente
+• Wrapper ufficiale Gradle 8.10.2 per F-Droid

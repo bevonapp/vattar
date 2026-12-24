@@ -11,8 +11,11 @@ import app.bevon.vattar.core.billing.InvoiceCalculator
 import app.bevon.vattar.core.billing.InvoiceHeaderInfo
 import app.bevon.vattar.core.billing.InvoiceSummary
 import app.bevon.vattar.core.meter.DiscoveredMeter
+import app.bevon.vattar.core.meter.EnergyMeterAdapter
 import app.bevon.vattar.core.meter.MeterLiveStatus
 import app.bevon.vattar.core.meter.MeterReadingSeries
+import app.bevon.vattar.core.meter.ShellyCloudAdapter
+import app.bevon.vattar.core.meter.ShellyCloudAuthException
 import app.bevon.vattar.core.meter.ShellyPro3EmAdapter
 import app.bevon.vattar.core.pricing.BundledTariffLoader
 import app.bevon.vattar.core.pricing.EuropeanBiddingZones
@@ -21,6 +24,7 @@ import app.bevon.vattar.core.pricing.SpotPriceClient
 import app.bevon.vattar.data.AppSettings
 import app.bevon.vattar.data.MeterPricingOverride
 import app.bevon.vattar.data.SettingsRepository
+import app.bevon.vattar.data.extractHexDeviceSuffix
 import app.bevon.vattar.discovery.MeterDiscoveryService
 import app.bevon.vattar.pdf.InvoicePdfGenerator
 import io.ktor.client.HttpClient
@@ -92,6 +96,9 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
     private val discoveryService = MeterDiscoveryService(application, listOf(shellyAdapter))
     private val settingsRepo = SettingsRepository(application)
 
+    private var cachedCloudAdapterKey: Pair<String, String>? = null
+    private var cachedCloudAdapter: ShellyCloudAdapter? = null
+
     private var refreshJob: Job? = null
     private var previewJob: Job? = null
 
@@ -118,7 +125,7 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
                         settings = settings,
                         previousMonthLabel = prevPeriod.label,
                         meters = state.meters.map { card ->
-                            val custom = settings.meterCustomNames[card.meter.id]
+                            val custom = settings.customNameForMeter(card.meter.id)
                             val effectiveName = if (!custom.isNullOrBlank()) custom else card.rawHardwareName
                             card.copy(meter = card.meter.copy(name = effectiveName))
                         }
@@ -152,21 +159,51 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
             val settings = settingsRepo.settingsFlow.first()
             _uiState.update { it.copy(isScanning = true, errorMessage = null) }
 
-            val discovered = try {
+            val localDiscovered = try {
                 discoveryService.discoverMeters(settings.knownMeterHosts)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                _uiState.update { it.copy(isScanning = false, errorMessage = e.message) }
-                return@launch
+                if (!settings.hasShellyCloudCredentials) {
+                    _uiState.update { it.copy(isScanning = false, errorMessage = e.message) }
+                    return@launch
+                }
+                emptyList()
             }
 
-            if (discovered.isNotEmpty()) {
-                settingsRepo.rememberMeterHosts(discovered.map { formatHostPort(it) }.toSet())
+            if (localDiscovered.isNotEmpty()) {
+                settingsRepo.rememberMeterHosts(localDiscovered.map { formatHostPort(it) }.toSet())
             }
 
-            val cardPairs = discovered.map { raw ->
-                val custom = settings.meterCustomNames[raw.id]
+            var cloudError: String? = null
+            val cloudDiscovered = if (settings.hasShellyCloudCredentials) {
+                try {
+                    getOrCreateCloudAdapter(settings)?.discoverDevices() ?: emptyList()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: ShellyCloudAuthException) {
+                    cloudError = getApplication<Application>().getString(R.string.error_shelly_cloud_auth)
+                    emptyList()
+                } catch (e: Exception) {
+                    if (localDiscovered.isEmpty()) {
+                        cloudError = e.message
+                    }
+                    emptyList()
+                }
+            } else {
+                emptyList()
+            }
+
+            // Local-first merge: keep LAN meter whenever same ID or hex MAC is reachable locally; add remote-only cloud meters
+            val localIds = localDiscovered.map { it.id.lowercase() }.toSet()
+            val localMacs = localDiscovered.mapNotNull { extractHexDeviceSuffix(it.id) }.toSet()
+            val merged = localDiscovered + cloudDiscovered.filterNot { cloud ->
+                cloud.id.lowercase() in localIds ||
+                    (extractHexDeviceSuffix(cloud.id)?.let { it in localMacs } == true)
+            }
+
+            val cardPairs = merged.map { raw ->
+                val custom = settings.customNameForMeter(raw.id)
                 val displayMeter = if (!custom.isNullOrBlank()) raw.copy(name = custom) else raw
                 displayMeter to raw.name
             }.sortedBy { it.first.name.lowercase() }
@@ -176,13 +213,14 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
                 val retainedSelection = state.selectedMeterIds.intersect(ids)
                 state.copy(
                     isScanning = false,
+                    errorMessage = cloudError,
                     meters = cardPairs.map { (m, rawName) -> MeterCardState(meter = m, rawHardwareName = rawName) },
                     selectedMeterIds = retainedSelection.ifEmpty { ids }
                 )
             }
 
             if (cardPairs.isNotEmpty()) {
-                refreshMonthToDateData(cardPairs, settings)
+                refreshMonthToDateData(cardPairs, settings, preservedError = cloudError)
             }
         }
     }
@@ -218,10 +256,14 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
 
             settingsRepo.rememberMeterHosts(setOf(formatHostPort(rawMeter)))
             val settings = settingsRepo.settingsFlow.first()
+            val newMac = extractHexDeviceSuffix(rawMeter.id)
             val existing = _uiState.value.meters
-                .filterNot { it.meter.id == rawMeter.id }
+                .filterNot { card ->
+                    card.meter.id.equals(rawMeter.id, ignoreCase = true) ||
+                        (newMac != null && extractHexDeviceSuffix(card.meter.id) == newMac)
+                }
                 .map { it.meter to it.rawHardwareName }
-            val custom = settings.meterCustomNames[rawMeter.id]
+            val custom = settings.customNameForMeter(rawMeter.id)
             val displayNew = if (!custom.isNullOrBlank()) rawMeter.copy(name = custom) else rawMeter
             val updatedPairs = (existing + (displayNew to rawMeter.name))
                 .sortedBy { it.first.name.lowercase() }
@@ -280,7 +322,8 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
                     }
                     val meterDeferreds = metersToBill.map { meter ->
                         async {
-                            val intervals = shellyAdapter.fetchEnergyIntervals(
+                            val adapter = resolveAdapter(meter, settings)
+                            val intervals = adapter.fetchEnergyIntervals(
                                 meter = meter,
                                 fromEpochSeconds = period.startEpochSeconds,
                                 toEpochSeconds = period.endEpochSeconds
@@ -301,7 +344,7 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
                 )
 
                 val effectiveHeader = if (metersToBill.size == 1) {
-                    val overrideRecipient = settings.meterRecipients[metersToBill.first().id]
+                    val overrideRecipient = settings.recipientForMeter(metersToBill.first().id)
                     if (!overrideRecipient.isNullOrBlank()) {
                         settings.headerInfo.copy(recipientName = overrideRecipient)
                     } else {
@@ -381,8 +424,14 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
         supplierMarginCents: Double,
         fixedFeeLabel: String,
         fixedFeeAmountEur: Double,
-        headerInfo: InvoiceHeaderInfo
+        headerInfo: InvoiceHeaderInfo,
+        shellyCloudServerUrl: String = "",
+        shellyCloudAuthKey: String = ""
     ) {
+        val prevSettings = _uiState.value.settings
+        val cloudChanged = prevSettings?.shellyCloudServerUrl != shellyCloudServerUrl.trim() ||
+            prevSettings.shellyCloudAuthKey != shellyCloudAuthKey.trim()
+
         refreshJob?.cancel()
         refreshJob = viewModelScope.launch {
             settingsRepo.savePricingAndHeader(
@@ -400,25 +449,33 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
                 supplierMarginCentsPerKwh = supplierMarginCents,
                 fixedFeeLabel = fixedFeeLabel,
                 fixedFeeAmountEur = fixedFeeAmountEur,
-                headerInfo = headerInfo
+                headerInfo = headerInfo,
+                shellyCloudServerUrl = shellyCloudServerUrl,
+                shellyCloudAuthKey = shellyCloudAuthKey
             )
-            val currentPairs = _uiState.value.meters.map { it.meter to it.rawHardwareName }
-            if (currentPairs.isNotEmpty()) {
-                val updatedSettings = settingsRepo.settingsFlow.first()
-                refreshMonthToDateData(currentPairs, updatedSettings)
+            if (cloudChanged) {
+                clearCachedCloudAdapter()
+                discoverAndRefresh()
+            } else {
+                val currentPairs = _uiState.value.meters.map { it.meter to it.rawHardwareName }
+                if (currentPairs.isNotEmpty()) {
+                    val updatedSettings = settingsRepo.settingsFlow.first()
+                    refreshMonthToDateData(currentPairs, updatedSettings)
+                }
             }
         }
     }
 
     private suspend fun refreshMonthToDateData(
         meterPairs: List<Pair<DiscoveredMeter, String>>,
-        settings: AppSettings
+        settings: AppSettings,
+        preservedError: String? = null
     ) {
         val zoneInfo = EuropeanBiddingZones.findByCode(settings.biddingZone)
         val tz = TimeZone.of(zoneInfo.timezone)
         val period = BillingPeriod.currentMonthToDate(timeZone = tz)
 
-        _uiState.update { it.copy(isLoadingData = true, errorMessage = null) }
+        _uiState.update { it.copy(isLoadingData = true, errorMessage = preservedError) }
         try {
             val defaultFixedLabel = settingsRepo.defaultFixedFeeLabel()
             val defaultConfig = settings.toBillingConfig(defaultFixedLabel)
@@ -442,8 +499,16 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
                 val meterDeferreds = meterPairs.map { (meter, rawName) ->
                     async {
                         try {
-                            val live = shellyAdapter.fetchLiveStatus(meter)
-                            val intervals = shellyAdapter.fetchEnergyIntervals(
+                            val adapter = resolveAdapter(meter, settings)
+                            // Guard live status independently so offline cloud meters still load MTD consumption
+                            val live = try {
+                                adapter.fetchLiveStatus(meter)
+                            } catch (e: CancellationException) {
+                                throw e
+                            } catch (_: Exception) {
+                                null
+                            }
+                            val intervals = adapter.fetchEnergyIntervals(
                                 meter = meter,
                                 fromEpochSeconds = period.startEpochSeconds,
                                 toEpochSeconds = period.endEpochSeconds
@@ -517,6 +582,42 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
                     errorMessage = e.message ?: getApplication<Application>().getString(R.string.error_load_mtd)
                 )
             }
+        }
+    }
+
+    @Synchronized
+    private fun clearCachedCloudAdapter() {
+        cachedCloudAdapterKey = null
+        cachedCloudAdapter = null
+    }
+
+    @Synchronized
+    private fun getOrCreateCloudAdapter(settings: AppSettings): ShellyCloudAdapter? {
+        if (!settings.hasShellyCloudCredentials) {
+            cachedCloudAdapterKey = null
+            cachedCloudAdapter = null
+            return null
+        }
+        val key = settings.shellyCloudServerUrl.trim() to settings.shellyCloudAuthKey.trim()
+        if (cachedCloudAdapterKey == key && cachedCloudAdapter != null) {
+            return cachedCloudAdapter
+        }
+        val adapter = ShellyCloudAdapter(
+            httpClient = httpClient,
+            serverUrl = key.first,
+            authKey = key.second
+        )
+        cachedCloudAdapterKey = key
+        cachedCloudAdapter = adapter
+        return adapter
+    }
+
+    private fun resolveAdapter(meter: DiscoveredMeter, settings: AppSettings): EnergyMeterAdapter {
+        return if (meter.adapterType == ShellyCloudAdapter.ADAPTER_TYPE) {
+            getOrCreateCloudAdapter(settings)
+                ?: throw ShellyCloudAuthException("Shelly Cloud credentials are not configured")
+        } else {
+            shellyAdapter
         }
     }
 

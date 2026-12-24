@@ -1,0 +1,3 @@
+• Valinnainen Shelly Cloud -etäkäyttö mittareiden tarkasteluun ja PDF-laskujen luontiin kodin ulkopuolella
+• Automaattinen lähiverkon Wi-Fi-prioriteetti ja Shelly Cloud -varayhteys
+• Virallinen Gradle 8.10.2 -wrapperi F-Droidia varten

@@ -1,0 +1,3 @@
+• Izbirni oddaljeni dostop Shelly Cloud za števce in PDF-račune zunaj doma
+• Samodejna prednost lokalnega Wi-Fi-ja z brezhibnim preklopom na oblak
+• Uradni Gradle 8.10.2 wrapper za F-Droid

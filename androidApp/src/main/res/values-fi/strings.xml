@@ -88,4 +88,14 @@
     <string name="settings_custom_grid_night">Oma yösiirtomaksu (snt/kWh, ALV 0 %)</string>
     <string name="pdf_row_fixed_energy">Kiinteä sähkö (ka. %1$s snt/kWh)</string>
     <string name="dialog_meter_custom_pricing">Oma hinnoittelu tälle mittarille</string>
+
+    <string name="badge_connection_wifi">Wi-Fi</string>
+    <string name="badge_connection_cloud">Pilvi</string>
+    <string name="settings_shelly_cloud_section">Etäkäyttö (Shelly Cloud — valinnainen)</string>
+    <string name="settings_shelly_cloud_hint">Valinnainen: käytä mittareita kodin ulkopuolelta. Löydät palvelimen URL-osoitteen ja Authorization Cloud Key -avaimen Shelly Smart Control -sovelluksesta: User Settings → Authorization Cloud Key.</string>
+    <string name="settings_shelly_cloud_server_url">Shelly Cloud -palvelimen URL</string>
+    <string name="settings_shelly_cloud_auth_key">Authorization Cloud Key</string>
+    <string name="action_clear">Tyhjennä</string>
+    <string name="error_shelly_cloud_url_invalid">URL-osoitteen on oltava kelvollinen https://*.shelly.cloud</string>
+    <string name="error_shelly_cloud_auth">Shelly Cloud -todennus epäonnistui. Tarkista palvelimen URL ja avain.</string>
 </resources>

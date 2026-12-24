@@ -60,6 +60,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -73,6 +74,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -81,6 +83,7 @@ import app.bevon.vattar.core.billing.EnergyPricingMode
 import app.bevon.vattar.core.billing.InvoiceHeaderInfo
 import app.bevon.vattar.core.billing.InvoiceSummary
 import app.bevon.vattar.core.meter.DiscoveredMeter
+import app.bevon.vattar.core.meter.ShellyCloudAdapter
 import app.bevon.vattar.core.pricing.EuropeanBiddingZones
 import app.bevon.vattar.core.pricing.GridTariffCatalog
 import app.bevon.vattar.data.AppSettings
@@ -171,7 +174,7 @@ fun VattarApp(viewModel: VattarViewModel) {
                         SettingsScreen(
                             settings = settings,
                             catalog = viewModel.tariffCatalog,
-                            onSave = { zone, presetId, useCustomGrid, customGridDay, customGridNight, mode, fixedFlat, fixedDay, fixedNight, nightStart, nightEnd, margin, feeLabel, feeAmount, header ->
+                            onSave = { zone, presetId, useCustomGrid, customGridDay, customGridNight, mode, fixedFlat, fixedDay, fixedNight, nightStart, nightEnd, margin, feeLabel, feeAmount, header, cloudUrl, cloudKey ->
                                 viewModel.saveSettings(
                                     biddingZone = zone,
                                     tariffPresetId = presetId,
@@ -187,7 +190,9 @@ fun VattarApp(viewModel: VattarViewModel) {
                                     supplierMarginCents = margin,
                                     fixedFeeLabel = feeLabel,
                                     fixedFeeAmountEur = feeAmount,
-                                    headerInfo = header
+                                    headerInfo = header,
+                                    shellyCloudServerUrl = cloudUrl,
+                                    shellyCloudAuthKey = cloudKey
                                 )
                                 selectedTab = 0
                             }
@@ -233,16 +238,18 @@ fun VattarApp(viewModel: VattarViewModel) {
 
         val editingCard = editingMeterId?.let { id -> state.meters.firstOrNull { it.meter.id == id } }
         if (editingCard != null) {
-            EditMeterDialog(
-                initialName = state.settings?.meterCustomNames?.get(editingCard.meter.id) ?: editingCard.meter.name,
-                initialRecipient = state.settings?.meterRecipients?.get(editingCard.meter.id) ?: "",
-                initialOverride = state.settings?.meterPricingOverrides?.get(editingCard.meter.id),
-                onDismiss = { editingMeterId = null },
-                onConfirm = { newName, newRecipient, override ->
-                    editingMeterId = null
-                    viewModel.updateMeterMetadata(editingCard.meter.id, newName, newRecipient, override)
-                }
-            )
+            key(editingCard.meter.id) {
+                EditMeterDialog(
+                    initialName = state.settings?.customNameForMeter(editingCard.meter.id) ?: editingCard.meter.name,
+                    initialRecipient = state.settings?.recipientForMeter(editingCard.meter.id) ?: "",
+                    initialOverride = state.settings?.pricingOverrideForMeter(editingCard.meter.id),
+                    onDismiss = { editingMeterId = null },
+                    onConfirm = { newName, newRecipient, override ->
+                        editingMeterId = null
+                        viewModel.updateMeterMetadata(editingCard.meter.id, newName, newRecipient, override)
+                    }
+                )
+            }
         }
     }
 }
@@ -655,8 +662,14 @@ private fun MeterSummaryCard(
                         fontWeight = FontWeight.Bold
                     )
                     val shortId = cardState.meter.id.takeLast(6)
+                    val isCloud = cardState.meter.adapterType == ShellyCloudAdapter.ADAPTER_TYPE
+                    val sourceLabel = if (isCloud) {
+                        stringResource(R.string.badge_connection_cloud)
+                    } else {
+                        "${stringResource(R.string.badge_connection_wifi)} · ${cardState.meter.host}"
+                    }
                     Text(
-                        text = "${cardState.meter.model} · #$shortId · ${cardState.meter.host}",
+                        text = "${cardState.meter.model} · #$shortId · $sourceLabel",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -766,10 +779,12 @@ private fun SettingsScreen(
         margin: Double,
         feeLabel: String,
         feeAmount: Double,
-        header: InvoiceHeaderInfo
+        header: InvoiceHeaderInfo,
+        shellyCloudServerUrl: String,
+        shellyCloudAuthKey: String
     ) -> Unit
 ) {
-    // Key strictly on pricing/header fields so background meter discovery (knownMeterHosts) never wipes typing!
+    // Hash only pricing/header/cloud fields so background meter discovery (knownMeterHosts) never wipes typing on Activity recreation!
     val settingsKey = remember(
         settings.biddingZone,
         settings.tariffPresetId,
@@ -785,8 +800,30 @@ private fun SettingsScreen(
         settings.supplierMarginCentsPerKwh,
         settings.fixedFeeLabel,
         settings.fixedFeeAmountEur,
-        settings.headerInfo
-    ) { settings.hashCode() }
+        settings.headerInfo,
+        settings.shellyCloudServerUrl,
+        settings.shellyCloudAuthKey
+    ) {
+        listOf(
+            settings.biddingZone,
+            settings.tariffPresetId,
+            settings.useCustomGridFees,
+            settings.customDayGridFeeCents,
+            settings.customNightGridFeeCents,
+            settings.energyPricingMode,
+            settings.fixedEnergyFlatCentsPerKwh,
+            settings.fixedEnergyDayCentsPerKwh,
+            settings.fixedEnergyNightCentsPerKwh,
+            settings.fixedEnergyNightStartHour,
+            settings.fixedEnergyNightEndHour,
+            settings.supplierMarginCentsPerKwh,
+            settings.fixedFeeLabel,
+            settings.fixedFeeAmountEur,
+            settings.headerInfo,
+            settings.shellyCloudServerUrl,
+            settings.shellyCloudAuthKey
+        ).hashCode()
+    }
 
     var zoneCode by rememberSaveable(settingsKey) { mutableStateOf(settings.biddingZone) }
     val presets = remember(zoneCode) { catalog.presetsForZone(zoneCode) }
@@ -817,6 +854,8 @@ private fun SettingsScreen(
     var senderIban by rememberSaveable(settingsKey) { mutableStateOf(settings.headerInfo.senderIban) }
     var recipientName by rememberSaveable(settingsKey) { mutableStateOf(settings.headerInfo.recipientName) }
     var paymentTermsText by rememberSaveable(settingsKey) { mutableStateOf(settings.headerInfo.paymentTermsDays.toString()) }
+    var cloudServerUrl by rememberSaveable(settingsKey) { mutableStateOf(settings.shellyCloudServerUrl) }
+    var cloudAuthKey by rememberSaveable(settingsKey) { mutableStateOf(settings.shellyCloudAuthKey) }
 
     var zoneExpanded by remember { mutableStateOf(false) }
     var presetExpanded by remember { mutableStateOf(false) }
@@ -1060,6 +1099,71 @@ private fun SettingsScreen(
             modifier = Modifier.fillMaxWidth()
         )
 
+        HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = stringResource(R.string.settings_shelly_cloud_section),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.weight(1f)
+            )
+            if (cloudServerUrl.isNotBlank() || cloudAuthKey.isNotBlank()) {
+                TextButton(
+                    onClick = {
+                        cloudServerUrl = ""
+                        cloudAuthKey = ""
+                    }
+                ) {
+                    Text(stringResource(R.string.action_clear))
+                }
+            }
+        }
+        Text(
+            text = stringResource(R.string.settings_shelly_cloud_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        val cloudAnyEntered = cloudServerUrl.isNotBlank() || cloudAuthKey.isNotBlank()
+        val cloudUrlInvalid = cloudAnyEntered &&
+            runCatching { ShellyCloudAdapter.normalizeAndValidateServerUrl(cloudServerUrl) }.isFailure
+        val cloudKeyInvalid = cloudAnyEntered &&
+            runCatching { ShellyCloudAdapter.validateAuthKey(cloudAuthKey) }.isFailure
+        OutlinedTextField(
+            value = cloudServerUrl,
+            onValueChange = { cloudServerUrl = it },
+            label = { Text(stringResource(R.string.settings_shelly_cloud_server_url)) },
+            placeholder = { Text("https://shelly-123-eu.shelly.cloud") },
+            isError = cloudUrlInvalid,
+            supportingText = if (cloudUrlInvalid) {
+                { Text(stringResource(R.string.error_shelly_cloud_url_invalid)) }
+            } else {
+                null
+            },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth()
+        )
+        OutlinedTextField(
+            value = cloudAuthKey,
+            onValueChange = { cloudAuthKey = it },
+            label = { Text(stringResource(R.string.settings_shelly_cloud_auth_key)) },
+            isError = cloudKeyInvalid,
+            supportingText = if (cloudKeyInvalid) {
+                { Text(stringResource(R.string.error_shelly_cloud_auth)) }
+            } else {
+                null
+            },
+            visualTransformation = PasswordVisualTransformation(),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth()
+        )
+
         Button(
             onClick = {
                 fun parseDec(s: String) = (s.replace(',', '.').toDoubleOrNull() ?: 0.0).coerceAtLeast(0.0)
@@ -1086,9 +1190,12 @@ private fun SettingsScreen(
                         senderIban = senderIban,
                         recipientName = recipientName,
                         paymentTermsDays = days
-                    )
+                    ),
+                    cloudServerUrl,
+                    cloudAuthKey
                 )
             },
+            enabled = !cloudUrlInvalid && !cloudKeyInvalid,
             modifier = Modifier.fillMaxWidth()
         ) {
             Text(stringResource(R.string.action_save))

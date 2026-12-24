@@ -1,0 +1,3 @@
+• Optionele Shelly Cloud externe toegang voor meters en PDF-facturen buitenshuis
+• Automatische lokale Wi-Fi-prioriteit met naadloze Cloud-fallback
+• Officiële Gradle 8.10.2-wrapper voor F-Droid

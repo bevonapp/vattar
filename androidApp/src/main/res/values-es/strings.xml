@@ -88,4 +88,14 @@
     <string name="settings_custom_grid_night">Custom night grid fee (c/kWh, excl. VAT)</string>
     <string name="pdf_row_fixed_energy">Electricity (fixed avg %1$s c/kWh)</string>
     <string name="dialog_meter_custom_pricing">Tarifa personalizada para este medidor</string>
+
+    <string name="badge_connection_wifi">Wi-Fi</string>
+    <string name="badge_connection_cloud">Nube</string>
+    <string name="settings_shelly_cloud_section">Acceso remoto (Shelly Cloud — opcional)</string>
+    <string name="settings_shelly_cloud_hint">Opcional: consulta tus medidores fuera de casa. Encuentra la URL del servidor y la Authorization Cloud Key en la app Shelly Smart Control: User Settings → Authorization Cloud Key.</string>
+    <string name="settings_shelly_cloud_server_url">URL del servidor Shelly Cloud</string>
+    <string name="settings_shelly_cloud_auth_key">Authorization Cloud Key</string>
+    <string name="action_clear">Borrar</string>
+    <string name="error_shelly_cloud_url_invalid">Debe ser una URL https://*.shelly.cloud válida</string>
+    <string name="error_shelly_cloud_auth">Error de autenticación de Shelly Cloud. Comprueba la URL del servidor y la clave.</string>
 </resources>

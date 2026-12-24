@@ -1,0 +1,3 @@
+• Volitelný vzdálený přístup Shelly Cloud pro kontrolu měřičů a tvorbu PDF faktur mimo domov
+• Automatická priorita místní Wi-Fi s plynulým přechodem na Cloud
+• Oficiální wrapper Gradle 8.10.2 pro F-Droid

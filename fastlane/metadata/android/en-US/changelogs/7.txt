@@ -1,0 +1,3 @@
+• Optional Shelly Cloud remote access (Settings → Remote access) to check meters and create PDF invoices away from home
+• Automatic local-first Wi-Fi priority with seamless Cloud fallback and Wi-Fi / Cloud badges
+• Official Gradle 8.10.2 wrapper for F-Droid reproducible builds
