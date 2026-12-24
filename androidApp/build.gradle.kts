@@ -15,15 +15,15 @@ android {
         targetSdk = 36
         versionCode = 4
         versionName = "0.2.0"
-    }
-
-    androidResources {
-        generateLocaleConfig = true
-        localeFilters += listOf(
+        resourceConfigurations += listOf(
             "en", "bg", "cs", "da", "de", "el", "es", "et", "fi", "fr",
             "hr", "hu", "it", "lt", "lv", "nb", "nl", "pl", "pt", "ro",
             "sk", "sl", "sv", "uk"
         )
+    }
+
+    androidResources {
+        generateLocaleConfig = true
     }
 
     dependenciesInfo {
