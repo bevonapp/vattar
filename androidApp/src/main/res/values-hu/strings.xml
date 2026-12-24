@@ -8,7 +8,6 @@
     <string name="action_add_manual_ip">Mérő hozzáadása IP alapján</string>
     <string name="action_send_last_month_invoice">Előző havi számla küldése (%1$s)</string>
     <string name="action_send_meter_invoice">Számla küldése</string>
-    <string name="action_send_combined_invoice">Összesített számla (%1$d mérő)</string>
     <string name="action_save">Mentés</string>
     <string name="action_cancel">Mégse</string>
     <string name="action_edit_meter">Mérő átnevezése</string>
@@ -24,13 +23,13 @@
     <string name="card_combined_total">Összes mérő együtt (%1$s)</string>
     <string name="label_live_power">Most: %1$s W</string>
     <string name="label_day_night_kwh">Nappal %1$s kWh · Éjszaka %2$s kWh</string>
-    <string name="label_avg_spot">Átl. spot %1$s c/kWh</string>
+    <string name="label_avg_spot">Átl. spot %1$s EUR-c/kWh</string>
     <string name="label_select_to_combine">Összesített számlába</string>
     <string name="share_invoice_chooser">Villanyszámla megosztása</string>
     <string name="settings_pricing_section">Régió és tarifák</string>
     <string name="settings_bidding_zone">Árzóna / ország</string>
     <string name="settings_grid_tariff">Hálózati tarifa</string>
-    <string name="settings_supplier_margin">Kereskedői árrés (c/kWh, nettó)</string>
+    <string name="settings_supplier_margin">Kereskedői árrés (EUR-c/kWh, nettó)</string>
     <string name="settings_fixed_fee_label">Havi fix díj neve (opcionális)</string>
     <string name="settings_fixed_fee_amount">Havi fix díj (€, nettó)</string>
     <string name="settings_invoice_header_section">Számlafejléc (opcionális)</string>
@@ -51,10 +50,10 @@
     <string name="pdf_col_description">Megnevezés</string>
     <string name="pdf_col_quantity">Mennyiség</string>
     <string name="pdf_col_amount">Összeg (€)</string>
-    <string name="pdf_row_spot_energy">Tőzsdei áram (súlyozott átl. %1$s c/kWh)</string>
-    <string name="pdf_row_margin">Kereskedői árrés (%1$s c/kWh)</string>
+    <string name="pdf_row_spot_energy">Tőzsdei áram (súlyozott átl. %1$s EUR-c/kWh)</string>
+    <string name="pdf_row_margin">Kereskedői árrés (%1$s EUR-c/kWh)</string>
     <string name="pdf_row_grid_day">Rendszerhasználat — Nappal</string>
-    <string name="pdf_row_grid_night">Rendszerhasználat — Éjszaka / Hétvége</string>
+    <string name="pdf_row_grid_night">Rendszerhasználat — Éjszaka / Hétvége / Ünnepnap</string>
     <string name="pdf_row_state_levies">Állami díjak és jövedéki adó</string>
     <string name="pdf_row_ad_valorem">Energiaadó</string>
     <string name="pdf_row_subtotal">Részösszeg (nettó)</string>
@@ -62,4 +61,17 @@
     <string name="pdf_row_total">FIZETENDŐ ÖSSZESEN (bruttó)</string>
     <string name="pdf_breakdown_title">Bontás mérőnként</string>
     <string name="pdf_footer">Helyben készítve a Vattar alkalmazással (nyílt forráskódú, felhőmentes)</string>
+    <string name="default_fixed_fee_label">Fixed monthly fee</string>
+    <string name="share_invoice_subject">Electricity invoice %1$s — %2$s</string>
+    <string name="error_connect_meter">Could not connect to a Shelly Pro 3EM at %1$s</string>
+    <string name="error_generate_pdf">Failed to generate PDF invoice</string>
+    <string name="error_meter_unreachable">Meter unreachable</string>
+    <string name="error_load_mtd">Failed to load month-to-date data</string>
+    <string name="error_no_share_app">No app found to share PDF</string>
+    <string name="warning_missing_spot_prices">Warning: %1$d interval(s) lacked spot price data.</string>
+    <string name="attribution_data_sources">Spot prices: Elering Live &amp; Energy-Charts.info by Fraunhofer ISE (CC BY 4.0).</string>
+    <plurals name="action_send_combined_invoice">
+        <item quantity="one">Összesített számla (%1$d mérő)</item>
+        <item quantity="other">Összesített számla (%1$d mérő)</item>
+    </plurals>
 </resources>

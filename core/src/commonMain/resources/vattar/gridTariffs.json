@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.1.0",
   "lastUpdated": "2026-12-04",
-  "description": "Open-source European Grid Tariffs, Seasonal/DST Peak Schedules, Date-Scheduled State Levies & VAT (Net EUR cents/kWh, excl. VAT). Edit only this JSON file to update tariffs, schedules, or verification metadata.",
+  "description": "Open-source European grid tariffs, seasonal/DST schedules, date-scheduled state levies, and VAT rates (net EUR cents/kWh, excl. VAT).",
   "adValoremTaxRates": {
     "ES": 0.05112696,
     "RS": 0.075
@@ -10,380 +10,295 @@
     "EE": [
       {
         "effectiveFrom": "2027-01-01",
-        "exciseAndTaxEurPerKwh": 0.01469,
-        "notes": "Renewable 0.82 + excise 0.21 + security of supply 0.439 c/kWh (Elektrilevi official tariff sheet PDF p. 7)"
+        "exciseAndTaxEurPerKwh": 0.01469
       },
       {
         "effectiveFrom": "2026-01-01",
-        "exciseAndTaxEurPerKwh": 0.01808,
-        "notes": "Renewable 0.84 + excise 0.21 + security of supply 0.758 c/kWh (Elektrilevi official tariff sheet PDF p. 7)"
+        "exciseAndTaxEurPerKwh": 0.01808
       }
     ],
     "FI": [
       {
         "effectiveFrom": "2026-04-01",
-        "exciseAndTaxEurPerKwh": 0.02325,
-        "notes": "Finland Tax Class I (Veroluokka I) from 2026-04-01 (Vero.fi): electricity excise 2.24 c/kWh + raised supply security fee (huoltovarmuusmaksu) 0.085 c/kWh = 2.325 c/kWh excl. VAT (2.917875 c/kWh incl. 25.5% VAT)."
+        "exciseAndTaxEurPerKwh": 0.02325
       },
       {
         "effectiveFrom": "2026-01-01",
-        "exciseAndTaxEurPerKwh": 0.02253,
-        "notes": "Finland Tax Class I (Veroluokka I) through 2026-03-31 (Vero.fi): electricity excise 2.24 c/kWh + supply security fee 0.013 c/kWh = 2.253 c/kWh excl. VAT (2.827515 c/kWh incl. 25.5% VAT)."
+        "exciseAndTaxEurPerKwh": 0.02253
       }
     ],
     "LV": [
       {
         "effectiveFrom": "2023-01-01",
-        "exciseAndTaxEurPerKwh": 0,
-        "notes": "Latvia households: OIK permanently 0.00 EUR/kWh since 2023-01-01 (em.gov.lv) and households are exempt from electricity excise tax (vid.gov.lv). Commercial/business rate is 0.00101 EUR/kWh (1.01 EUR/MWh)."
+        "exciseAndTaxEurPerKwh": 0
       }
     ],
     "LT": [
       {
         "effectiveFrom": "2026-01-01",
-        "exciseAndTaxEurPerKwh": 0,
-        "notes": "Households are exempt from electricity excise (0.00 EUR/kWh per VMI). Statutory VIAP (-0.00044 EUR/kWh) + additional distribution component (+0.0002226 EUR/kWh) nets to -0.00022 EUR/kWh (-0.022 c/kWh minor credit; clamped to 0.00 for schema parity)."
+        "exciseAndTaxEurPerKwh": 0
       }
     ],
     "DK1": [
       {
         "effectiveFrom": "2026-01-01",
-        "exciseAndTaxEurPerKwh": 0.00107,
-        "notes": "Denmark temporary 2026-2027 elafgift reduction (skat.dk): reduced from ~72.0 øre/kWh (2025) to EU minimum 0.8 øre/kWh excl. VAT (1.0 øre/kWh incl. 25% VAT) from 2026-01-01 through 2027-12-31. Conversion at 1 EUR = 7.46 DKK: 0.008 / 7.46 = 0.001072 EUR/kWh (~0.00107 EUR/kWh)."
+        "exciseAndTaxEurPerKwh": 0.00107
       }
     ],
     "DK2": [
       {
         "effectiveFrom": "2026-01-01",
-        "exciseAndTaxEurPerKwh": 0.00107,
-        "notes": "Denmark temporary 2026-2027 elafgift reduction (skat.dk): 0.8 øre/kWh excl. VAT (1.0 øre/kWh incl. 25% VAT) from 2026-01-01 through 2027-12-31. At 1 EUR = 7.46 DKK: 0.008 / 7.46 = 0.001072 EUR/kWh (~0.00107 EUR/kWh)."
+        "exciseAndTaxEurPerKwh": 0.00107
       }
     ],
     "SE1": [
       {
         "effectiveFrom": "2027-01-01",
-        "exciseAndTaxEurPerKwh": 0.02367,
-        "localNetSekPerKwh": 0.266,
-        "localGrossSekPerKwh": 0.3325,
-        "notes": "Skatteverket 2027 standard 36.2 öre/kWh minus 9.6 öre/kWh northern Sweden reduction = 26.6 öre/kWh excl. VAT (33.25 öre incl. 25% VAT), converted at 11.2360 SEK/EUR. Applies to all municipalities in Norrbotten and Västerbotten (virtually all of SE1)."
+        "exciseAndTaxEurPerKwh": 0.02367
       },
       {
         "effectiveFrom": "2026-01-01",
-        "exciseAndTaxEurPerKwh": 0.0235,
-        "localNetSekPerKwh": 0.264,
-        "localGrossSekPerKwh": 0.33,
-        "notes": "Skatteverket 2026 standard 36.0 öre/kWh minus 9.6 öre/kWh northern Sweden reduction = 26.4 öre/kWh excl. VAT (33.0 öre incl. 25% VAT), converted at 11.2360 SEK/EUR. Applies to all municipalities in Norrbotten and Västerbotten."
+        "exciseAndTaxEurPerKwh": 0.0235
       }
     ],
     "SE2": [
       {
         "effectiveFrom": "2027-01-01",
-        "exciseAndTaxEurPerKwh": 0.03222,
-        "localNetSekPerKwh": 0.362,
-        "localGrossSekPerKwh": 0.4525,
-        "notes": "Skatteverket 2027 standard energiskatt 36.2 öre/kWh excl. VAT (45.25 öre incl. 25% VAT). Note: eligible northern SE2 municipalities (all of Västerbotten & Jämtland, plus Sollefteå, Ånge, Örnsköldsvik, Ljusdal) pay reduced 26.6 öre/kWh net (0.02367 EUR/kWh)."
+        "exciseAndTaxEurPerKwh": 0.03222
       },
       {
         "effectiveFrom": "2026-01-01",
-        "exciseAndTaxEurPerKwh": 0.03204,
-        "localNetSekPerKwh": 0.36,
-        "localGrossSekPerKwh": 0.45,
-        "notes": "Skatteverket 2026 standard energiskatt 36.0 öre/kWh excl. VAT (45.0 öre incl. 25% VAT), which applies to coastal hubs (Sundsvall, Timrå, Härnösand, Kramfors, Gävle, Hudiksvall). Eligible northern/inland SE2 municipalities pay 26.4 öre/kWh net (0.02350 EUR/kWh)."
+        "exciseAndTaxEurPerKwh": 0.03204
       }
     ],
     "SE3": [
       {
         "effectiveFrom": "2027-01-01",
-        "exciseAndTaxEurPerKwh": 0.03222,
-        "localNetSekPerKwh": 0.362,
-        "localGrossSekPerKwh": 0.4525,
-        "notes": "Skatteverket 2027 standard energiskatt 36.2 öre/kWh excl. VAT (45.25 öre incl. 25% VAT)."
+        "exciseAndTaxEurPerKwh": 0.03222
       },
       {
         "effectiveFrom": "2026-01-01",
-        "exciseAndTaxEurPerKwh": 0.03204,
-        "localNetSekPerKwh": 0.36,
-        "localGrossSekPerKwh": 0.45,
-        "notes": "Skatteverket 2026 standard energiskatt 36.0 öre/kWh excl. VAT (45.0 öre incl. 25% VAT). A few northern border municipalities in Dalarna/Värmland (e.g. Mora, Malung-Sälen, Torsby) qualify for the 9.6 öre/kWh reduction."
+        "exciseAndTaxEurPerKwh": 0.03204
       }
     ],
     "SE4": [
       {
         "effectiveFrom": "2027-01-01",
-        "exciseAndTaxEurPerKwh": 0.03222,
-        "localNetSekPerKwh": 0.362,
-        "localGrossSekPerKwh": 0.4525,
-        "notes": "Skatteverket 2027 standard energiskatt 36.2 öre/kWh excl. VAT (45.25 öre incl. 25% VAT)."
+        "exciseAndTaxEurPerKwh": 0.03222
       },
       {
         "effectiveFrom": "2026-01-01",
-        "exciseAndTaxEurPerKwh": 0.03204,
-        "localNetSekPerKwh": 0.36,
-        "localGrossSekPerKwh": 0.45,
-        "notes": "Skatteverket 2026 standard energiskatt 36.0 öre/kWh excl. VAT (45.0 öre incl. 25% VAT). No northern reduction applies in SE4."
+        "exciseAndTaxEurPerKwh": 0.03204
       }
     ],
     "NO1": [
       {
         "effectiveFrom": "2027-01-01",
-        "exciseAndTaxEurPerKwh": 0.00774,
-        "localNetNokPerKwh": 0.0832,
-        "localGrossNokPerKwh": 0.104,
-        "notes": "Norway 2027 State Budget: elavgift 7.32 øre/kWh + Enova-avgift 1.00 øre/kWh = 8.32 øre/kWh excl. MVA (10.40 øre/kWh incl. 25% MVA), converted at 10.7485 NOK/EUR."
+        "exciseAndTaxEurPerKwh": 0.00774
       },
       {
         "effectiveFrom": "2026-01-01",
-        "exciseAndTaxEurPerKwh": 0.00756,
-        "localNetNokPerKwh": 0.0813,
-        "localGrossNokPerKwh": 0.101625,
-        "notes": "Skatteetaten 2026 flat year-round elavgift 7.13 øre/kWh + Enova-avgift 1.00 øre/kWh = 8.13 øre/kWh excl. MVA (10.1625 øre/kWh incl. 25% MVA), converted at 10.7485 NOK/EUR."
+        "exciseAndTaxEurPerKwh": 0.00756
       }
     ],
     "NO2": [
       {
         "effectiveFrom": "2027-01-01",
-        "exciseAndTaxEurPerKwh": 0.00774,
-        "localNetNokPerKwh": 0.0832,
-        "localGrossNokPerKwh": 0.104,
-        "notes": "Norway 2027 State Budget: elavgift 7.32 øre/kWh + Enova-avgift 1.00 øre/kWh = 8.32 øre/kWh excl. MVA (10.40 øre/kWh incl. 25% MVA), converted at 10.7485 NOK/EUR."
+        "exciseAndTaxEurPerKwh": 0.00774
       },
       {
         "effectiveFrom": "2026-01-01",
-        "exciseAndTaxEurPerKwh": 0.00756,
-        "localNetNokPerKwh": 0.0813,
-        "localGrossNokPerKwh": 0.101625,
-        "notes": "Skatteetaten 2026 flat elavgift 7.13 øre/kWh + Enova-avgift 1.00 øre/kWh = 8.13 øre/kWh excl. MVA (10.1625 øre/kWh incl. 25% MVA), converted at 10.7485 NOK/EUR."
+        "exciseAndTaxEurPerKwh": 0.00756
       }
     ],
     "NO3": [
       {
         "effectiveFrom": "2027-01-01",
-        "exciseAndTaxEurPerKwh": 0.00774,
-        "localNetNokPerKwh": 0.0832,
-        "localGrossNokPerKwh": 0.104,
-        "notes": "Norway 2027 State Budget: elavgift 7.32 øre/kWh + Enova-avgift 1.00 øre/kWh = 8.32 øre/kWh excl. MVA (10.40 øre/kWh incl. 25% MVA), converted at 10.7485 NOK/EUR."
+        "exciseAndTaxEurPerKwh": 0.00774
       },
       {
         "effectiveFrom": "2026-01-01",
-        "exciseAndTaxEurPerKwh": 0.00756,
-        "localNetNokPerKwh": 0.0813,
-        "localGrossNokPerKwh": 0.101625,
-        "notes": "Skatteetaten 2026 flat elavgift 7.13 øre/kWh + Enova-avgift 1.00 øre/kWh = 8.13 øre/kWh excl. MVA (10.1625 øre/kWh incl. 25% MVA), converted at 10.7485 NOK/EUR."
+        "exciseAndTaxEurPerKwh": 0.00756
       }
     ],
     "NO4": [
       {
         "effectiveFrom": "2027-01-01",
-        "exciseAndTaxEurPerKwh": 0.00774,
-        "localNetNokPerKwh": 0.0832,
-        "localGrossNokPerKwh": 0.0832,
-        "notes": "Nordland & South Troms (incl. Tromsø, Bodø, Narvik, Harstad): 2027 elavgift 7.32 øre/kWh + Enova 1.00 øre/kWh = 8.32 øre/kWh (0% MVA). Tiltakssonen/Innsatssonen (Finnmark + 7 Nord-Troms municipalities) is exempt from elavgift and pays only 1.00 øre/kWh Enova (0.00093 EUR/kWh)."
+        "exciseAndTaxEurPerKwh": 0.00774
       },
       {
         "effectiveFrom": "2026-01-01",
-        "exciseAndTaxEurPerKwh": 0.00756,
-        "localNetNokPerKwh": 0.0813,
-        "localGrossNokPerKwh": 0.0813,
-        "notes": "Nordland & South Troms (incl. Tromsø, Bodø, Narvik, Harstad): 2026 elavgift 7.13 øre/kWh + Enova 1.00 øre/kWh = 8.13 øre/kWh (0% MVA). Tiltakssonen/Innsatssonen (all of Finnmark + Karlsøy, Kvænangen, Kåfjord, Lyngen, Nordreisa, Skjervøy, Storfjord) pays 0 øre elavgift -> only 1.00 øre/kWh Enova (0.00093 EUR/kWh)."
+        "exciseAndTaxEurPerKwh": 0.00756
       }
     ],
     "NO5": [
       {
         "effectiveFrom": "2027-01-01",
-        "exciseAndTaxEurPerKwh": 0.00774,
-        "localNetNokPerKwh": 0.0832,
-        "localGrossNokPerKwh": 0.104,
-        "notes": "Norway 2027 State Budget: elavgift 7.32 øre/kWh + Enova-avgift 1.00 øre/kWh = 8.32 øre/kWh excl. MVA (10.40 øre/kWh incl. 25% MVA), converted at 10.7485 NOK/EUR."
+        "exciseAndTaxEurPerKwh": 0.00774
       },
       {
         "effectiveFrom": "2026-01-01",
-        "exciseAndTaxEurPerKwh": 0.00756,
-        "localNetNokPerKwh": 0.0813,
-        "localGrossNokPerKwh": 0.101625,
-        "notes": "Skatteetaten 2026 flat elavgift 7.13 øre/kWh + Enova-avgift 1.00 øre/kWh = 8.13 øre/kWh excl. MVA (10.1625 øre/kWh incl. 25% MVA), converted at 10.7485 NOK/EUR."
+        "exciseAndTaxEurPerKwh": 0.00756
       }
     ],
     "DE-LU": [
       {
         "effectiveFrom": "2026-01-01",
-        "exciseAndTaxEurPerKwh": 0.04996,
-        "notes": "2026 German federal statutory levies (netztransparenz.de, net excl. 19% VAT): Stromsteuer 2.050 + KWKG-Umlage 0.446 + Offshore-Netzumlage 0.941 + Aufschlag fuer besondere Netznutzung (formerly §19 StromNEV) 1.559 = 4.996 c/kWh. Municipal Konzessionsabgabe (1.32-2.39 c/kWh standard; 0.61 c/kWh Schwachlast) is excluded because it varies by municipality size."
+        "exciseAndTaxEurPerKwh": 0.04996
       }
     ],
     "AT": [
       {
         "effectiveFrom": "2027-01-01",
-        "exciseAndTaxEurPerKwh": 0.015,
-        "notes": "2027 statutory reversion of Elektrizitaetsabgabe to 1.500 c/kWh (0.01500 EUR/kWh net) while Erneuerbaren-Foerderbeitrag and Foerderpauschale are suspended (0.000 c/kWh) for 2027."
+        "exciseAndTaxEurPerKwh": 0.015
       },
       {
         "effectiveFrom": "2026-01-01",
-        "exciseAndTaxEurPerKwh": 0.0072,
-        "notes": "2026 temporary household Elektrizitaetsabgabe cut to 0.100 c/kWh (0.00100 EUR/kWh) + EAG Erneuerbaren-Foerderbeitrag NE7 non-metered (0.583 c/kWh on Netznutzung + 0.037 c/kWh on Netzverlust = 0.620 c/kWh) = 0.720 c/kWh net excl. 20% VAT."
+        "exciseAndTaxEurPerKwh": 0.0072
       }
     ],
     "CH": [
       {
         "effectiveFrom": "2026-01-01",
-        "exciseAndTaxEurPerKwh": 0.03285,
-        "notes": "2026 Swiss federal & national transmission levies (excl. 8.1% MWST): Netzzuschlag 2.30 Rp./kWh + Swissgrid SDL 0.27 Rp./kWh + Stromreserve (WResV) 0.41 Rp./kWh + Solidarisierte Kosten 0.05 Rp./kWh = 3.03 Rp./kWh (0.0303 CHF/kWh). Converted at ECB 2026-12-04 rate 1 EUR = 0.9223 CHF -> 0.03285 EUR/kWh."
+        "exciseAndTaxEurPerKwh": 0.03285
       }
     ],
     "FR": [
       {
         "effectiveFrom": "2026-08-01",
-        "exciseAndTaxEurPerKwh": 0.03062,
-        "notes": "Accise sur l'electricite (formerly TICFE/CSPE) for residential <=36 kVA effective 2026-08-01: 30.62 EUR/MWh (0.03062 EUR/kWh net, excl. 20% VAT). CTA reformed 2026-02-01 to 15% of fixed grid component only (0 variable c/kWh)."
+        "exciseAndTaxEurPerKwh": 0.03062
       },
       {
         "effectiveFrom": "2026-02-01",
-        "exciseAndTaxEurPerKwh": 0.03085,
-        "notes": "Accise sur l'electricite effective 2026-02-01 to 2026-07-31: 30.85 EUR/MWh (0.03085 EUR/kWh net)."
+        "exciseAndTaxEurPerKwh": 0.03085
       }
     ],
     "NL": [
       {
         "effectiveFrom": "2026-01-01",
-        "exciseAndTaxEurPerKwh": 0.09161,
-        "notes": "2026 Dutch Energiebelasting (Schijf 1 & 2: 0-10,000 kWh/yr): 0.09161 EUR/kWh net excl. 21% BTW (0.11085 EUR/kWh incl. BTW). ODE was abolished/merged into Energiebelasting in 2023."
+        "exciseAndTaxEurPerKwh": 0.09161
       }
     ],
     "BE": [
       {
         "effectiveFrom": "2029-01-01",
-        "exciseAndTaxEurPerKwh": 0.0342,
-        "notes": "Belgian federal bijzondere accijns trajectory (Law of 25 Oct 2026): 34.20 EUR/MWh (0.03420 EUR/kWh net excl. 6% VAT)."
+        "exciseAndTaxEurPerKwh": 0.0342
       },
       {
         "effectiveFrom": "2028-01-01",
-        "exciseAndTaxEurPerKwh": 0.0362,
-        "notes": "Belgian federal bijzondere accijns trajectory: 36.20 EUR/MWh (0.03620 EUR/kWh net)."
+        "exciseAndTaxEurPerKwh": 0.0362
       },
       {
         "effectiveFrom": "2027-01-01",
-        "exciseAndTaxEurPerKwh": 0.0392,
-        "notes": "Belgian federal bijzondere accijns trajectory: 39.20 EUR/MWh (0.03920 EUR/kWh net)."
+        "exciseAndTaxEurPerKwh": 0.0392
       },
       {
         "effectiveFrom": "2026-11-01",
-        "exciseAndTaxEurPerKwh": 0.0422,
-        "notes": "Belgian federal bijzondere accijns effective 2026-11-01 (Law of 25 Oct 2026, integrating former energiebijdrage): 42.20 EUR/MWh (0.04220 EUR/kWh net excl. 6% VAT)."
+        "exciseAndTaxEurPerKwh": 0.0422
       },
       {
         "effectiveFrom": "2026-08-01",
-        "exciseAndTaxEurPerKwh": 0.046,
-        "notes": "Belgian federal bijzondere accijns 2026-08-01 to 2026-10-31 (Program Law 30 May 2026): 46.00 EUR/MWh (0.04600 EUR/kWh net)."
+        "exciseAndTaxEurPerKwh": 0.046
       },
       {
         "effectiveFrom": "2026-01-01",
-        "exciseAndTaxEurPerKwh": 0.04748,
-        "notes": "Belgian federal bijzondere accijns 2026-01-01 to 2026-07-31: 47.48 EUR/MWh (0.04748 EUR/kWh net) plus legacy energiebijdrage 0.0019261 EUR/kWh prior to 2026 integration."
+        "exciseAndTaxEurPerKwh": 0.04748
       }
     ],
     "GB": [
       {
         "effectiveFrom": "2026-01-01",
-        "exciseAndTaxEurPerKwh": 0,
-        "notes": "UK Climate Change Levy (CCL) is statutorily exempt (0.00 GBP/kWh) for domestic electricity supplies (gov.uk). Policy/environmental levies (RO, FiT, CfD, Capacity Market) are supplier-side wholesale/retail obligations rather than a direct statutory per-kWh excise tax."
+        "exciseAndTaxEurPerKwh": 0
       }
     ],
     "IE-SEM": [
       {
         "effectiveFrom": "2026-01-01",
-        "exciseAndTaxEurPerKwh": 0,
-        "notes": "Irish Electricity Tax is statutorily exempt (0.00 EUR/kWh) for domestic/residential electricity (Revenue.ie). PSO Levy for 2026/2027 (effective 2026-10-01 to 2027-09-30) is a fixed 0.51 EUR/month net (0.56 EUR/mo or 6.67 EUR/yr incl. 9% VAT), i.e., 0.00 EUR/kWh variable."
+        "exciseAndTaxEurPerKwh": 0
       }
     ],
     "ES": [
       {
         "effectiveFrom": "2026-01-01",
-        "exciseAndTaxEurPerKwh": 0,
-        "notes": "Spain Impuesto sobre la Electricidad (IEE) is a 5.112696% statutory ad-valorem tax applied to max(0, energy + grid fees) prior to 21% IVA; modeled natively via adValoremTaxRates.ES instead of a flat per-kWh approximation."
+        "exciseAndTaxEurPerKwh": 0
       }
     ],
     "PL": [
       {
         "effectiveFrom": "2026-01-01",
-        "exciseAndTaxEurPerKwh": 0.00344,
-        "notes": "OZE fee 0.0073 PLN/kWh (7.30 PLN/MWh, URE Info No. 61/2025) + cogeneration fee 0.0030 PLN/kWh (3.00 PLN/MWh) + electricity excise (akcyza) 0.0050 PLN/kWh (5.00 PLN/MWh) = 0.0153 PLN/kWh net (excl. 23% VAT). Converted at 4.4490 PLN/EUR = 0.00344 EUR/kWh. Note: Quality fee (stawka jakosciowa 0.0332 PLN/kWh net) is included inside the variable grid fee presets."
+        "exciseAndTaxEurPerKwh": 0.00344
       }
     ],
     "CZ": [
       {
         "effectiveFrom": "2027-01-01",
-        "exciseAndTaxEurPerKwh": 0.00614,
-        "notes": "CEPS system services decrease to 121.44 CZK/MWh (0.12144 CZK/kWh) per ERU Bulletin 14/2026 + electricity tax 28.30 CZK/MWh (0.02830 CZK/kWh) + POZE 0.00 CZK/MWh = 0.14974 CZK/kWh net -> 0.00614 EUR/kWh at 24.398 CZK/EUR."
+        "exciseAndTaxEurPerKwh": 0.00614
       },
       {
         "effectiveFrom": "2026-01-01",
-        "exciseAndTaxEurPerKwh": 0.00789,
-        "notes": "CEPS system services 164.24 CZK/MWh (0.16424 CZK/kWh net; 198.73 CZK/MWh incl. 21% VAT) + electricity tax (dan z elektriny) 28.30 CZK/MWh (0.02830 CZK/kWh net) + POZE 0.00 CZK/MWh = 0.19254 CZK/kWh net -> 0.00789 EUR/kWh at 24.398 CZK/EUR."
+        "exciseAndTaxEurPerKwh": 0.00789
       }
     ],
     "SK": [
       {
         "effectiveFrom": "2026-01-01",
-        "exciseAndTaxEurPerKwh": 0.02832,
-        "notes": "URSO 2026 national levies (Group 1 households, excl. 19% VAT): TPS (Tarifa za prevadzkovanie systemu) 14.0710 EUR/MWh (0.014071 EUR/kWh, down from 15.90 in 2025) + TSS (Tarifa za systemove sluzby) 10.9796 EUR/MWh (0.0109796 EUR/kWh) + NJF (Narodny jadrovy fond) 3.27 EUR/MWh (0.00327 EUR/kWh) + household electricity excise 0.00 EUR/kWh (exempt) = 0.0283206 EUR/kWh net."
+        "exciseAndTaxEurPerKwh": 0.02832
       }
     ],
     "HU": [
       {
         "effectiveFrom": "2026-01-01",
-        "exciseAndTaxEurPerKwh": 0,
-        "notes": "Residential households (lakossagi fogyasztok) are 100% exempt from Hungarian electricity excise duty (energiaado / jovedeki ado, which is 0.415 HUF/kWh in 2026 for non-residential consumers)."
+        "exciseAndTaxEurPerKwh": 0
       }
     ],
     "RO": [
       {
         "effectiveFrom": "2026-11-01",
-        "exciseAndTaxEurPerKwh": 0.01821,
-        "notes": "Cogeneration contribution raised to 15.70 RON/MWh (ANRE Order 65/2026 eff. 2026-11-01) + estimated green certificates (Order 81/2025 quota 0.499387 CV/MWh * min 148.2201 RON/CV = ~74.02 RON/MWh) + non-commercial household excise (acciza) 7.68 RON/MWh = 97.40 RON/MWh = 0.09740 RON/kWh net -> 0.01821 EUR/kWh at 5.3496 RON/EUR."
+        "exciseAndTaxEurPerKwh": 0.01821
       },
       {
         "effectiveFrom": "2026-01-01",
-        "exciseAndTaxEurPerKwh": 0.01781,
-        "notes": "Cogeneration contribution 13.60 RON/MWh (Order 66/2025) + green certificates ~74.02 RON/MWh + household excise 7.68 RON/MWh = 95.30 RON/MWh = 0.09530 RON/kWh net -> 0.01781 EUR/kWh at 5.3496 RON/EUR."
+        "exciseAndTaxEurPerKwh": 0.01781
       }
     ],
     "BG": [
       {
         "effectiveFrom": "2026-07-01",
-        "exciseAndTaxEurPerKwh": 0,
-        "notes": "Households are exempt from electricity excise (0.00 EUR/kWh) and 'obligations to society' (zadulzheniya kum obshtestvoto) is 0.00 EUR/kWh for regulated household supply under KEVR Decision C-13/01.07.2026."
+        "exciseAndTaxEurPerKwh": 0
       }
     ],
     "SI": [
       {
         "effectiveFrom": "2026-01-01",
-        "exciseAndTaxEurPerKwh": 0.00246,
-        "notes": "Electricity excise (trosarina) 0.00153 EUR/kWh + energy efficiency levy (prispevek URE) 0.00080 EUR/kWh + market operator levy (Borzen) 0.00013 EUR/kWh = 0.00246 EUR/kWh net (excl. 22% VAT). Note: Prispevek OVE+SPTE for households is billed per agreed power (0.77562 EUR/kW/month from March 2026), not per kWh."
+        "exciseAndTaxEurPerKwh": 0.00246
       }
     ],
     "HR": [
       {
         "effectiveFrom": "2026-01-01",
-        "exciseAndTaxEurPerKwh": 0.01324,
-        "notes": "HROTE OIEiK renewable energy levy 0.013239 EUR/kWh net (excl. 13% VAT). Solidarna naknada (0.003982 EUR/kWh) is offset by an equal -0.003982 EUR/kWh household discount on bills (0.00 effective). Household electricity excise (trosarina) is 0.00 EUR/kWh (exempt for domestic non-business use)."
+        "exciseAndTaxEurPerKwh": 0.01324
       }
     ],
     "GR": [
       {
         "effectiveFrom": "2027-01-01",
-        "exciseAndTaxEurPerKwh": 0.02265,
-        "notes": "ETMEAR 0.01700 + YKO base tier (0-1,600 kWh / 4 months) halved from 0.00690 to 0.00345 EUR/kWh effective 2027-01-01 + EFK excise 0.00220 EUR/kWh = 0.02265 EUR/kWh net (excl. 6% VAT)."
+        "exciseAndTaxEurPerKwh": 0.02265
       },
       {
         "effectiveFrom": "2026-01-01",
-        "exciseAndTaxEurPerKwh": 0.0261,
-        "notes": "ETMEAR 0.01700 EUR/kWh + YKO base tier (0-1,600 kWh / 4 months) 0.00690 EUR/kWh + EFK household electricity excise 0.00220 EUR/kWh = 0.02610 EUR/kWh net (excl. 6% VAT)."
+        "exciseAndTaxEurPerKwh": 0.0261
       }
     ],
     "RS": [
       {
         "effectiveFrom": "2025-10-01",
-        "exciseAndTaxEurPerKwh": 0.00694,
-        "notes": "Flat per-kWh levies only: OIE renewable incentive fee (0.801 RSD/kWh) + energy efficiency fee (0.015 RSD/kWh) = 0.816 RSD/kWh net -> 0.00694 EUR/kWh at NBS 117.6479 RSD/EUR. DOES NOT INCLUDE Serbia's 7.5% AD VALOREM excise tax!"
+        "exciseAndTaxEurPerKwh": 0.00694
+      }
+    ],
+    "PT": [
+      {
+        "effectiveFrom": "2026-01-01",
+        "exciseAndTaxEurPerKwh": 0.001
       }
     ]
   },
@@ -391,231 +306,227 @@
     "EE": [
       {
         "effectiveFrom": "2025-07-01",
-        "vatRate": 0.24,
-        "notes": "Estonia standard VAT rate raised from 22% to 24% on 2025-07-01."
+        "vatRate": 0.24
       }
     ],
     "FI": [
       {
         "effectiveFrom": "2024-09-01",
-        "vatRate": 0.255,
-        "notes": "Finland standard VAT raised from 24% to 25.5% on 2024-09-01; applies to both distribution fees and electricity excise + huoltovarmuusmaksu."
+        "vatRate": 0.255
       }
     ],
     "SE1": [
       {
         "effectiveFrom": "2026-01-01",
-        "vatRate": 0.25,
-        "notes": "Standard Swedish VAT (moms) 25% applies to grid transfer fees and energiskatt."
+        "vatRate": 0.25
       }
     ],
     "SE2": [
       {
         "effectiveFrom": "2026-01-01",
-        "vatRate": 0.25,
-        "notes": "Standard Swedish VAT (moms) 25% applies to grid transfer fees and energiskatt."
+        "vatRate": 0.25
       }
     ],
     "SE3": [
       {
         "effectiveFrom": "2026-01-01",
-        "vatRate": 0.25,
-        "notes": "Standard Swedish VAT (moms) 25% applies to grid transfer fees and energiskatt."
+        "vatRate": 0.25
       }
     ],
     "SE4": [
       {
         "effectiveFrom": "2026-01-01",
-        "vatRate": 0.25,
-        "notes": "Standard Swedish VAT (moms) 25% applies to grid transfer fees and energiskatt."
+        "vatRate": 0.25
       }
     ],
     "NO1": [
       {
         "effectiveFrom": "2026-01-01",
-        "vatRate": 0.25,
-        "notes": "Standard Norwegian MVA 25% applies to grid fees, elavgift, and Enova-avgift."
+        "vatRate": 0.25
       }
     ],
     "NO2": [
       {
         "effectiveFrom": "2026-01-01",
-        "vatRate": 0.25,
-        "notes": "Standard Norwegian MVA 25% applies to grid fees, elavgift, and Enova-avgift."
+        "vatRate": 0.25
       }
     ],
     "NO3": [
       {
         "effectiveFrom": "2026-01-01",
-        "vatRate": 0.25,
-        "notes": "Standard Norwegian MVA 25% applies to grid fees, elavgift, and Enova-avgift."
+        "vatRate": 0.25
       }
     ],
     "NO4": [
       {
         "effectiveFrom": "2026-01-01",
-        "vatRate": 0,
-        "notes": "0% MVA for household electricity and nettleie across all of Nordland, Troms, and Finnmark under Merverdiavgiftsloven § 6-6 (business-only meters pay 25% MVA)."
+        "vatRate": 0
       }
     ],
     "NO5": [
       {
         "effectiveFrom": "2026-01-01",
-        "vatRate": 0.25,
-        "notes": "Standard Norwegian MVA 25% applies to grid fees, elavgift, and Enova-avgift."
+        "vatRate": 0.25
       }
     ],
     "DE-LU": [
       {
         "effectiveFrom": "2026-01-01",
-        "vatRate": 0.19,
-        "notes": "Germany 19% standard VAT; Luxembourg applies 8% reduced VAT."
+        "vatRate": 0.19
       }
     ],
     "AT": [
       {
         "effectiveFrom": "2026-01-01",
-        "vatRate": 0.2,
-        "notes": "Austria standard 20% VAT."
+        "vatRate": 0.2
       }
     ],
     "CH": [
       {
         "effectiveFrom": "2026-01-01",
-        "vatRate": 0.081,
-        "notes": "Switzerland 8.1% MWST."
+        "vatRate": 0.081
       }
     ],
     "FR": [
       {
         "effectiveFrom": "2025-08-01",
-        "vatRate": 0.2,
-        "notes": "France 20% VAT applied uniformly to kWh consumption, subscription, TURPE, CTA, and Accise since Aug 2025."
+        "vatRate": 0.2
       }
     ],
     "NL": [
       {
         "effectiveFrom": "2026-01-01",
-        "vatRate": 0.21,
-        "notes": "Netherlands 21% BTW."
+        "vatRate": 0.21
       }
     ],
     "BE": [
       {
         "effectiveFrom": "2026-01-01",
-        "vatRate": 0.06,
-        "notes": "Belgium 6% reduced residential electricity VAT (21% commercial)."
+        "vatRate": 0.06
       }
     ],
     "GB": [
       {
         "effectiveFrom": "2027-07-01",
-        "vatRate": 0.05,
-        "notes": "Scheduled reversion of GB domestic electricity VAT to 5% reduced rate after temporary relief expires 2027-06-30."
+        "vatRate": 0.05
       },
       {
         "effectiveFrom": "2026-10-01",
-        "vatRate": 0,
-        "notes": "Temporary UK Government 0% VAT relief on domestic electricity bills in Great Britain (England, Scotland, Wales) from 2026-10-01 through 2027-06-30 (extended from 2027-03-31 in Autumn Budget). Northern Ireland remains 5%."
+        "vatRate": 0
       },
       {
         "effectiveFrom": "2026-01-01",
-        "vatRate": 0.05,
-        "notes": "UK statutory 5% reduced domestic electricity VAT rate prior to temporary Oct 2026 relief."
+        "vatRate": 0.05
       }
     ],
     "IE-SEM": [
       {
         "effectiveFrom": "2026-01-01",
-        "vatRate": 0.09,
-        "notes": "Reduced 9% VAT rate on electricity extended by Finance Act until 2030-12-31."
+        "vatRate": 0.09
       }
     ],
     "ES": [
       {
         "effectiveFrom": "2026-06-01",
-        "vatRate": 0.21,
-        "notes": "Reverted to standard 21% IVA on 2026-06-01 because electricity CPI YoY stayed below the +15% trigger (including Nov-Dec 2026 safeguard under RDL 25/2026)."
+        "vatRate": 0.21
       },
       {
         "effectiveFrom": "2026-03-22",
-        "vatRate": 0.1,
-        "notes": "Temporary RDL 7/2026 reduction (10% IVA for <= 10 kW and vulnerable households) from 2026-03-22 through 2026-05-31."
+        "vatRate": 0.1
       },
       {
         "effectiveFrom": "2026-01-01",
-        "vatRate": 0.21,
-        "notes": "Standard 21% IVA from 2026-01-01 through 2026-03-21."
+        "vatRate": 0.21
       }
     ],
     "PL": [
       {
         "effectiveFrom": "2023-01-01",
-        "vatRate": 0.23,
-        "notes": "Standard Polish VAT rate on electricity (23%)."
+        "vatRate": 0.23
       }
     ],
     "CZ": [
       {
         "effectiveFrom": "2013-01-01",
-        "vatRate": 0.21,
-        "notes": "Standard Czech VAT rate on electricity (21%)."
+        "vatRate": 0.21
       }
     ],
     "SK": [
       {
         "effectiveFrom": "2025-01-01",
-        "vatRate": 0.19,
-        "notes": "Slovakia raised standard VAT from 20% to 23% on 2025-01-01, while placing supply of electricity into the reduced 19% VAT bracket under section 27(2)(a) of the VAT Act (valid for both 2025 and 2026)."
+        "vatRate": 0.19
       }
     ],
     "HU": [
       {
         "effectiveFrom": "2012-01-01",
-        "vatRate": 0.27,
-        "notes": "Standard Hungarian VAT rate on electricity and system usage fees (27%)."
+        "vatRate": 0.27
       }
     ],
     "RO": [
       {
         "effectiveFrom": "2025-08-01",
-        "vatRate": 0.21,
-        "notes": "CRITICAL CHANGE: Romania raised standard VAT from 19% to 21% effective 2025-08-01 under Law no. 141/2025; electricity has no reduced VAT rate."
+        "vatRate": 0.21
       }
     ],
     "BG": [
       {
         "effectiveFrom": "2026-01-01",
-        "vatRate": 0.2,
-        "notes": "Standard Bulgarian VAT rate (20%), now invoiced in EUR following Eurozone accession on 2026-01-01."
+        "vatRate": 0.2
       }
     ],
     "SI": [
       {
         "effectiveFrom": "2013-07-01",
-        "vatRate": 0.22,
-        "notes": "Standard Slovenian VAT rate on electricity (22%)."
+        "vatRate": 0.22
       }
     ],
     "HR": [
       {
         "effectiveFrom": "2022-04-01",
-        "vatRate": 0.13,
-        "notes": "Croatian VAT rate on electricity for households (13%)."
+        "vatRate": 0.13
       }
     ],
     "GR": [
       {
         "effectiveFrom": "2019-05-20",
-        "vatRate": 0.06,
-        "notes": "Reduced Greek VAT rate on residential electricity (6%; commercial supply is 24%)."
+        "vatRate": 0.06
       }
     ],
     "RS": [
       {
         "effectiveFrom": "2012-10-01",
-        "vatRate": 0.2,
-        "notes": "Standard Serbian VAT rate on electricity (20%), applied on top of taxable base including the 7.5% excise."
+        "vatRate": 0.2
+      }
+    ],
+    "PT": [
+      {
+        "effectiveFrom": "2026-01-01",
+        "vatRate": 0.23
+      }
+    ],
+    "LV": [
+      {
+        "effectiveFrom": "2026-01-01",
+        "vatRate": 0.21
+      }
+    ],
+    "LT": [
+      {
+        "effectiveFrom": "2026-01-01",
+        "vatRate": 0.21
+      }
+    ],
+    "DK1": [
+      {
+        "effectiveFrom": "2026-01-01",
+        "vatRate": 0.25
+      }
+    ],
+    "DK2": [
+      {
+        "effectiveFrom": "2026-01-01",
+        "vatRate": 0.25
       }
     ]
   },
@@ -629,12 +540,7 @@
         "nightStartHour": 22,
         "nightEndHour": 7,
         "weekendIsNight": true,
-        "holidaysAreNight": true,
-        "validationStatus": "verified",
-        "effectiveFrom": "2026-06-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://public-docs.elektrilevi.ee/2/7/vorguteenuse_kehtiv_hinnakiri_78065ca01e.pdf",
-        "caveatTags": []
+        "holidaysAreNight": true
       },
       {
         "id": "EE_VORK5",
@@ -691,12 +597,7 @@
             "feeCents": 4.74,
             "tier": "winter_weekend_peak"
           }
-        ],
-        "validationStatus": "verified",
-        "effectiveFrom": "2026-06-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://public-docs.elektrilevi.ee/2/7/vorguteenuse_kehtiv_hinnakiri_78065ca01e.pdf",
-        "caveatTags": []
+        ]
       },
       {
         "id": "EE_VORK2",
@@ -706,12 +607,7 @@
         "nightStartHour": 22,
         "nightEndHour": 7,
         "weekendIsNight": true,
-        "holidaysAreNight": true,
-        "validationStatus": "verified",
-        "effectiveFrom": "2026-06-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://public-docs.elektrilevi.ee/2/7/vorguteenuse_kehtiv_hinnakiri_78065ca01e.pdf",
-        "caveatTags": []
+        "holidaysAreNight": true
       },
       {
         "id": "EE_VORK1",
@@ -721,12 +617,7 @@
         "nightStartHour": 22,
         "nightEndHour": 7,
         "weekendIsNight": false,
-        "holidaysAreNight": false,
-        "validationStatus": "verified",
-        "effectiveFrom": "2026-06-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://public-docs.elektrilevi.ee/2/7/vorguteenuse_kehtiv_hinnakiri_78065ca01e.pdf",
-        "caveatTags": []
+        "holidaysAreNight": false
       },
       {
         "id": "EE_IMATRA",
@@ -782,14 +673,7 @@
             "feeCents": 4.64,
             "tier": "summer_dst_day"
           }
-        ],
-        "validationStatus": "verified",
-        "effectiveFrom": "2025-02-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://imatraelekter.ee/vorguteenus/vorguteenuse-hinnakirjad/",
-        "localRateNotes": "Imatra Elekter Partner 12/12 Pluss (0.4 kV): Day 4.64 c/kWh excl. VAT (5.75 c/kWh incl. 24% VAT), Night 2.71 c/kWh excl. VAT (3.36 c/kWh incl. 24% VAT). Plus monthly ampere fee: 0.20 EUR/A/mo 1-ph (0.25 incl. VAT) or 0.59 EUR/A/mo 3-ph (0.73 incl. VAT). Replaces pre-2025-02-01 baseline 4.15/2.42 c/kWh.",
-        "caveats": "Night runs 23:00-07:00 in winter (EET) and 00:00-08:00 in summer (EEST), plus all day Sat/Sun; Estonian public holidays on weekdays follow weekday day/night rules (holidaysAreNight: false). Summer DST (EEST) is resolved dynamically via IANA Europe/Tallinn timezone rules.",
-        "caveatTags": []
+        ]
       },
       {
         "id": "EE_IMATRA_PARTNER12",
@@ -845,14 +729,7 @@
             "feeCents": 7.24,
             "tier": "summer_dst_day"
           }
-        ],
-        "validationStatus": "verified",
-        "effectiveFrom": "2025-02-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://imatraelekter.ee/vorguteenus/vorguteenuse-hinnakirjad/",
-        "localRateNotes": "Imatra Elekter Partner 12/12 (zero fixed monthly fee): Day 7.24 c/kWh excl. VAT (8.98 c/kWh incl. 24% VAT), Night 4.20 c/kWh excl. VAT (5.21 c/kWh incl. 24% VAT).",
-        "caveats": "Additional verified no-fixed-fee Imatra package. Same EET/EEST DST shift and Sat/Sun-only weekend night rule as Partner 12/12 Pluss.",
-        "caveatTags": []
+        ]
       },
       {
         "id": "EE_IMATRA_PARTNER24",
@@ -863,14 +740,7 @@
         "nightEndHour": 7,
         "weekendIsNight": false,
         "holidaysAreNight": false,
-        "scheduleRules": [],
-        "validationStatus": "verified",
-        "effectiveFrom": "2025-02-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://imatraelekter.ee/vorguteenus/vorguteenuse-hinnakirjad/",
-        "localRateNotes": "Imatra Elekter Partner 24 (zero fixed monthly fee): 6.07 c/kWh excl. VAT (7.53 c/kWh incl. 24% VAT) 24/7. (Partner 24 Pluss with 0.59 EUR/A/mo 3-ph fee is 3.86 c/kWh excl. VAT / 4.79 incl. VAT).",
-        "caveats": "Optional additional Imatra flat 24/7 package.",
-        "caveatTags": []
+        "scheduleRules": []
       }
     ],
     "FI": [
@@ -883,16 +753,7 @@
         "nightEndHour": 7,
         "weekendIsNight": false,
         "holidaysAreNight": false,
-        "scheduleRules": [],
-        "validationStatus": "verified_representative",
-        "effectiveFrom": "2024-09-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://caruna.fi/hinnasto",
-        "localRateNotes": "Caruna Oy Yosiirto (unchanged through 2025-2026): Day (Mon-Sun 07-22) 4.07 c/kWh excl. VAT (5.11 c/kWh incl. 25.5% VAT), Night (Mon-Sun 22-07) 2.49 c/kWh excl. VAT (3.12 c/kWh incl. 25.5% VAT). Fixed base fee e.g. 30.30 EUR/mo net (38.03 incl. VAT) for 3x25A.",
-        "caveats": "Applies to Caruna Oy (rural/suburban network). Caruna Espoo Oy (urban) is much lower (2.10/0.92 net). Weekends and public holidays are NOT discounted in Yosiirto.",
-        "caveatTags": [
-          "representative_dso"
-        ]
+        "scheduleRules": []
       },
       {
         "id": "FI_HELEN_AIKA",
@@ -903,17 +764,7 @@
         "nightEndHour": 7,
         "weekendIsNight": false,
         "holidaysAreNight": false,
-        "scheduleRules": [],
-        "validationStatus": "verified_representative",
-        "effectiveFrom": "2026-10-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.helensahkoverkko.fi/asiakastuki/hinnastot-ja-ehdot/",
-        "localRateNotes": "Helen Sahkoverkko Aikasiirto (effective 2026-10-01): Day (Mon-Sun 07-22) 2.36 c/kWh excl. VAT (2.96 c/kWh incl. 25.5% VAT), Night (Mon-Sun 22-07) 1.24 c/kWh excl. VAT (1.56 c/kWh incl. 25.5% VAT). Base fee 16.30 EUR/mo net (20.46 incl. VAT) + demand fee 1.57 EUR/kW/mo net (1.97 incl. VAT).",
-        "caveats": "Includes power demand charge (tehomaksu) 1.57 EUR/kW/mo net on 3rd highest monthly hourly peak (night peak counted at 80%).",
-        "caveatTags": [
-          "representative_dso",
-          "excludes_capacity_fee"
-        ]
+        "scheduleRules": []
       },
       {
         "id": "FI_ELENIA_YO",
@@ -924,16 +775,7 @@
         "nightEndHour": 7,
         "weekendIsNight": false,
         "holidaysAreNight": false,
-        "scheduleRules": [],
-        "validationStatus": "verified_representative",
-        "effectiveFrom": "2026-01-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.elenia.fi/asiointi-ja-palvelut/hinnastot",
-        "localRateNotes": "Elenia Yosiirto (effective 2026-01-01): Day (Mon-Sun 07-22) 3.61 c/kWh excl. VAT (4.53 c/kWh incl. 25.5% VAT), Night (Mon-Sun 22-07) 2.20 c/kWh excl. VAT (2.76 c/kWh incl. 25.5% VAT). 3x25A fixed fee 39.58 EUR/mo incl. VAT (31.54 EUR/mo net).",
-        "caveats": "CRITICAL 2027 NOTE: Elenia announced a temporary 95% discount on net distribution prices (excl. electricity tax) for 2027-01-01 to 2027-04-30.",
-        "caveatTags": [
-          "representative_dso"
-        ]
+        "scheduleRules": []
       },
       {
         "id": "FI_YLEIS",
@@ -944,16 +786,7 @@
         "nightEndHour": 7,
         "weekendIsNight": false,
         "holidaysAreNight": false,
-        "scheduleRules": [],
-        "validationStatus": "verified_representative",
-        "effectiveFrom": "2024-09-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://caruna.fi/hinnasto",
-        "localRateNotes": "Caruna Oy Yleissiirto 24/7: 4.19 c/kWh excl. VAT (5.26 c/kWh incl. 25.5% VAT). Benchmark across other major DSOs: Helen Yleissiirto 3.76 c/kWh net (4.72 incl.), Elenia Yleissiirto 4.69 c/kWh net (5.89 incl.), Caruna Espoo Yleissiirto 2.21 c/kWh net (2.77 incl.).",
-        "caveats": "Finland has ~77 DSOs with no single national flat Yleissiirto rate; anchored to Finland's largest DSO (Caruna Oy, 4.19 c/kWh net). Optional DSO-specific Yleissiirto presets (Helen 3.76, Elenia 4.69) also included below.",
-        "caveatTags": [
-          "representative_dso"
-        ]
+        "scheduleRules": []
       },
       {
         "id": "FI_CARUNA_KAUSI",
@@ -994,15 +827,6 @@
             "feeCents": 5.36,
             "tier": "winter_mon_sat_peak"
           }
-        ],
-        "validationStatus": "verified_representative",
-        "effectiveFrom": "2024-09-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://caruna.fi/hinnasto",
-        "localRateNotes": "Caruna Oy Kausisiirto: Winter daytime (Nov 1 - Mar 31 Mon-Sat 07-22) 5.36 c/kWh excl. VAT (6.73 c/kWh incl. 25.5% VAT); All other hours (muu aika) 2.57 c/kWh excl. VAT (3.23 c/kWh incl. 25.5% VAT).",
-        "caveats": "Exact Mon-Sat (ma-la) Nov 1 - Mar 31 07:00-22:00 winter peak modeled via daysOfWeek [1..6] excluding Sundays and public holidays.",
-        "caveatTags": [
-          "representative_dso"
         ]
       },
       {
@@ -1044,15 +868,6 @@
             "feeCents": 4.43,
             "tier": "winter_mon_sat_peak"
           }
-        ],
-        "validationStatus": "verified_representative",
-        "effectiveFrom": "2026-01-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.elenia.fi/asiointi-ja-palvelut/hinnastot",
-        "localRateNotes": "Elenia Vuodenaikasiirto (effective 2026-01-01): Winter daytime (Nov 1 - Mar 31 Mon-Sat 07-22) 4.43 c/kWh excl. VAT (5.56 c/kWh incl. 25.5% VAT); Other hours (muu aika) 2.20 c/kWh excl. VAT (2.76 c/kWh incl. 25.5% VAT).",
-        "caveats": "Exact Mon-Sat (ma-la) Nov 1 - Mar 31 07:00-22:00 winter peak modeled via daysOfWeek [1..6] excluding Sundays and public holidays. Subject to Elenia Jan-Apr 2027 95% temporary net fee discount.",
-        "caveatTags": [
-          "representative_dso"
         ]
       },
       {
@@ -1064,16 +879,7 @@
         "nightEndHour": 7,
         "weekendIsNight": false,
         "holidaysAreNight": false,
-        "scheduleRules": [],
-        "validationStatus": "verified_representative",
-        "effectiveFrom": "2026-10-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.helensahkoverkko.fi/asiakastuki/hinnastot-ja-ehdot/",
-        "localRateNotes": "Helen Sahkoverkko Yleissiirto 24/7 (effective 2026-10-01): 3.76 c/kWh excl. VAT (4.72 c/kWh incl. 25.5% VAT). Base fee 5.20 EUR/mo net (6.53 incl. VAT).",
-        "caveats": "Optional Helsinki flat-rate DSO preset.",
-        "caveatTags": [
-          "representative_dso"
-        ]
+        "scheduleRules": []
       },
       {
         "id": "FI_ELENIA_YLEIS",
@@ -1084,16 +890,7 @@
         "nightEndHour": 7,
         "weekendIsNight": false,
         "holidaysAreNight": false,
-        "scheduleRules": [],
-        "validationStatus": "verified_representative",
-        "effectiveFrom": "2026-01-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.elenia.fi/asiointi-ja-palvelut/hinnastot",
-        "localRateNotes": "Elenia Yleissiirto 24/7 (effective 2026-01-01): 4.69 c/kWh excl. VAT (5.89 c/kWh incl. 25.5% VAT). 3x25A fixed fee 22.79 EUR/mo incl. VAT (18.16 EUR/mo net).",
-        "caveats": "Subject to Elenia's temporary 95% net fee discount for 2027-01-01 to 2027-04-30.",
-        "caveatTags": [
-          "representative_dso"
-        ]
+        "scheduleRules": []
       },
       {
         "id": "FI_CARUNA_ESPOO_YO",
@@ -1104,16 +901,7 @@
         "nightEndHour": 7,
         "weekendIsNight": false,
         "holidaysAreNight": false,
-        "scheduleRules": [],
-        "validationStatus": "verified_representative",
-        "effectiveFrom": "2026-01-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://caruna.fi/hinnasto",
-        "localRateNotes": "Caruna Espoo Oy Yosiirto (effective 2026-01-01): Day (Mon-Sun 07-22) 2.10 c/kWh excl. VAT (2.64 c/kWh incl. 25.5% VAT), Night (Mon-Sun 22-07) 0.92 c/kWh excl. VAT (1.15 c/kWh incl. 25.5% VAT). Fixed fee 12.75 EUR/mo net (25-63A).",
-        "caveats": "Urban Espoo/Kauniainen/Kirkkonummi/Joensuu center network only; Caruna Espoo announced ~2% price adjustment effective 2027-01-01.",
-        "caveatTags": [
-          "representative_dso"
-        ]
+        "scheduleRules": []
       }
     ],
     "LV": [
@@ -1126,36 +914,7 @@
         "nightEndHour": 7,
         "weekendIsNight": false,
         "holidaysAreNight": false,
-        "scheduleRules": [],
-        "validationStatus": "verified",
-        "effectiveFrom": "2024-01-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://sadalestikls.lv/lv/tarifi",
-        "localRateNotes": "Sadales tikls Pamata (0.4 kV, used by ~95-97% of households): flat 0.03962 EUR/kWh = 3.962 c/kWh excl. 21% VAT (4.794 c/kWh incl. VAT). Includes AST transmission component for 0.4 kV. Fixed fee: 0.34 EUR/A/mo (1-ph) or 0.82 EUR/A/mo (3-ph) excl. VAT.",
-        "caveats": "Flat 24/7 rate; capacity fixed monthly fee (e.g. 3F 16A = 13.12 EUR/mo net) is not reflected in per-kWh fee.",
-        "caveatTags": [
-          "excludes_capacity_fee"
-        ]
-      },
-      {
-        "id": "LV_T3",
-        "name": "Sadales tīkls Pamata 24/7 (Legacy T3 Alias)",
-        "dayFeeCents": 3.962,
-        "nightFeeCents": 3.962,
-        "nightStartHour": 23,
-        "nightEndHour": 7,
-        "weekendIsNight": false,
-        "holidaysAreNight": false,
-        "scheduleRules": [],
-        "validationStatus": "verified",
-        "effectiveFrom": "2024-01-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://sadalestikls.lv/lv/tarifi",
-        "localRateNotes": "Legacy T3 (day/night) tariff was abolished by Sadales tikls on 2023-07-01. Mapped to current Pamata flat 24/7 rate 0.03962 EUR/kWh = 3.962 c/kWh excl. VAT (4.794 incl. 21% VAT).",
-        "caveats": "DEPRECATED ID: Retained only so legacy clients with saved LV_T3 switch automatically to the real flat 3.962 c/kWh Pamata rate.",
-        "caveatTags": [
-          "excludes_capacity_fee"
-        ]
+        "scheduleRules": []
       },
       {
         "id": "LV_SPECIALAIS",
@@ -1166,16 +925,7 @@
         "nightEndHour": 7,
         "weekendIsNight": false,
         "holidaysAreNight": false,
-        "scheduleRules": [],
-        "validationStatus": "verified",
-        "effectiveFrom": "2024-01-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://sadalestikls.lv/lv/tarifi",
-        "localRateNotes": "Sadales tikls Specialais (0.4 kV, for minimal/seasonal consumption): flat 0.15848 EUR/kWh = 15.848 c/kWh excl. 21% VAT (19.176 c/kWh incl. VAT), paired with reduced monthly ampere fixed fee.",
-        "caveats": "Unlikely for regular EV charging due to 4x higher variable kWh rate, included for completeness.",
-        "caveatTags": [
-          "excludes_capacity_fee"
-        ]
+        "scheduleRules": []
       }
     ],
     "LT": [
@@ -1233,14 +983,7 @@
             "feeCents": 10.7,
             "tier": "summer_dst_day"
           }
-        ],
-        "validationStatus": "verified",
-        "effectiveFrom": "2026-01-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.eso.lt/lt/namams/elektra/sutarties-keitimas-ir-kainos/tarifu-planai-ir-kainos-1.html",
-        "localRateNotes": "ESO Standartinis 2-zone (0.4 kV, no fixed monthly fee, incl. Litgrid transmission + system services + ESO distribution): Day 0.107 EUR/kWh = 10.70 c/kWh excl. VAT (0.12947 incl. 21% VAT); Night/Sat/Sun 0.059 EUR/kWh = 5.90 c/kWh excl. VAT (0.07139 incl. 21% VAT).",
-        "caveats": "Clock stays on winter time (23-07 winter / 00-08 summer DST); Sat & Sun 24h night. Lower-kWh alternatives exist with monthly fixed fees: Namai (+3 EUR/mo: 9.10/5.10 c/kWh net) and Efektyvus (+1 EUR/kW/mo: 8.40/4.70 c/kWh net).",
-        "caveatTags": []
+        ]
       },
       {
         "id": "LT_ESO_1Z",
@@ -1251,14 +994,7 @@
         "nightEndHour": 7,
         "weekendIsNight": false,
         "holidaysAreNight": false,
-        "scheduleRules": [],
-        "validationStatus": "verified",
-        "effectiveFrom": "2026-01-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.eso.lt/lt/namams/elektra/sutarties-keitimas-ir-kainos/tarifu-planai-ir-kainos-1.html",
-        "localRateNotes": "ESO Standartinis 1-zone (0.4 kV, no fixed monthly fee): 0.092 EUR/kWh = 9.20 c/kWh excl. VAT (0.11132 EUR/kWh incl. 21% VAT).",
-        "caveats": "Namai (+3 EUR/mo) is 7.90 c/kWh net (0.09559 incl. VAT); Efektyvus (+1 EUR/kW/mo) is 7.30 c/kWh net (0.08833 incl. VAT).",
-        "caveatTags": []
+        "scheduleRules": []
       },
       {
         "id": "LT_ESO_4Z",
@@ -1379,14 +1115,7 @@
             "feeCents": 8.6,
             "tier": "weekend_holiday_day"
           }
-        ],
-        "validationStatus": "verified",
-        "effectiveFrom": "2026-01-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.eso.lt/lt/namams/elektra/sutarties-keitimas-ir-kainos/tarifu-planai-ir-kainos-1.html",
-        "localRateNotes": "ESO Standartinis 4-zone (formerly Ismanusis, smart meter required): Night 0.052 EUR/kWh = 5.20 c/kWh net (0.06292 incl. 21% VAT); Morning 0.069 EUR/kWh = 6.90 c/kWh net (0.08349 incl. VAT); Day 0.086 EUR/kWh = 8.60 c/kWh net (0.10406 incl. VAT); Evening peak 0.121 EUR/kWh = 12.10 c/kWh net (0.14641 incl. VAT).",
-        "caveats": "Weekdays: Night 22-05 (5.20), Morning 05-07 (6.90), Day 07-17 (8.60), Evening Peak 17-22 (12.10). Weekends & public holidays: Night 22-07 (5.20), Day 07-22 (8.60). (Note: some non-household / alternative VERT schedules list evening peak up to 0.131 EUR/kWh).",
-        "caveatTags": []
+        ]
       }
     ],
     "DK1": [
@@ -1534,15 +1263,6 @@
             "feeCents": 6.13,
             "tier": "summer_spidslast"
           }
-        ],
-        "validationStatus": "verified_representative",
-        "effectiveFrom": "2026-01-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.n1.dk/priser-og-vilkaar",
-        "localRateNotes": "N1 C-kunder 2026 + Energinet 2026 TSO (11.50 øre excl. VAT; 14.375 incl. VAT), FX 1 EUR = 7.46 DKK: WINTER (Oct-Mar): Lavlast 00-06 = N1 8.78 øre excl. (10.98 incl.) + 11.50 = 20.28 øre excl. = 2.72 c/kWh (DSO-only 1.18 c); Hojlast 06-17 & 21-24 = N1 26.36 øre excl. (32.95 incl.) + 11.50 = 37.86 øre excl. = 5.08 c/kWh (DSO-only 3.53 c); Spidslast 17-21 = N1 79.07 øre excl. (98.84 incl.) + 11.50 = 90.57 øre excl. = 12.14 c/kWh (DSO-only 10.60 c). SUMMER (Apr-Sep): Lavlast 00-06 = 20.28 øre excl. = 2.72 c/kWh (DSO-only 1.18 c); Hojlast = N1 13.18 øre excl. (16.47 incl.) + 11.50 = 24.68 øre excl. = 3.31 c/kWh (DSO-only 1.77 c); Spidslast = N1 34.26 øre excl. (42.83 incl.) + 11.50 = 45.76 øre excl. = 6.13 c/kWh (DSO-only 4.59 c).",
-        "caveats": "Includes Energinet 11.50 øre/kWh TSO tariff (7.20 system + 4.30 transmission) plus N1 fixed subscription 421.84 DKK/yr incl. VAT + Energinet 187 DKK/yr excl. VAT. Energinet drops by 1.00 øre (-0.134 c/kWh) on 2027-01-01.",
-        "caveatTags": [
-          "representative_dso"
         ]
       }
     ],
@@ -1691,15 +1411,6 @@
             "feeCents": 7.09,
             "tier": "summer_spidslast"
           }
-        ],
-        "validationStatus": "verified_representative",
-        "effectiveFrom": "2026-10-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://radiuselnet.dk/elnetkunde/priser/",
-        "localRateNotes": "Radius Elnet C-kunder (effective 2026-10-01) + Energinet 2026 TSO (11.50 øre excl. VAT), FX 1 EUR = 7.46 DKK: WINTER (Oct-Mar): Lavlast 00-06 = Radius 10.62 øre excl. (13.27 incl.) + 11.50 = 22.12 øre excl. = 2.96 c/kWh (DSO-only 1.42 c); Hojlast 06-17 & 21-24 = Radius 31.86 øre excl. (39.82 incl.) + 11.50 = 43.36 øre excl. = 5.81 c/kWh (DSO-only 4.27 c); Spidslast 17-21 = Radius 95.56 øre excl. (119.45 incl.) + 11.50 = 107.06 øre excl. = 14.35 c/kWh (DSO-only 12.81 c). SUMMER (Apr-Sep): Lavlast = 22.12 øre excl. = 2.96 c/kWh (DSO-only 1.42 c); Hojlast = Radius 15.93 øre excl. (19.91 incl.) + 11.50 = 27.43 øre excl. = 3.68 c/kWh (DSO-only 2.14 c); Spidslast = Radius 41.41 øre excl. (51.76 incl.) + 11.50 = 52.91 øre excl. = 7.09 c/kWh (DSO-only 5.55 c).",
-        "caveats": "Includes Energinet 11.50 øre/kWh TSO tariff; excludes Radius net subscription 51.04 DKK/mo incl. VAT (40.83 DKK/mo excl. VAT) and Energinet 187 DKK/yr excl. VAT.",
-        "caveatTags": [
-          "representative_dso"
         ]
       },
       {
@@ -1846,15 +1557,6 @@
             "feeCents": 7.57,
             "tier": "summer_spidslast"
           }
-        ],
-        "validationStatus": "verified_representative",
-        "effectiveFrom": "2026-10-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://cerius.dk/elnetkunde/priser/",
-        "localRateNotes": "Cerius C-kunder + Energinet 2026 TSO (11.50 øre excl. VAT), FX 1 EUR = 7.46 DKK: WINTER (Oct-Mar): Lavlast = Cerius 11.54 øre excl. (14.42 incl.) + 11.50 = 23.04 øre excl. = 3.09 c/kWh (DSO-only 1.55 c); Hojlast = Cerius 34.60 øre excl. (43.25 incl.) + 11.50 = 46.10 øre excl. = 6.18 c/kWh (DSO-only 4.64 c); Spidslast = Cerius 103.80 øre excl. (129.75 incl.) + 11.50 = 115.30 øre excl. = 15.46 c/kWh (DSO-only 13.91 c). SUMMER (Apr-Sep): Lavlast = 23.04 øre excl. = 3.09 c/kWh (DSO-only 1.55 c); Hojlast = Cerius 17.30 øre excl. (21.63 incl.) + 11.50 = 28.80 øre excl. = 3.86 c/kWh (DSO-only 2.32 c); Spidslast = Cerius 44.98 øre excl. (56.23 incl.) + 11.50 = 56.48 øre excl. = 7.57 c/kWh (DSO-only 6.03 c).",
-        "caveats": "Covers Zealand outside Copenhagen/North Zealand + Lolland-Falster & islands; fixed subscription ~60.31 DKK/mo incl. VAT.",
-        "caveatTags": [
-          "representative_dso"
         ]
       }
     ],
@@ -1889,22 +1591,6 @@
             "feeCents": 5.45,
             "tier": "winter_weekday_peak"
           }
-        ],
-        "localNetOrePerKwh": {
-          "winterWeekdayPeak": 61.2,
-          "offPeak": 24.4
-        },
-        "localGrossOrePerKwh": {
-          "winterWeekdayPeak": 76.5,
-          "offPeak": 30.5
-        },
-        "validationStatus": "verified_representative",
-        "effectiveFrom": "2026-01-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.vattenfalleldistribution.se/el-till-ditt-hem/om-avtal-och-avgifter/elnatsavgifter",
-        "notes": "Vattenfall Eldistribution Tidstariff T4 (16-63 A & Grupp): Nov-Mar Mon-Fri (excl. weekday holidays) 06:00-22:00 = 61.2 öre/kWh excl. VAT (76.5 incl. 25% VAT); all other times & Apr-Oct = 24.4 öre/kWh excl. VAT (30.5 incl. VAT).",
-        "caveatTags": [
-          "representative_dso"
         ]
       },
       {
@@ -1915,21 +1601,7 @@
         "nightStartHour": 22,
         "nightEndHour": 6,
         "weekendIsNight": false,
-        "holidaysAreNight": false,
-        "localNetOrePerKwh": {
-          "flat": 35.6
-        },
-        "localGrossOrePerKwh": {
-          "flat": 44.5
-        },
-        "validationStatus": "verified_representative",
-        "effectiveFrom": "2026-01-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.vattenfalleldistribution.se/el-till-ditt-hem/om-avtal-och-avgifter/elnatsavgifter",
-        "notes": "Vattenfall Eldistribution Enkeltariff E4 (16-63 A & Grupp): flat 35.6 öre/kWh excl. VAT (44.5 öre/kWh incl. 25% VAT).",
-        "caveatTags": [
-          "representative_dso"
-        ]
+        "holidaysAreNight": false
       }
     ],
     "SE2": [
@@ -1963,22 +1635,6 @@
             "feeCents": 5.45,
             "tier": "winter_weekday_peak"
           }
-        ],
-        "localNetOrePerKwh": {
-          "winterWeekdayPeak": 61.2,
-          "offPeak": 24.4
-        },
-        "localGrossOrePerKwh": {
-          "winterWeekdayPeak": 76.5,
-          "offPeak": 30.5
-        },
-        "validationStatus": "verified_representative",
-        "effectiveFrom": "2026-01-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.vattenfalleldistribution.se/el-till-ditt-hem/om-avtal-och-avgifter/elnatsavgifter",
-        "notes": "Vattenfall Eldistribution Tidstariff T4 (16-63 A): seasonal Nov-Mar Mon-Fri 06:00-22:00 peak 61.2 öre/kWh net; off-peak 24.4 öre/kWh net. E.ON Nord has no residential day/night tier.",
-        "caveatTags": [
-          "representative_dso"
         ]
       },
       {
@@ -1989,21 +1645,7 @@
         "nightStartHour": 22,
         "nightEndHour": 6,
         "weekendIsNight": false,
-        "holidaysAreNight": false,
-        "localNetOrePerKwh": {
-          "flat": 21.04
-        },
-        "localGrossOrePerKwh": {
-          "flat": 26.3
-        },
-        "validationStatus": "verified_representative",
-        "effectiveFrom": "2026-10-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.eon.se/privat/el/elnat/elnatsabonnemang-och-priser",
-        "notes": "E.ON Säkringsabonnemang Nord Normal (16 A >8,000 kWh/yr & 20-63 A villa): 21.04 öre/kWh excl. VAT (26.30 öre/kWh incl. 25% VAT).",
-        "caveatTags": [
-          "representative_dso"
-        ]
+        "holidaysAreNight": false
       },
       {
         "id": "SE2_VATTENFALL_E4",
@@ -2013,21 +1655,7 @@
         "nightStartHour": 22,
         "nightEndHour": 6,
         "weekendIsNight": false,
-        "holidaysAreNight": false,
-        "localNetOrePerKwh": {
-          "flat": 35.6
-        },
-        "localGrossOrePerKwh": {
-          "flat": 44.5
-        },
-        "validationStatus": "verified_representative",
-        "effectiveFrom": "2026-01-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.vattenfalleldistribution.se/el-till-ditt-hem/om-avtal-och-avgifter/elnatsavgifter",
-        "notes": "Optional verified preset for Vattenfall Eldistribution Enkeltariff E4 in SE2.",
-        "caveatTags": [
-          "representative_dso"
-        ]
+        "holidaysAreNight": false
       }
     ],
     "SE3": [
@@ -2061,22 +1689,6 @@
             "feeCents": 5.45,
             "tier": "winter_weekday_peak"
           }
-        ],
-        "localNetOrePerKwh": {
-          "winterWeekdayPeak": 61.2,
-          "offPeak": 24.4
-        },
-        "localGrossOrePerKwh": {
-          "winterWeekdayPeak": 76.5,
-          "offPeak": 30.5
-        },
-        "validationStatus": "verified_representative",
-        "effectiveFrom": "2026-01-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.vattenfalleldistribution.se/el-till-ditt-hem/om-avtal-och-avgifter/elnatsavgifter",
-        "notes": "Vattenfall Eldistribution Tidstariff T4 (16-63 A): seasonal Nov-Mar Mon-Fri 06:00-22:00 peak 61.2 öre/kWh net; off-peak 24.4 öre/kWh net. Ellevio has no kWh day/night tier.",
-        "caveatTags": [
-          "representative_dso"
         ]
       },
       {
@@ -2087,21 +1699,7 @@
         "nightStartHour": 22,
         "nightEndHour": 6,
         "weekendIsNight": false,
-        "holidaysAreNight": false,
-        "localNetOrePerKwh": {
-          "flat": 20.8
-        },
-        "localGrossOrePerKwh": {
-          "flat": 26
-        },
-        "validationStatus": "verified_representative",
-        "effectiveFrom": "2026-06-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.ellevio.se/om-oss/prislista",
-        "notes": "Ellevio Villa (16-63 A) & Lägenhet variable transfer fee effective June 1, 2026: 20.8 öre/kWh excl. VAT (26.0 öre/kWh incl. 25% VAT).",
-        "caveatTags": [
-          "representative_dso"
-        ]
+        "holidaysAreNight": false
       },
       {
         "id": "SE3_VATTENFALL_E4",
@@ -2111,21 +1709,7 @@
         "nightStartHour": 22,
         "nightEndHour": 6,
         "weekendIsNight": false,
-        "holidaysAreNight": false,
-        "localNetOrePerKwh": {
-          "flat": 35.6
-        },
-        "localGrossOrePerKwh": {
-          "flat": 44.5
-        },
-        "validationStatus": "verified_representative",
-        "effectiveFrom": "2026-01-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.vattenfalleldistribution.se/el-till-ditt-hem/om-avtal-och-avgifter/elnatsavgifter",
-        "notes": "Optional verified preset for Vattenfall Eldistribution Enkeltariff E4 in SE3.",
-        "caveatTags": [
-          "representative_dso"
-        ]
+        "holidaysAreNight": false
       },
       {
         "id": "SE3_EON_STOCKHOLM",
@@ -2135,21 +1719,7 @@
         "nightStartHour": 22,
         "nightEndHour": 6,
         "weekendIsNight": false,
-        "holidaysAreNight": false,
-        "localNetOrePerKwh": {
-          "flat": 21.04
-        },
-        "localGrossOrePerKwh": {
-          "flat": 26.3
-        },
-        "validationStatus": "verified_representative",
-        "effectiveFrom": "2026-01-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.eon.se/privat/el/elnat/elnatsabonnemang-och-priser",
-        "notes": "Optional verified preset for E.ON Stockholm Normal (>8,000 kWh/yr): 21.04 öre/kWh excl. VAT (26.30 incl. 25% VAT).",
-        "caveatTags": [
-          "representative_dso"
-        ]
+        "holidaysAreNight": false
       }
     ],
     "SE4": [
@@ -2161,21 +1731,7 @@
         "nightStartHour": 22,
         "nightEndHour": 6,
         "weekendIsNight": false,
-        "holidaysAreNight": false,
-        "localNetOrePerKwh": {
-          "flat": 25.84
-        },
-        "localGrossOrePerKwh": {
-          "flat": 32.3
-        },
-        "validationStatus": "verified_representative",
-        "effectiveFrom": "2026-10-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.eon.se/privat/el/elnat/elnatsabonnemang-och-priser",
-        "notes": "Backward-compatible ID preserved. E.ON Syd Normal (16 A >8,000 kWh/yr & 20-25 A villa) charges flat 25.84 öre/kWh excl. VAT (32.30 incl. 25% VAT); E.ON does not offer a residential 22-06 day/night tariff.",
-        "caveatTags": [
-          "representative_dso"
-        ]
+        "holidaysAreNight": false
       },
       {
         "id": "SE4_FLAT_24_7",
@@ -2185,21 +1741,7 @@
         "nightStartHour": 22,
         "nightEndHour": 6,
         "weekendIsNight": false,
-        "holidaysAreNight": false,
-        "localNetOrePerKwh": {
-          "flat": 25.84
-        },
-        "localGrossOrePerKwh": {
-          "flat": 32.3
-        },
-        "validationStatus": "verified_representative",
-        "effectiveFrom": "2026-10-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.eon.se/privat/el/elnat/elnatsabonnemang-och-priser",
-        "notes": "E.ON Säkringsabonnemang Syd Normal (16 A >8,000 kWh/yr & 20-25 A): 25.84 öre/kWh excl. VAT (32.30 öre/kWh incl. 25% VAT).",
-        "caveatTags": [
-          "representative_dso"
-        ]
+        "holidaysAreNight": false
       }
     ],
     "NO1": [
@@ -2211,24 +1753,7 @@
         "nightStartHour": 22,
         "nightEndHour": 6,
         "weekendIsNight": true,
-        "holidaysAreNight": true,
-        "localNetOrePerKwh": {
-          "day": 28.99,
-          "nightWeekendHoliday": 16.99
-        },
-        "localGrossOrePerKwh": {
-          "dayInclLeviesAndVat": 46.4,
-          "nightInclLeviesAndVat": 31.4
-        },
-        "validationStatus": "verified_representative",
-        "effectiveFrom": "2026-07-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.elvia.no/nettleie/priser-og-tariffer/privatkunder",
-        "notes": "Elvia AS energiledd effective 2026-07-01: Mon-Fri 06:00-22:00 = 28.99 øre/kWh excl. MVA & levies; 22:00-06:00 + Sat/Sun/public holidays = 16.99 øre/kWh excl. MVA & levies.",
-        "caveatTags": [
-          "representative_dso",
-          "excludes_capacity_fee"
-        ]
+        "holidaysAreNight": true
       }
     ],
     "NO2": [
@@ -2240,24 +1765,7 @@
         "nightStartHour": 22,
         "nightEndHour": 6,
         "weekendIsNight": false,
-        "holidaysAreNight": false,
-        "localNetOrePerKwh": {
-          "day": 27.87,
-          "night": 15.87
-        },
-        "localGrossOrePerKwh": {
-          "dayInclLeviesAndVat": 45,
-          "nightInclLeviesAndVat": 30
-        },
-        "validationStatus": "verified_representative",
-        "effectiveFrom": "2026-10-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.glitrenett.no/kunde/nettleie-og-priser/nettleiepriser-privatkunde",
-        "notes": "Glitre Nett energiledd effective 2026-10-01: 06:00-22:00 all days = 27.87 øre/kWh excl. MVA & levies (45.00 incl.); 22:00-06:00 all days = 15.87 øre/kWh excl. MVA & levies (30.00 incl.). No all-day weekend/holiday discount.",
-        "caveatTags": [
-          "representative_dso",
-          "excludes_capacity_fee"
-        ]
+        "holidaysAreNight": false
       },
       {
         "id": "NO2_LNETT_DAY_NIGHT",
@@ -2267,24 +1775,7 @@
         "nightStartHour": 22,
         "nightEndHour": 6,
         "weekendIsNight": true,
-        "holidaysAreNight": true,
-        "localNetOrePerKwh": {
-          "day": 25.6,
-          "nightWeekendHoliday": 13.6
-        },
-        "localGrossOrePerKwh": {
-          "dayExclLeviesInclVat": 32,
-          "nightExclLeviesInclVat": 17
-        },
-        "validationStatus": "verified_representative",
-        "effectiveFrom": "2026-01-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.l-nett.no/privat/priser-og-vilkar",
-        "notes": "Optional verified preset for Lnett (Rogaland / Stavanger) effective 2026-01-01: Mon-Fri 06:00-22:00 = 25.60 øre/kWh excl. MVA (32.00 incl. MVA); nights 22:00-06:00, weekends & public holidays = 13.60 øre/kWh excl. MVA (17.00 incl. MVA).",
-        "caveatTags": [
-          "representative_dso",
-          "excludes_capacity_fee"
-        ]
+        "holidaysAreNight": true
       }
     ],
     "NO3": [
@@ -2296,24 +1787,7 @@
         "nightStartHour": 22,
         "nightEndHour": 6,
         "weekendIsNight": false,
-        "holidaysAreNight": false,
-        "localNetOrePerKwh": {
-          "day": 22.1,
-          "night": 10.9
-        },
-        "localGrossOrePerKwh": {
-          "dayInclLeviesAndVat": 37.79,
-          "nightInclLeviesAndVat": 23.79
-        },
-        "validationStatus": "verified_representative",
-        "effectiveFrom": "2026-07-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.tensio.no/nettleie/nettleiepriser-for-private",
-        "notes": "Tensio TS energiledd effective 2026-07-01: 06:00-22:00 all days = 22.10 øre/kWh excl. MVA & levies (37.79 incl.); 22:00-06:00 all days = 10.90 øre/kWh excl. MVA & levies (23.79 incl.). Weekends and holidays follow clock hours.",
-        "caveatTags": [
-          "representative_dso",
-          "excludes_capacity_fee"
-        ]
+        "holidaysAreNight": false
       },
       {
         "id": "NO3_TENSIO_TN",
@@ -2323,24 +1797,7 @@
         "nightStartHour": 22,
         "nightEndHour": 6,
         "weekendIsNight": false,
-        "holidaysAreNight": false,
-        "localNetOrePerKwh": {
-          "day": 27.2,
-          "night": 13.7
-        },
-        "localGrossOrePerKwh": {
-          "dayInclLeviesAndVat": 44.16,
-          "nightInclLeviesAndVat": 27.29
-        },
-        "validationStatus": "verified_representative",
-        "effectiveFrom": "2026-07-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.tensio.no/nettleie/nettleiepriser-for-private",
-        "notes": "Optional verified preset for Tensio TN (Nord-Trøndelag) effective 2026-07-01: 06:00-22:00 all days = 27.20 øre/kWh net; 22:00-06:00 all days = 13.70 øre/kWh net.",
-        "caveatTags": [
-          "representative_dso",
-          "excludes_capacity_fee"
-        ]
+        "holidaysAreNight": false
       }
     ],
     "NO4": [
@@ -2352,24 +1809,7 @@
         "nightStartHour": 22,
         "nightEndHour": 6,
         "weekendIsNight": false,
-        "holidaysAreNight": false,
-        "localNetOrePerKwh": {
-          "day": 23.1,
-          "night": 11.6
-        },
-        "localGrossOrePerKwh": {
-          "dayExclLevies": 23.1,
-          "nightExclLevies": 11.6
-        },
-        "validationStatus": "verified_representative",
-        "effectiveFrom": "2026-01-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.arva.no/nettleie/tariffer-og-priser",
-        "notes": "Arva AS energiledd (<100,000 kWh/yr) effective 2026-01-01: 06:00-22:00 all days = 23.1 øre/kWh excl. levies (0% household MVA); 22:00-06:00 all days = 11.6 øre/kWh excl. levies.",
-        "caveatTags": [
-          "representative_dso",
-          "excludes_capacity_fee"
-        ]
+        "holidaysAreNight": false
       }
     ],
     "NO5": [
@@ -2381,41 +1821,7 @@
         "nightStartHour": 22,
         "nightEndHour": 6,
         "weekendIsNight": true,
-        "holidaysAreNight": true,
-        "localNetOrePerKwh": {
-          "day": 28.77,
-          "nightWeekendHoliday": 10.5
-        },
-        "localGrossOrePerKwh": {
-          "dayInclLeviesAndVat": 46.13,
-          "nightInclLeviesAndVat": 23.29
-        },
-        "upcoming2027": {
-          "effectiveFrom": "2027-01-01",
-          "dayFeeCents": 3.69,
-          "nightFeeCents": 1.46,
-          "nightStartHour": 20,
-          "nightEndHour": 8,
-          "weekendIsNight": true,
-          "holidaysAreNight": true,
-          "localNetOrePerKwh": {
-            "day": 39.68,
-            "nightWeekendHoliday": 15.68
-          },
-          "localGrossOrePerKwh": {
-            "dayInclLeviesAndVat": 60,
-            "nightInclLeviesAndVat": 30
-          }
-        },
-        "validationStatus": "verified_representative",
-        "effectiveFrom": "2026-01-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.bkk.no/nettleie/priser",
-        "notes": "BKK AS 2026 energiledd (2026-01-01 to 2026-12-31): Mon-Fri 06:00-22:00 = 28.77 øre/kWh excl. MVA & levies (46.13 incl.); 22:00-06:00 + Sat/Sun/public holidays = 10.50 øre/kWh excl. MVA & levies (23.29 incl.). Transitions on 2027-01-01 to 20:00-08:00 night window at 39.68 / 15.68 øre/kWh net.",
-        "caveatTags": [
-          "representative_dso",
-          "excludes_capacity_fee"
-        ]
+        "holidaysAreNight": true
       }
     ],
     "DE-LU": [
@@ -2442,15 +1848,6 @@
             "feeCents": 13.94,
             "tier": "high_load_ht"
           }
-        ],
-        "validationStatus": "verified_representative",
-        "effectiveFrom": "2026-01-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.stromnetz.berlin",
-        "localRateNotes": "Stromnetz Berlin 2026 Preisblatt (Netto / Brutto incl. 19% VAT): HT 13.94 / 16.59 c/kWh (17:15-20:15), ST 7.46 / 8.88 c/kWh (06:30-17:15 & 20:15-22:15), NT 2.61 / 3.11 c/kWh (22:15-06:30), year-round. Base fee 33.36 EUR/yr net (39.70 EUR gross). Paired with Modul 1 flat annual rebate.",
-        "caveats": "15-min window edges (17:15-20:15 HT, 22:15-06:30 NT) rounded to 1h integer engine slots [17,20) and [22,6). Representative of Berlin DSO only (~850 German DSOs).",
-        "caveatTags": [
-          "representative_dso"
         ]
       },
       {
@@ -2462,16 +1859,7 @@
         "nightEndHour": 6,
         "weekendIsNight": false,
         "holidaysAreNight": false,
-        "scheduleRules": [],
-        "validationStatus": "verified_representative",
-        "effectiveFrom": "2026-01-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.stromnetz.berlin",
-        "localRateNotes": "Stromnetz Berlin 2026 standard SLP household Arbeitspreis (without §14a Modul 3): 7.46 c/kWh net (8.88 c/kWh incl. 19% VAT) + 33.36 EUR/yr base fee net.",
-        "caveats": "Representative single DSO; German national household average Netzentgelt in 2026 incl. Grundpreis is ~9.17-9.30 c/kWh net.",
-        "caveatTags": [
-          "representative_dso"
-        ]
+        "scheduleRules": []
       }
     ],
     "AT": [
@@ -2506,15 +1894,6 @@
             "feeCents": 6.28,
             "tier": "summer_midday_snap"
           }
-        ],
-        "validationStatus": "verified_representative",
-        "effectiveFrom": "2026-01-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.wienernetze.at",
-        "localRateNotes": "Wiener Netze 2026 NE7 non-metered (excl. 20% VAT & 7% Gebrauchsabgabe): Netznutzung 6.9800 + Netzverlust 0.7000 = 7.6800 c/kWh (9.216 c/kWh incl. 20% VAT). SNAP (Apr-Sep 10:00-16:00): 5.5800 + 0.7000 = 6.2800 c/kWh net (7.536 c/kWh incl. 20% VAT). Fixed Grundpreis 54.00 EUR/yr net.",
-        "caveats": "Backward-compatible ID AT_DAY_NIGHT updated from legacy night window to Austrian 2026 SNAP solar-midday discount (requires smart meter 15-min opt-in). Excludes Vienna 7% municipal Gebrauchsabgabe.",
-        "caveatTags": [
-          "representative_dso"
         ]
       },
       {
@@ -2526,16 +1905,7 @@
         "nightEndHour": 6,
         "weekendIsNight": false,
         "holidaysAreNight": false,
-        "scheduleRules": [],
-        "validationStatus": "verified_representative",
-        "effectiveFrom": "2026-01-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.wienernetze.at",
-        "localRateNotes": "Wiener Netze 2026 NE7 standard flat rate without SNAP smart-meter opt-in: 6.9800 Netznutzung + 0.7000 Netzverlust = 7.6800 c/kWh net (9.216 c/kWh incl. 20% VAT).",
-        "caveats": "Excludes Vienna 7% municipal Gebrauchsabgabe and 54.00 EUR/yr fixed Grundpreis.",
-        "caveatTags": [
-          "representative_dso"
-        ]
+        "scheduleRules": []
       },
       {
         "id": "AT_NETZ_NOE_SNAP",
@@ -2568,15 +1938,6 @@
             "feeCents": 7.416,
             "tier": "summer_midday_snap"
           }
-        ],
-        "validationStatus": "verified_representative",
-        "effectiveFrom": "2026-01-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.netz-noe.at",
-        "localRateNotes": "Netz NOe 2026 NE7 non-metered (excl. 20% VAT): Netznutzung 8.7900 + Netzverlust 0.3840 = 9.1740 c/kWh net (11.009 c/kWh incl. 20% VAT). SNAP (Apr-Sep 10:00-16:00, -20% on Netznutzung): 7.0320 + 0.3840 = 7.4160 c/kWh net.",
-        "caveats": "Fixed Grundpreis 54.00 EUR/yr + metering ~26.16 EUR/yr net. SNAP requires 15-min smart meter data.",
-        "caveatTags": [
-          "representative_dso"
         ]
       }
     ],
@@ -2601,15 +1962,6 @@
             "feeCents": 6.47,
             "tier": "sunday_nt"
           }
-        ],
-        "validationStatus": "verified_representative",
-        "effectiveFrom": "2026-01-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.ewz.ch",
-        "localRateNotes": "ewz 2026 Netznutzung (excl. 8.1% MWST, converted at 1 EUR = 0.9223 CHF): HT 11.92 Rp./kWh (12.89 Rp. incl. MWST) = 12.924 c/kWh -> 12.92 EUR c/kWh; NT 5.97 Rp./kWh (6.45 Rp. incl. MWST) = 6.473 c/kWh -> 6.47 EUR c/kWh. Excludes Zurich municipal levy (2.00 Rp./kWh) and metering (6.90 CHF/mo net).",
-        "caveats": "ewz HT applies Mon-Sat 06:00-22:00; NT applies Mon-Sat 22:00-06:00 + all day Sunday (modeled via daysOfWeek [0]).",
-        "caveatTags": [
-          "representative_dso"
         ]
       },
       {
@@ -2621,16 +1973,7 @@
         "nightEndHour": 6,
         "weekendIsNight": false,
         "holidaysAreNight": false,
-        "scheduleRules": [],
-        "validationStatus": "verified_representative",
-        "effectiveFrom": "2026-01-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.ekz.ch",
-        "localRateNotes": "EKZ 2026 Netz 400F Netznutzung (excl. 8.1% MWST, converted at 1 EUR = 0.9223 CHF): 8.11 Rp./kWh = 8.793 c/kWh -> 8.79 EUR c/kWh (scheduled 7.95 Rp./kWh in 2027). Fixed 3.24 CHF/mo base + 5.41 CHF/mo metering.",
-        "caveats": "EKZ replaced daily HT/NT in 2026 with flat network fee + seasonal energy tariffs.",
-        "caveatTags": [
-          "representative_dso"
-        ]
+        "scheduleRules": []
       },
       {
         "id": "CH_BKW_FLAT",
@@ -2641,16 +1984,7 @@
         "nightEndHour": 6,
         "weekendIsNight": false,
         "holidaysAreNight": false,
-        "scheduleRules": [],
-        "validationStatus": "verified_representative",
-        "effectiveFrom": "2026-01-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.bkw.com",
-        "localRateNotes": "BKW 2026 standard LV Netznutzung Einheitstarif (excl. 8.1% MWST, converted at 1 EUR = 0.9223 CHF): 8.39 Rp./kWh (9.07 Rp. incl. MWST) = 9.097 c/kWh -> 9.10 EUR c/kWh. Fixed Grundtarif 96.00 CHF/yr net.",
-        "caveats": "Flat 24/7 network unit rate in BKW standard residential tariff.",
-        "caveatTags": [
-          "representative_dso"
-        ]
+        "scheduleRules": []
       }
     ],
     "FR": [
@@ -2704,16 +2038,6 @@
             "feeCents": 7.72,
             "tier": "haute_saison_hp"
           }
-        ],
-        "validationStatus": "verified",
-        "effectiveFrom": "2026-08-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.cre.fr",
-        "localRateNotes": "CRE Deliberation No. 2026-105 TURPE 7 HTA/BT <=36 kVA CU4 variable soutirage (net excl. 20% VAT): Haute Saison (Nov-Mar) HPH 7.72 c/kWh (9.26 gross), HCH 4.09 c/kWh (4.91 gross); Basse Saison (Apr-Oct) HPB 1.71 c/kWh (2.05 gross), HCB 1.20 c/kWh (1.44 gross).",
-        "caveats": "Canonical 22:00-06:00 HC window modeled; individual Linky meters may use 23:00-07:00 or Basse Saison afternoon split slots (11:00-17:00).",
-        "caveatTags": [
-          "excludes_capacity_fee",
-          "spot_contract_only"
         ]
       },
       {
@@ -2725,17 +2049,7 @@
         "nightEndHour": 6,
         "weekendIsNight": false,
         "holidaysAreNight": false,
-        "scheduleRules": [],
-        "validationStatus": "verified",
-        "effectiveFrom": "2026-08-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.enedis.fr",
-        "localRateNotes": "TURPE 7 Base (without HP/HC time differentiation) weighted variable rate effective 2026-08-01: 4.01 c/kWh net (0.0401 EUR/kWh excl. 20% VAT; 4.812 c/kWh gross).",
-        "caveats": "Applies to residential Base contracts without HP/HC meter differentiation.",
-        "caveatTags": [
-          "excludes_capacity_fee",
-          "spot_contract_only"
-        ]
+        "scheduleRules": []
       },
       {
         "id": "FR_TURPE7_MU4",
@@ -2787,16 +2101,6 @@
             "feeCents": 7.21,
             "tier": "haute_saison_hp"
           }
-        ],
-        "validationStatus": "verified",
-        "effectiveFrom": "2026-08-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.cre.fr",
-        "localRateNotes": "CRE Deliberation No. 2026-105 TURPE 7 MU4 variable soutirage (net excl. 20% VAT): HPH 7.21 c/kWh, HCH 3.84 c/kWh, HPB 1.66 c/kWh, HCB 1.14 c/kWh.",
-        "caveats": "Option with lower kWh rates and higher fixed capacity fee for high annual-hours consumption.",
-        "caveatTags": [
-          "excludes_capacity_fee",
-          "spot_contract_only"
         ]
       }
     ],
@@ -2810,16 +2114,7 @@
         "nightEndHour": 7,
         "weekendIsNight": true,
         "holidaysAreNight": false,
-        "scheduleRules": [],
-        "validationStatus": "verified",
-        "effectiveFrom": "2026-01-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.enexis.nl",
-        "localRateNotes": "ACM-regulated residential small-consumer transport (<=3x25A at Liander, Enexis, Stedin): 0.00 EUR/kWh variable; 100% fixed ~475.84-478.04 EUR/yr incl. 21% BTW (~393-395 EUR/yr net).",
-        "caveats": "Retained NL_DAY_NIGHT ID for backward compatibility; day and night variable grid fees are both 0.00 c/kWh.",
-        "caveatTags": [
-          "excludes_capacity_fee"
-        ]
+        "scheduleRules": []
       },
       {
         "id": "NL_FLAT_24_7",
@@ -2830,16 +2125,7 @@
         "nightEndHour": 7,
         "weekendIsNight": false,
         "holidaysAreNight": false,
-        "scheduleRules": [],
-        "validationStatus": "verified",
-        "effectiveFrom": "2026-01-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.liander.nl",
-        "localRateNotes": "0.00 EUR/kWh variable grid transport fee across all hours for Dutch residential <=3x25A connections.",
-        "caveats": "Marginal all-in kWh price in NL consists solely of spot + Energiebelasting (9.161 c/kWh) + supplier margin + 21% BTW.",
-        "caveatTags": [
-          "excludes_capacity_fee"
-        ]
+        "scheduleRules": []
       }
     ],
     "BE": [
@@ -2852,17 +2138,7 @@
         "nightEndHour": 7,
         "weekendIsNight": false,
         "holidaysAreNight": false,
-        "scheduleRules": [],
-        "validationStatus": "verified_representative",
-        "effectiveFrom": "2026-01-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.fluvius.be",
-        "localRateNotes": "Fluvius Antwerpen 2026 digital meter LV afnametarief (incl. Elia transmission, excl. 6% VAT): 0.0505027 EUR/kWh (5.05 c/kWh net; 5.35 c/kWh incl. 6% VAT) for both single and dual-tariff meters. Exclusief nacht meter: 0.0454058 EUR/kWh. Plus capaciteitstarief 49.40 EUR/kW/yr & databeheer 17.85 EUR/yr net.",
-        "caveats": "Flanders abolished day/night distribution fee differentiation on digital meters; dayFeeCents equals nightFeeCents (5.05 c/kWh). Excludes kW capacity peak charges and variable ODV.",
-        "caveatTags": [
-          "representative_dso",
-          "excludes_capacity_fee"
-        ]
+        "scheduleRules": []
       },
       {
         "id": "BE_FLAT_24_7",
@@ -2873,17 +2149,7 @@
         "nightEndHour": 7,
         "weekendIsNight": false,
         "holidaysAreNight": false,
-        "scheduleRules": [],
-        "validationStatus": "verified_representative",
-        "effectiveFrom": "2026-01-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.fluvius.be",
-        "localRateNotes": "Fluvius Antwerpen 2026 afnametarief 0.0505027 EUR/kWh net (Fluvius Imewo comparator: 0.0522864 EUR/kWh net).",
-        "caveats": "Representative Flemish sub-zone (Antwerpen); excludes 49.40 EUR/kW/yr capacity tariff.",
-        "caveatTags": [
-          "representative_dso",
-          "excludes_capacity_fee"
-        ]
+        "scheduleRules": []
       },
       {
         "id": "BE_ORES_BIHORAIRE",
@@ -2908,16 +2174,6 @@
             "feeCents": 4.88,
             "tier": "solar_midday_hc"
           }
-        ],
-        "validationStatus": "verified_representative",
-        "effectiveFrom": "2026-01-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.ores.be",
-        "localRateNotes": "Wallonia 2026 bihoraire reform (effective 2026-01-01, CWaPE / ORES Assets LV, excl. 6% VAT): Heures Pleines (07:00-11:00 & 17:00-22:00 every day 7/7) ~0.1043 EUR/kWh (10.43 c/kWh); Heures Creuses (22:00-07:00 & 11:00-17:00 every day 7/7) ~0.0488 EUR/kWh (4.88 c/kWh).",
-        "caveats": "Wallonia eliminated weekend-all-day off-peak on 2026-01-01 and added 11:00-17:00 daily solar off-peak. Exact cents vary slightly across ORES sub-sectors.",
-        "caveatTags": [
-          "representative_dso",
-          "excludes_capacity_fee"
         ]
       },
       {
@@ -2929,17 +2185,7 @@
         "nightEndHour": 7,
         "weekendIsNight": true,
         "holidaysAreNight": false,
-        "scheduleRules": [],
-        "validationStatus": "verified_representative",
-        "effectiveFrom": "2026-01-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.cwape.be",
-        "localRateNotes": "Sibelga (Brussels, approved by Brugel for 2026, excl. 6% VAT): Heures Pleines 0.0572 EUR/kWh (5.72 c/kWh), Heures Creuses 0.0343 EUR/kWh (3.43 c/kWh, Mon-Fri 22:00-07:00 + weekends). Fixed capacity charge 47.24 EUR/yr (<=13 kVA) or 94.48 EUR/yr (>13 kVA) + metering ~13.90 EUR/yr.",
-        "caveats": "Brussels Capital Region only.",
-        "caveatTags": [
-          "representative_dso",
-          "excludes_capacity_fee"
-        ]
+        "scheduleRules": []
       }
     ],
     "GB": [
@@ -2974,16 +2220,6 @@
             "feeCents": 18.57,
             "tier": "red_peak"
           }
-        ],
-        "validationStatus": "verified_representative",
-        "effectiveFrom": "2026-04-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.ukpowernetworks.co.uk",
-        "localRateNotes": "UK Power Networks EPN 2026/27 Domestic Aggregated DUoS (excl. VAT, converted at 1 EUR = 0.83413 GBP): Red (Mon-Fri incl. Bank Holidays 16:00-19:00) 15.491 p/kWh = 18.571 c/kWh -> 18.57 EUR c/kWh; Amber (Mon-Fri 07:00-16:00 & 19:00-23:00) 1.907 p/kWh = 2.286 c/kWh -> 2.29 EUR c/kWh; Green (Mon-Fri 23:00-07:00 + Sat/Sun all day) 0.244 p/kWh = 0.293 c/kWh -> 0.29 EUR c/kWh. Fixed charge 9.05 p/day.",
-        "caveats": "Representative of UKPN Eastern Power Networks (EPN); other 13 DNO areas (e.g. LPN, SPN, NGED) differ. Excludes supplier-side policy costs (RO/FiT/CfD).",
-        "caveatTags": [
-          "representative_dso",
-          "spot_contract_only"
         ]
       },
       {
@@ -2995,17 +2231,7 @@
         "nightEndHour": 7,
         "weekendIsNight": false,
         "holidaysAreNight": false,
-        "scheduleRules": [],
-        "validationStatus": "verified_representative",
-        "effectiveFrom": "2026-04-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.ukpowernetworks.co.uk",
-        "localRateNotes": "Time-weighted 168h weekly average of UKPN EPN 2026/27 DUoS: (15h * 18.571 + 55h * 2.286 + 98h * 0.293) / 168 = 2.577 c/kWh -> 2.58 EUR c/kWh (~2.15 p/kWh net).",
-        "caveats": "Reflects underlying DNO DUoS pass-through only (excludes supplier margin and policy obligations).",
-        "caveatTags": [
-          "representative_dso",
-          "spot_contract_only"
-        ]
+        "scheduleRules": []
       }
     ],
     "IE-SEM": [
@@ -3018,14 +2244,7 @@
         "nightEndHour": 8,
         "weekendIsNight": false,
         "holidaysAreNight": false,
-        "scheduleRules": [],
-        "validationStatus": "verified",
-        "effectiveFrom": "2026-10-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.esbnetworks.ie",
-        "localRateNotes": "ESB Networks Statement of Charges 2026/2027 (effective 2026-10-01, net excl. 9% VAT): Day 7.354 c/kWh (8.016 gross), Night 0.934 c/kWh (1.018 gross). Prior 2025/2026 rates were 6.314 / 0.802 c/kWh.",
-        "caveats": "Day/Night meter night window is 23:00-08:00 winter (00:00-09:00 summer IST on legacy GMT meters); excludes fixed DG1 100.22 EUR/yr or DG2 146.17 EUR/yr standing charge and EirGrid TUoS.",
-        "caveatTags": []
+        "scheduleRules": []
       },
       {
         "id": "IE-SEM_FLAT_24_7",
@@ -3036,14 +2255,7 @@
         "nightEndHour": 8,
         "weekendIsNight": false,
         "holidaysAreNight": false,
-        "scheduleRules": [],
-        "validationStatus": "verified",
-        "effectiveFrom": "2026-10-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.esbnetworks.ie",
-        "localRateNotes": "ESB Networks Statement of Charges 2026/2027 (effective 2026-10-01, net excl. 9% VAT): 24-Hour meter unit rate 5.992 c/kWh (6.531 c/kWh incl. 9% VAT). Prior 2025/2026 rate was 5.144 c/kWh.",
-        "caveats": "Excludes annual standing charge and EirGrid TUoS/System Services.",
-        "caveatTags": []
+        "scheduleRules": []
       },
       {
         "id": "IE-SEM_SMART_TOU",
@@ -3068,14 +2280,7 @@
             "feeCents": 7.952,
             "tier": "evening_peak"
           }
-        ],
-        "validationStatus": "verified",
-        "effectiveFrom": "2026-10-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.esbnetworks.ie",
-        "localRateNotes": "ESB Networks Statement of Charges 2026/2027 Smart/TOU (effective 2026-10-01, net excl. 9% VAT): Day Off-Peak (08:00-17:00 & 19:00-23:00) 7.229 c/kWh, Peak (17:00-19:00) 7.952 c/kWh, Night Off-Peak (23:00-08:00) 0.934 c/kWh. Prior 2025/2026 rates were 6.206 / 6.827 / 0.802 c/kWh.",
-        "caveats": "Clock-time smart TOU bands; excludes annual standing charge and EirGrid TUoS/System Services.",
-        "caveatTags": []
+        ]
       }
     ],
     "ES": [
@@ -3127,15 +2332,6 @@
             "feeCents": 2.707,
             "tier": "p2_llano"
           }
-        ],
-        "validationStatus": "verified",
-        "effectiveFrom": "2026-01-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-26348",
-        "localRateNotes": "Exact 2026 regulated 2.0TD (<=15 kW) variable energy fee = CNMC Peajes (Res. 2025-12-18, BOE-A-2025-26348) + MITECO Cargos (Orden TED/1524/2025, BOE-A-2025-26705), net excl. 5.112696% IEE & 21% IVA: P1 Punta = 2.8685 + 6.4292 = 9.2977 c/kWh (9.298); P2 Llano = 1.4214 + 1.2858 = 2.7072 c/kWh (2.707); P3 Valle = 0.0073 + 0.3215 = 0.3288 c/kWh (0.329). Legacy `dayFeeCents: 6.003` is the equal-weighted weekday 08:00-24:00 mean `(8*9.2977 + 8*2.7072)/16` for legacy clients without `todayFeeCents` (`scheduleRules` covers all 08:00-24:00 weekday hours explicitly on server). Exact 5.112696% ad-valorem IEE is applied natively via `adValoremTaxRates.ES`.",
-        "caveats": "Requires ES-specific fixed-holiday rule excluding Good Friday and regional/replaceable holidays; Ceuta & Melilla shift windows +1h.",
-        "caveatTags": [
-          "excludes_capacity_fee"
         ]
       },
       {
@@ -3147,16 +2343,7 @@
         "nightEndHour": 8,
         "weekendIsNight": false,
         "holidaysAreNight": false,
-        "scheduleRules": [],
-        "validationStatus": "verified_representative",
-        "effectiveFrom": "2026-01-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-26705",
-        "localRateNotes": "Spain has no statutory flat 24/7 tariff under 2.0TD; 3.188 c/kWh is the exact weekly hour-weighted regulated average: (40h*9.2977 + 40h*2.7072 + 88h*0.3288)/168h = 3.1879 c/kWh (excl. 5.112696% IEE & 21% IVA, where 5.112696% IEE is applied natively via `adValoremTaxRates.ES`).",
-        "caveats": "Analytical flat-rate equivalent of 2.0TD for baseline comparison; actual 2.0TD billing is strictly 3-tier ToU (see ES_DAY_NIGHT).",
-        "caveatTags": [
-          "excludes_capacity_fee"
-        ]
+        "scheduleRules": []
       }
     ],
     "PT": [
@@ -3169,16 +2356,7 @@
         "nightEndHour": 8,
         "weekendIsNight": false,
         "holidaysAreNight": false,
-        "scheduleRules": [],
-        "validationStatus": "verified",
-        "effectiveFrom": "2026-01-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.erse.pt",
-        "localRateNotes": "Official 2026 ERSE Diretiva n.º 1/2026 Tarifa de Acesso às Redes (TAR = Transporte + Distribuição + Uso Global do Sistema/CIEG) for BTN <=20.7 kVA, net excl. IEC & VAT: Fora de Vazio = 0.0835 EUR/kWh (8.35 c/kWh), Vazio = 0.0158 EUR/kWh (1.58 c/kWh). In Ciclo Diário, 22:00-08:00 applies identically every day including weekends/holidays (`weekendIsNight: false` fixes the incorrect `true` baseline).",
-        "caveats": "Represents Ciclo Diário (22:00-08:00 daily). Customers on Ciclo Semanal get 00:00-07:00 weekdays, split Saturday windows, and 24h Sunday/holiday Vazio (see PT_BI_SEMANAL).",
-        "caveatTags": [
-          "tiered_tax"
-        ]
+        "scheduleRules": []
       },
       {
         "id": "PT_FLAT_24_7",
@@ -3189,16 +2367,7 @@
         "nightEndHour": 8,
         "weekendIsNight": false,
         "holidaysAreNight": false,
-        "scheduleRules": [],
-        "validationStatus": "verified",
-        "effectiveFrom": "2026-01-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.erse.pt",
-        "localRateNotes": "Official 2026 ERSE regulated TAR for BTN <=20.7 kVA Simples option: 0.0607 EUR/kWh (6.07 c/kWh) net excl. IEC & VAT (replaces synthetic 4.26 c/kWh baseline).",
-        "caveats": "Available for BTN contracted power <=20.7 kVA.",
-        "caveatTags": [
-          "tiered_tax"
-        ]
+        "scheduleRules": []
       },
       {
         "id": "PT_BI_SEMANAL",
@@ -3312,15 +2481,6 @@
             "feeCents": 1.58,
             "tier": "sun_vazio"
           }
-        ],
-        "validationStatus": "verified_representative",
-        "effectiveFrom": "2026-01-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.erse.pt",
-        "localRateNotes": "Official 2026 ERSE Bi-Horaria BTN <=20.7 kVA rates (Fora de Vazio 8.35 c/kWh, Vazio 1.58 c/kWh net excl. VAT). Under ERSE Regulamento Tarifario for BTN <=20.7 kVA, Ciclo Semanal schedules follow the day of the week on public holidays (feriados): Mon-Fri 00:00-07:00 Vazio, Sat split (Winter: 09:30-13:00 & 18:30-22:00; Summer: 09:00-14:00 & 20:00-22:00), and Sun 24h Vazio.",
-        "caveats": "Verified ERSE BTN Ciclo Semanal (8.35 / 1.58 c/kWh): Mon-Fri 00:00-07:00 Vazio, Saturdays split via Europe/Lisbon DST rules, Sundays 24h Vazio; BTN feriados follow day of week; marked verified_representative because Sat winter half-hour edges (09:30, 18:30) round to 1h slots.",
-        "caveatTags": [
-          "tiered_tax"
         ]
       },
       {
@@ -3369,19 +2529,10 @@
             "feeCents": 24.52,
             "tier": "summer_ponta_hourly_approx"
           }
-        ],
-        "validationStatus": "verified_representative",
-        "effectiveFrom": "2026-01-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.erse.pt",
-        "localRateNotes": "Official 2026 ERSE Tri-Horária BTN <=20.7 kVA TAR rates (excl. IEC & VAT): Ponta = 0.2452 EUR/kWh (24.52 c/kWh), Cheias = 0.0412 EUR/kWh (4.12 c/kWh), Vazio = 0.0158 EUR/kWh (1.58 c/kWh). Official Ciclo Diário Ponta windows are Winter 09:00-10:30 & 18:00-20:30 and Summer 10:30-13:00 & 19:30-21:00; `scheduleRules` uses nearest whole-hour approximation.",
-        "caveats": "Marked `verified_representative` due to 30-min official Ponta boundaries (e.g. 10:30, 19:30) rounded to whole hours; DST Sunday transitions resolved dynamically via IANA Europe/Lisbon timezone rules. For 20.7 < P <= 41.4 kVA, official rates are Ponta 24.57 / Cheias 5.24 / Vazio 1.50 c/kWh.",
-        "caveatTags": [
-          "tiered_tax"
         ]
       }
     ],
-    "IT-North": [
+    "IT-NORTH": [
       {
         "id": "IT-North_FLAT_24_7",
         "name": "ARERA Tariffa TD + Oneri (24/7 Flat)",
@@ -3391,16 +2542,7 @@
         "nightEndHour": 7,
         "weekendIsNight": false,
         "holidaysAreNight": false,
-        "scheduleRules": [],
-        "validationStatus": "verified",
-        "effectiveFrom": "2026-07-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.arera.it/atti-e-provvedimenti/dettaglio/delibera-29-settembre-2026-34326rcom",
-        "localRateNotes": "Official 2026 Q3/Q4 ARERA national domestic low-voltage variable grid + system fee (net excl. Accisa & IVA): σ3 (1.190 c/kWh, Del. 575/2025/R/eel) + UC3 (0.276 c/kWh) + UC6 (0.007 c/kWh) + ASOS (3.1515 c/kWh, Del. 227/2026 & 343/2026/R/com) + ARIM (0.1638 c/kWh) = 4.7883 c/kWh -> 4.788 c/kWh flat 24/7.",
-        "caveats": "Recommended default preset for Italy. F1/F2/F3 affects energy supply only, not regulated grid/system fees.",
-        "caveatTags": [
-          "tiered_tax"
-        ]
+        "scheduleRules": []
       },
       {
         "id": "IT-North_DAY_NIGHT",
@@ -3411,19 +2553,10 @@
         "nightEndHour": 7,
         "weekendIsNight": true,
         "holidaysAreNight": true,
-        "scheduleRules": [],
-        "validationStatus": "verified",
-        "effectiveFrom": "2026-07-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.arera.it/atti-e-provvedimenti/dettaglio/delibera-29-settembre-2026-34326rcom",
-        "localRateNotes": "Backward-compatible ID preserved; both day and F23/night grid fees corrected to verified flat 4.788 c/kWh (σ3 1.190 + UC3 0.276 + UC6 0.007 + ASOS 3.1515 + ARIM 0.1638 = 4.7883 c/kWh) because ARERA applies zero F1/F23 variable grid differentiation.",
-        "caveats": "Retained for backward compatibility with existing `IT-North_DAY_NIGHT` selections; computes identical 4.788 c/kWh across all hours.",
-        "caveatTags": [
-          "tiered_tax"
-        ]
+        "scheduleRules": []
       }
     ],
-    "IT-Centre-North": [
+    "IT-CENTRE-NORTH": [
       {
         "id": "IT-Centre-North_FLAT_24_7",
         "name": "ARERA Tariffa TD + Oneri (24/7 Flat)",
@@ -3433,16 +2566,7 @@
         "nightEndHour": 7,
         "weekendIsNight": false,
         "holidaysAreNight": false,
-        "scheduleRules": [],
-        "validationStatus": "verified",
-        "effectiveFrom": "2026-07-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.arera.it/atti-e-provvedimenti/dettaglio/delibera-29-settembre-2026-34326rcom",
-        "localRateNotes": "σ3 (1.190) + UC3 (0.276) + UC6 (0.007) + ASOS (3.1515) + ARIM (0.1638) = 4.7883 c/kWh -> 4.788 c/kWh flat 24/7 (net excl. Accisa & IVA).",
-        "caveats": "Recommended default preset; nationwide uniform ARERA domestic rate.",
-        "caveatTags": [
-          "tiered_tax"
-        ]
+        "scheduleRules": []
       },
       {
         "id": "IT-Centre-North_DAY_NIGHT",
@@ -3453,19 +2577,10 @@
         "nightEndHour": 7,
         "weekendIsNight": true,
         "holidaysAreNight": true,
-        "scheduleRules": [],
-        "validationStatus": "verified",
-        "effectiveFrom": "2026-07-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.arera.it/atti-e-provvedimenti/dettaglio/delibera-29-settembre-2026-34326rcom",
-        "localRateNotes": "Backward-compatible ID preserved; both day and night set to verified flat 4.788 c/kWh.",
-        "caveats": "Backward-compatible ID; computes identical 4.788 c/kWh across all hours.",
-        "caveatTags": [
-          "tiered_tax"
-        ]
+        "scheduleRules": []
       }
     ],
-    "IT-Centre-South": [
+    "IT-CENTRE-SOUTH": [
       {
         "id": "IT-Centre-South_FLAT_24_7",
         "name": "ARERA Tariffa TD + Oneri (24/7 Flat)",
@@ -3475,16 +2590,7 @@
         "nightEndHour": 7,
         "weekendIsNight": false,
         "holidaysAreNight": false,
-        "scheduleRules": [],
-        "validationStatus": "verified",
-        "effectiveFrom": "2026-07-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.arera.it/atti-e-provvedimenti/dettaglio/delibera-29-settembre-2026-34326rcom",
-        "localRateNotes": "σ3 (1.190) + UC3 (0.276) + UC6 (0.007) + ASOS (3.1515) + ARIM (0.1638) = 4.7883 c/kWh -> 4.788 c/kWh flat 24/7 (net excl. Accisa & IVA).",
-        "caveats": "Recommended default preset; nationwide uniform ARERA domestic rate.",
-        "caveatTags": [
-          "tiered_tax"
-        ]
+        "scheduleRules": []
       },
       {
         "id": "IT-Centre-South_DAY_NIGHT",
@@ -3495,19 +2601,10 @@
         "nightEndHour": 7,
         "weekendIsNight": true,
         "holidaysAreNight": true,
-        "scheduleRules": [],
-        "validationStatus": "verified",
-        "effectiveFrom": "2026-07-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.arera.it/atti-e-provvedimenti/dettaglio/delibera-29-settembre-2026-34326rcom",
-        "localRateNotes": "Backward-compatible ID preserved; both day and night set to verified flat 4.788 c/kWh.",
-        "caveats": "Backward-compatible ID; computes identical 4.788 c/kWh across all hours.",
-        "caveatTags": [
-          "tiered_tax"
-        ]
+        "scheduleRules": []
       }
     ],
-    "IT-South": [
+    "IT-SOUTH": [
       {
         "id": "IT-South_FLAT_24_7",
         "name": "ARERA Tariffa TD + Oneri (24/7 Flat)",
@@ -3517,16 +2614,7 @@
         "nightEndHour": 7,
         "weekendIsNight": false,
         "holidaysAreNight": false,
-        "scheduleRules": [],
-        "validationStatus": "verified",
-        "effectiveFrom": "2026-07-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.arera.it/atti-e-provvedimenti/dettaglio/delibera-29-settembre-2026-34326rcom",
-        "localRateNotes": "σ3 (1.190) + UC3 (0.276) + UC6 (0.007) + ASOS (3.1515) + ARIM (0.1638) = 4.7883 c/kWh -> 4.788 c/kWh flat 24/7 (net excl. Accisa & IVA).",
-        "caveats": "Recommended default preset; nationwide uniform ARERA domestic rate.",
-        "caveatTags": [
-          "tiered_tax"
-        ]
+        "scheduleRules": []
       },
       {
         "id": "IT-South_DAY_NIGHT",
@@ -3537,19 +2625,10 @@
         "nightEndHour": 7,
         "weekendIsNight": true,
         "holidaysAreNight": true,
-        "scheduleRules": [],
-        "validationStatus": "verified",
-        "effectiveFrom": "2026-07-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.arera.it/atti-e-provvedimenti/dettaglio/delibera-29-settembre-2026-34326rcom",
-        "localRateNotes": "Backward-compatible ID preserved; both day and night set to verified flat 4.788 c/kWh.",
-        "caveats": "Backward-compatible ID; computes identical 4.788 c/kWh across all hours.",
-        "caveatTags": [
-          "tiered_tax"
-        ]
+        "scheduleRules": []
       }
     ],
-    "IT-Sicily": [
+    "IT-SICILY": [
       {
         "id": "IT-Sicily_FLAT_24_7",
         "name": "ARERA Tariffa TD + Oneri (24/7 Flat)",
@@ -3559,16 +2638,7 @@
         "nightEndHour": 7,
         "weekendIsNight": false,
         "holidaysAreNight": false,
-        "scheduleRules": [],
-        "validationStatus": "verified",
-        "effectiveFrom": "2026-07-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.arera.it/atti-e-provvedimenti/dettaglio/delibera-29-settembre-2026-34326rcom",
-        "localRateNotes": "σ3 (1.190) + UC3 (0.276) + UC6 (0.007) + ASOS (3.1515) + ARIM (0.1638) = 4.7883 c/kWh -> 4.788 c/kWh flat 24/7 (net excl. Accisa & IVA).",
-        "caveats": "Recommended default preset; nationwide uniform ARERA domestic rate.",
-        "caveatTags": [
-          "tiered_tax"
-        ]
+        "scheduleRules": []
       },
       {
         "id": "IT-Sicily_DAY_NIGHT",
@@ -3579,19 +2649,10 @@
         "nightEndHour": 7,
         "weekendIsNight": true,
         "holidaysAreNight": true,
-        "scheduleRules": [],
-        "validationStatus": "verified",
-        "effectiveFrom": "2026-07-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.arera.it/atti-e-provvedimenti/dettaglio/delibera-29-settembre-2026-34326rcom",
-        "localRateNotes": "Backward-compatible ID preserved; both day and night set to verified flat 4.788 c/kWh.",
-        "caveats": "Backward-compatible ID; computes identical 4.788 c/kWh across all hours.",
-        "caveatTags": [
-          "tiered_tax"
-        ]
+        "scheduleRules": []
       }
     ],
-    "IT-Sardinia": [
+    "IT-SARDINIA": [
       {
         "id": "IT-Sardinia_FLAT_24_7",
         "name": "ARERA Tariffa TD + Oneri (24/7 Flat)",
@@ -3601,16 +2662,7 @@
         "nightEndHour": 7,
         "weekendIsNight": false,
         "holidaysAreNight": false,
-        "scheduleRules": [],
-        "validationStatus": "verified",
-        "effectiveFrom": "2026-07-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.arera.it/atti-e-provvedimenti/dettaglio/delibera-29-settembre-2026-34326rcom",
-        "localRateNotes": "σ3 (1.190) + UC3 (0.276) + UC6 (0.007) + ASOS (3.1515) + ARIM (0.1638) = 4.7883 c/kWh -> 4.788 c/kWh flat 24/7 (net excl. Accisa & IVA).",
-        "caveats": "Recommended default preset; nationwide uniform ARERA domestic rate.",
-        "caveatTags": [
-          "tiered_tax"
-        ]
+        "scheduleRules": []
       },
       {
         "id": "IT-Sardinia_DAY_NIGHT",
@@ -3621,16 +2673,7 @@
         "nightEndHour": 7,
         "weekendIsNight": true,
         "holidaysAreNight": true,
-        "scheduleRules": [],
-        "validationStatus": "verified",
-        "effectiveFrom": "2026-07-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.arera.it/atti-e-provvedimenti/dettaglio/delibera-29-settembre-2026-34326rcom",
-        "localRateNotes": "Backward-compatible ID preserved; both day and night set to verified flat 4.788 c/kWh.",
-        "caveats": "Backward-compatible ID; computes identical 4.788 c/kWh across all hours.",
-        "caveatTags": [
-          "tiered_tax"
-        ]
+        "scheduleRules": []
       }
     ],
     "PL": [
@@ -3657,15 +2700,6 @@
             "feeCents": 1.531,
             "tier": "weekday_midday_offpeak"
           }
-        ],
-        "validationStatus": "verified_representative",
-        "effectiveFrom": "2026-01-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://pgedystrybucja.pl/",
-        "localRateNotes": "URE Decision DRE.WRE.4211.50.7.2025.JTr (2025-12-17, eff. 2026-01-01). PGE G12w variable network fee: day 0.3851 PLN/kWh net (0.4737 gross) + stawka jakosciowa 0.0332 PLN/kWh net (0.0408 gross) = 0.4183 PLN/kWh net -> 9.402 c/kWh at 4.4490 PLN/EUR. Night/weekend/holiday: 0.0349 + 0.0332 = 0.0681 PLN/kWh net (0.0429 gross network only) -> 1.531 c/kWh.",
-        "caveats": "Representative of PGE Dystrybucja; midday 2h off-peak window modeled as 13:00-15:00 on weekdays (some PGE branches use 15:00-17:00 in summer).",
-        "caveatTags": [
-          "representative_dso"
         ]
       },
       {
@@ -3691,15 +2725,6 @@
             "feeCents": 2.466,
             "tier": "midday_offpeak"
           }
-        ],
-        "validationStatus": "verified_representative",
-        "effectiveFrom": "2026-01-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://pgedystrybucja.pl/",
-        "localRateNotes": "PGE G12 variable network fee: day 0.4014 PLN/kWh net (0.4937 gross) + stawka jakosciowa 0.0332 = 0.4346 PLN/kWh net -> 9.768 c/kWh. Off-peak (22:00-06:00 & 13:00-15:00 daily): 0.0765 PLN/kWh net (0.0941 gross) + 0.0332 = 0.1097 PLN/kWh net -> 2.466 c/kWh at 4.4490 PLN/EUR.",
-        "caveats": "G12 off-peak applies during night + 2h midday window daily (no all-day weekend off-peak).",
-        "caveatTags": [
-          "representative_dso"
         ]
       },
       {
@@ -3711,16 +2736,7 @@
         "nightEndHour": 6,
         "weekendIsNight": false,
         "holidaysAreNight": false,
-        "scheduleRules": [],
-        "validationStatus": "verified_representative",
-        "effectiveFrom": "2026-01-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://pgedystrybucja.pl/",
-        "localRateNotes": "PGE G11 variable network fee: 0.3469 PLN/kWh net (0.4267 gross) + stawka jakosciowa 0.0332 = 0.3801 PLN/kWh net -> 8.543 c/kWh at 4.4490 PLN/EUR. Tauron 2026 G11 comparator: ~0.2464 + 0.0332 = 0.2796 PLN/kWh net (6.285 c/kWh).",
-        "caveats": "Representative PGE G11 rate; Tauron/Energa/Enea/Stoen rates differ by DSO.",
-        "caveatTags": [
-          "representative_dso"
-        ]
+        "scheduleRules": []
       }
     ],
     "CZ": [
@@ -3733,16 +2749,7 @@
         "nightEndHour": 6,
         "weekendIsNight": false,
         "holidaysAreNight": false,
-        "scheduleRules": [],
-        "validationStatus": "verified_representative",
-        "effectiveFrom": "2026-01-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.cez.cz/",
-        "localRateNotes": "ERU Price Decision 2026 for CEZ Distribuce D27d (excl. 21% VAT): VT 2,252.45 CZK/MWh = 2.25245 CZK/kWh net (2,725.46 CZK/MWh gross) -> 9.232 c/kWh at 24.398 CZK/EUR; NT 116.50 CZK/MWh = 0.11650 CZK/kWh net (140.97 CZK/MWh gross) -> 0.477 c/kWh.",
-        "caveats": "NT runs 8h/day within 18:00-08:00 controlled by HDO code (22:00-06:00 representative); no automatic 24h weekend NT.",
-        "caveatTags": [
-          "representative_dso"
-        ]
+        "scheduleRules": []
       },
       {
         "id": "CZ_FLAT_24_7",
@@ -3753,16 +2760,7 @@
         "nightEndHour": 6,
         "weekendIsNight": false,
         "holidaysAreNight": false,
-        "scheduleRules": [],
-        "validationStatus": "verified_representative",
-        "effectiveFrom": "2026-01-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.cez.cz/",
-        "localRateNotes": "ERU Price Decision 2026 for CEZ Distribuce D02d (excl. 21% VAT): 2,078.58 CZK/MWh = 2.07858 CZK/kWh net (2,515.08 CZK/MWh gross) -> 8.519 c/kWh at 24.398 CZK/EUR.",
-        "caveats": "Representative of CEZ Distribuce D02d.",
-        "caveatTags": [
-          "representative_dso"
-        ]
+        "scheduleRules": []
       }
     ],
     "SK": [
@@ -3775,16 +2773,7 @@
         "nightEndHour": 6,
         "weekendIsNight": false,
         "holidaysAreNight": false,
-        "scheduleRules": [],
-        "validationStatus": "verified_representative",
-        "effectiveFrom": "2026-01-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.zsdis.sk/",
-        "localRateNotes": "ZSDIS 2026 price list (excl. 19% VAT): D3 Aktiv (replacing abolished DD4/DD5 on 2026-01-01) variable distribution 0.003962 EUR/kWh + LV distribution losses 0.007468 EUR/kWh = 0.011430 EUR/kWh (1.143 c/kWh) identical in VT and NT.",
-        "caveats": "Kept preset ID SK_DAY_NIGHT for backward compatibility; reflects ZSDIS D3 Aktiv (replaced DD4 on 2026-01-01), where ZSD variable kWh grid fee is flat 1.143 c/kWh across VT and NT.",
-        "caveatTags": [
-          "representative_dso"
-        ]
+        "scheduleRules": []
       },
       {
         "id": "SK_FLAT_24_7",
@@ -3795,16 +2784,7 @@
         "nightEndHour": 6,
         "weekendIsNight": false,
         "holidaysAreNight": false,
-        "scheduleRules": [],
-        "validationStatus": "verified_representative",
-        "effectiveFrom": "2026-01-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.zsdis.sk/",
-        "localRateNotes": "ZSDIS 2026 price list (excl. 19% VAT): D2/DD2 single-tariff variable distribution 0.013979 EUR/kWh + LV distribution losses 0.007468 EUR/kWh = 0.021447 EUR/kWh (2.145 c/kWh).",
-        "caveats": "Fixed monthly standing fee (4.5807 EUR/month net) excluded.",
-        "caveatTags": [
-          "representative_dso"
-        ]
+        "scheduleRules": []
       }
     ],
     "HU": [
@@ -3817,16 +2797,7 @@
         "nightEndHour": 6,
         "weekendIsNight": false,
         "holidaysAreNight": false,
-        "scheduleRules": [],
-        "validationStatus": "verified",
-        "effectiveFrom": "2026-01-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.mekh.hu/",
-        "localRateNotes": "MEKH Decision H 2995/2025 (effective 2026-01-01, nationwide uniform across MVM & E.ON DSOs, excl. 27% VAT): KIF I (A1) elosztoi forgalmi dij 20.01 + atviteli forgalmi dij 3.39 = 23.40 HUF/kWh net -> 6.330 c/kWh at 369.65 HUF/EUR. KIF II (B vezerelt / H) 12.79 + 3.39 = 16.18 HUF/kWh net -> 4.377 c/kWh.",
-        "caveats": "B (vezerelt) uses a separate DSO-controlled meter (~8h/day), not a clock/weekend discount on A1. Regulated residential universal supply is capped at 36.9 / 70.1 HUF/kWh gross (2,523 kWh/yr threshold).",
-        "caveatTags": [
-          "spot_contract_only"
-        ]
+        "scheduleRules": []
       },
       {
         "id": "HU_FLAT_24_7",
@@ -3837,16 +2808,7 @@
         "nightEndHour": 6,
         "weekendIsNight": false,
         "holidaysAreNight": false,
-        "scheduleRules": [],
-        "validationStatus": "verified",
-        "effectiveFrom": "2026-01-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.mekh.hu/",
-        "localRateNotes": "MEKH Decision H 2995/2025 (2026-01-01): KIF I (A1) 20.01 + 3.39 = 23.40 HUF/kWh net -> 6.330 c/kWh at 369.65 HUF/EUR.",
-        "caveats": "2027-01-01 rate under MEKH H 3193/2026: 18.83 + 2.49 = 21.32 HUF/kWh net (5.768 c/kWh).",
-        "caveatTags": [
-          "spot_contract_only"
-        ]
+        "scheduleRules": []
       }
     ],
     "RO": [
@@ -3859,16 +2821,7 @@
         "nightEndHour": 6,
         "weekendIsNight": false,
         "holidaysAreNight": false,
-        "scheduleRules": [],
-        "validationStatus": "verified_representative",
-        "effectiveFrom": "2026-10-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.reteleelectrice.ro/",
-        "localRateNotes": "ANRE Orders 73/74/78 (2026, excl. 21% VAT): Retele Electrice cumulative LV (JT) 317.39 + Transelectrica extraction TL 36.45 + system services TS 12.72 (from 2026-10-01; 14.70 Jan-Sep 2026) = 366.56 RON/MWh = 0.36656 RON/kWh -> 6.852 c/kWh at 5.3496 RON/EUR.",
-        "caveats": "Romanian DSO tariffs are flat 24/7 (no ToU grid differentiation). Preset ID RO_DAY_NIGHT retained for backward compatibility.",
-        "caveatTags": [
-          "representative_dso"
-        ]
+        "scheduleRules": []
       },
       {
         "id": "RO_FLAT_24_7",
@@ -3879,16 +2832,7 @@
         "nightEndHour": 6,
         "weekendIsNight": false,
         "holidaysAreNight": false,
-        "scheduleRules": [],
-        "validationStatus": "verified_representative",
-        "effectiveFrom": "2026-10-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.reteleelectrice.ro/",
-        "localRateNotes": "317.39 (JT) + 36.45 (TL) + 12.72 (TS) = 366.56 RON/MWh net -> 6.852 c/kWh at 5.3496 RON/EUR.",
-        "caveats": "Representative of Retele Electrice (Muntenia/Banat/Dobrogea).",
-        "caveatTags": [
-          "representative_dso"
-        ]
+        "scheduleRules": []
       },
       {
         "id": "RO_DEER_FLAT_24_7",
@@ -3899,16 +2843,7 @@
         "nightEndHour": 6,
         "weekendIsNight": false,
         "holidaysAreNight": false,
-        "scheduleRules": [],
-        "validationStatus": "verified_representative",
-        "effectiveFrom": "2026-10-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.distributie-energie.ro/",
-        "localRateNotes": "ANRE Order 77/2025: DEER JT 355.34 + TL 36.45 + TS 12.72 = 404.51 RON/MWh net -> 7.561 c/kWh at 5.3496 RON/EUR.",
-        "caveats": "Applies to Transilvania/Muntenia Nord DEER region.",
-        "caveatTags": [
-          "representative_dso"
-        ]
+        "scheduleRules": []
       },
       {
         "id": "RO_DEO_FLAT_24_7",
@@ -3919,16 +2854,7 @@
         "nightEndHour": 6,
         "weekendIsNight": false,
         "holidaysAreNight": false,
-        "scheduleRules": [],
-        "validationStatus": "verified_representative",
-        "effectiveFrom": "2026-10-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.anre.ro/",
-        "localRateNotes": "ANRE Order 75/2025: DEO JT 333.25 + TL 36.45 + TS 12.72 = 382.42 RON/MWh net -> 7.149 c/kWh at 5.3496 RON/EUR.",
-        "caveats": "Applies to Oltenia DSO region.",
-        "caveatTags": [
-          "representative_dso"
-        ]
+        "scheduleRules": []
       }
     ],
     "BG": [
@@ -3941,16 +2867,7 @@
         "nightEndHour": 6,
         "weekendIsNight": false,
         "holidaysAreNight": false,
-        "scheduleRules": [],
-        "validationStatus": "verified_representative",
-        "effectiveFrom": "2026-07-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.ermzapad.bg/",
-        "localRateNotes": "KEVR Decision C-13/01.07.2026 (excl. 20% VAT, EUR): ESO transmission 0.00801 + ESO access 0.00018 + ERM Zapad LV distribution 0.02391 + ERM Zapad access 0.00347 = 0.03557 EUR/kWh (3.557 c/kWh) flat 24/7.",
-        "caveats": "Preset ID BG_DAY_NIGHT retained for backward compatibility; Bulgarian network tariffs are flat 24/7 (day/night hours 22:00-06:00 winter / 23:00-07:00 summer apply only to active energy).",
-        "caveatTags": [
-          "representative_dso"
-        ]
+        "scheduleRules": []
       },
       {
         "id": "BG_FLAT_24_7",
@@ -3961,16 +2878,7 @@
         "nightEndHour": 6,
         "weekendIsNight": false,
         "holidaysAreNight": false,
-        "scheduleRules": [],
-        "validationStatus": "verified_representative",
-        "effectiveFrom": "2026-07-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.ermzapad.bg/",
-        "localRateNotes": "0.00801 + 0.00018 + 0.02391 + 0.00347 = 0.03557 EUR/kWh (3.557 c/kWh) net.",
-        "caveats": "Western Bulgaria (Sofia/ERM Zapad).",
-        "caveatTags": [
-          "representative_dso"
-        ]
+        "scheduleRules": []
       },
       {
         "id": "BG_EVN_FLAT_24_7",
@@ -3981,16 +2889,7 @@
         "nightEndHour": 6,
         "weekendIsNight": false,
         "holidaysAreNight": false,
-        "scheduleRules": [],
-        "validationStatus": "verified_representative",
-        "effectiveFrom": "2026-07-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.elyug.bg/",
-        "localRateNotes": "KEVR Decision C-13/01.07.2026 (excl. 20% VAT, EUR): ESO (0.00801 + 0.00018) + ER Yug LV distribution 0.02347 + ER Yug access 0.00419 = 0.03585 EUR/kWh (3.585 c/kWh) net.",
-        "caveats": "Southeastern Bulgaria (Plovdiv/Burgas/EVN).",
-        "caveatTags": [
-          "representative_dso"
-        ]
+        "scheduleRules": []
       }
     ],
     "SI": [
@@ -4310,15 +3209,6 @@
             "feeCents": 1.299,
             "tier": "low_season_nonworkday_block_5"
           }
-        ],
-        "validationStatus": "verified",
-        "effectiveFrom": "2026-03-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.agen-rs.si",
-        "localRateNotes": "Agencija za energijo / SODO 2026 User Group 0 (excl. 22% VAT): Block 1 = 0.02217, Block 2 = 0.01998, Block 3 = 0.01717, Block 4 = 0.01805, Block 5 = 0.01299 EUR/kWh. Schedule covers High season (Nov-Feb) vs Low season (Mar-Oct) and Workday vs Non-workday/Holiday through 2026-12-31. (Note: Uradni list RS 2392/26 introduces updated rates & hours on 2027-01-01.)",
-        "caveats": "Reflects 2026 variable energy charges only; omits agreed/excess power capacity charges (omreznina za moc). Transitions to new rates/schedule on 2027-01-01.",
-        "caveatTags": [
-          "excludes_capacity_fee"
         ]
       }
     ],
@@ -4389,14 +3279,7 @@
             "feeCents": 6.57,
             "tier": "summer_vt"
           }
-        ],
-        "validationStatus": "verified",
-        "effectiveFrom": "2026-01-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.hep.hr/",
-        "localRateNotes": "HERA / HEP ODS effective 2026-01-01 (excl. 13% VAT): Bijeli VT = 0.065702 EUR/kWh (distribucija ~0.0444 + prijenos ~0.0213) -> 6.570 c/kWh; Bijeli NT = 0.028689 EUR/kWh (distribucija ~0.0205 + prijenos ~0.0082) -> 2.869 c/kWh. Winter NT 21:00-07:00; Summer DST NT 22:00-08:00.",
-        "caveats": "Exact CET/CEST DST transition handled natively via dst summer/winter scheduleRules.",
-        "caveatTags": []
+        ]
       },
       {
         "id": "HR_FLAT_24_7",
@@ -4407,14 +3290,7 @@
         "nightEndHour": 7,
         "weekendIsNight": false,
         "holidaysAreNight": false,
-        "scheduleRules": [],
-        "validationStatus": "verified",
-        "effectiveFrom": "2026-01-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.hep.hr/",
-        "localRateNotes": "HERA / HEP ODS effective 2026-01-01 (excl. 13% VAT): Plavi JT = 0.052324 EUR/kWh (5.232 c/kWh) flat 24/7.",
-        "caveats": "Single-tariff household model.",
-        "caveatTags": []
+        "scheduleRules": []
       }
     ],
     "GR": [
@@ -4427,17 +3303,7 @@
         "nightEndHour": 5,
         "weekendIsNight": false,
         "holidaysAreNight": false,
-        "scheduleRules": [],
-        "validationStatus": "verified",
-        "effectiveFrom": "2026-01-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.deddie.gr/",
-        "localRateNotes": "RAAEY E-189/2025 & HEDNO LV regulated charges (excl. 6% VAT): HEDNO distribution XXD variable 0.00349 EUR/kWh + IPTO/ADMIE transmission XXS 0.01151 EUR/kWh = 0.01500 EUR/kWh (1.500 c/kWh) flat 24/7. (Dual-zone Gamma-1N windows — Winter Nov-Mar 12:00-15:00 & 02:00-05:00, Summer Apr-Oct 11:00-15:00 & 02:00-04:00 — reduce supplier energy supply rate, not XXD/XXS).",
-        "caveats": "Preset ID GR_DAY_NIGHT retained for backward compatibility; variable grid fees are flat 1.500 c/kWh while dual-zone schedule affects supplier energy pricing.",
-        "caveatTags": [
-          "excludes_capacity_fee",
-          "tiered_tax"
-        ]
+        "scheduleRules": []
       },
       {
         "id": "GR_FLAT_24_7",
@@ -4448,17 +3314,7 @@
         "nightEndHour": 5,
         "weekendIsNight": false,
         "holidaysAreNight": false,
-        "scheduleRules": [],
-        "validationStatus": "verified",
-        "effectiveFrom": "2026-01-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.deddie.gr/",
-        "localRateNotes": "HEDNO XXD 0.00349 + ADMIE XXS 0.01151 = 0.01500 EUR/kWh (1.500 c/kWh) net.",
-        "caveats": "Fixed kVA capacity charge (6.766 EUR/kVA/year) excluded.",
-        "caveatTags": [
-          "excludes_capacity_fee",
-          "tiered_tax"
-        ]
+        "scheduleRules": []
       }
     ],
     "RS": [
@@ -4471,17 +3327,7 @@
         "nightEndHour": 6,
         "weekendIsNight": false,
         "holidaysAreNight": false,
-        "scheduleRules": [],
-        "validationStatus": "verified",
-        "effectiveFrom": "2025-10-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.elektrodistribucija.rs/",
-        "localRateNotes": "AERS / EDS Price List for distribution system access (siroka potrosnja, effective 2025-10-01, valid in 2026, excl. 7.5% excise & 20% VAT): Two-tariff VT = 4.5784 RSD/kWh -> 3.892 c/kWh; NT = 1.1446 RSD/kWh -> 0.973 c/kWh at NBS 117.6479 RSD/EUR.",
-        "caveats": "Standalone EDS grid access tariff (not bundled EPS Zelena/Plava/Crvena supply). NT is 22:00-06:00 in Central Serbia, 23:00-07:00 in Vojvodina, 00:00-08:00 in Belgrade. 7.5% ad valorem excise is not captured in flat exciseAndTaxEurPerKwh.",
-        "caveatTags": [
-          "tiered_tax",
-          "spot_contract_only"
-        ]
+        "scheduleRules": []
       },
       {
         "id": "RS_FLAT_24_7",
@@ -4492,17 +3338,7 @@
         "nightEndHour": 6,
         "weekendIsNight": false,
         "holidaysAreNight": false,
-        "scheduleRules": [],
-        "validationStatus": "verified",
-        "effectiveFrom": "2025-10-01",
-        "lastVerifiedAt": "2026-12-04",
-        "sourceUrl": "https://www.elektrodistribucija.rs/",
-        "localRateNotes": "AERS / EDS Price List (effective 2025-10-01, valid in 2026, excl. 7.5% excise & 20% VAT): Single-tariff = 4.0061 RSD/kWh -> 3.405 c/kWh at NBS 117.6479 RSD/EUR.",
-        "caveats": "Fixed approved power fee (60.8947 RSD/kW/month) excluded.",
-        "caveatTags": [
-          "tiered_tax",
-          "spot_contract_only"
-        ]
+        "scheduleRules": []
       }
     ]
   }

@@ -1,8 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
+  Public electricity market APIs are strictly HTTPS-only.
   Local energy meters (such as Shelly Pro 3EM) expose their JSON-RPC API over
-  local LAN HTTP. HTTPS is still used for all public spot-price APIs.
+  local LAN HTTP; MeterDiscoveryService validates that meter hosts are local LAN only.
 -->
 <network-security-config>
     <base-config cleartextTrafficPermitted="true" />
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">dashboard.elering.ee</domain>
+        <domain includeSubdomains="true">api.energy-charts.info</domain>
+    </domain-config>
 </network-security-config>

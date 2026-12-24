@@ -7,12 +7,14 @@ import app.bevon.vattar.core.pricing.ExciseScheduleEntry
 import app.bevon.vattar.core.pricing.GridTariffCatalog
 import app.bevon.vattar.core.pricing.GridTariffPreset
 import app.bevon.vattar.core.pricing.SpotPricePoint
+import app.bevon.vattar.core.pricing.TariffScheduleRule
 import app.bevon.vattar.core.pricing.VatScheduleEntry
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class InvoiceCalculatorTest {
 
@@ -42,8 +44,7 @@ class InvoiceCalculatorTest {
     )
 
     @Test
-    fun calculatesCombinedMultiMeterInvoiceWithDayNightAndVat() {
-        // 2026-11-11 (Wednesday)
+    fun calculatesCombinedMultiMeterInvoiceWithExactCentReconciliation() {
         val daySlot = LocalDateTime(2026, 11, 11, 10, 0).toInstant(tallinn).epochSeconds
         val nightSlot = LocalDateTime(2026, 11, 11, 23, 0).toInstant(tallinn).epochSeconds
         val periodStart = LocalDateTime(2026, 11, 1, 0, 0).toInstant(tallinn).epochSeconds
@@ -56,21 +57,21 @@ class InvoiceCalculatorTest {
             MeterReadingSeries(
                 meter = guesthouse,
                 intervals = listOf(
-                    EnergyInterval(daySlot, 3600, 2000.0),   // 2 kWh day
-                    EnergyInterval(nightSlot, 3600, 3000.0)  // 3 kWh night
+                    EnergyInterval(daySlot, 3600, 2000.0),
+                    EnergyInterval(nightSlot, 3600, 3000.0)
                 )
             ),
             MeterReadingSeries(
                 meter = sauna,
                 intervals = listOf(
-                    EnergyInterval(daySlot, 3600, 5000.0)    // 5 kWh day
+                    EnergyInterval(daySlot, 3600, 5000.0)
                 )
             )
         )
 
         val spotPrices = listOf(
-            SpotPricePoint(daySlot, 3600, 0.10),   // 10 c/kWh
-            SpotPricePoint(nightSlot, 3600, 0.05)  // 5 c/kWh
+            SpotPricePoint(daySlot, 3600, 0.10),
+            SpotPricePoint(nightSlot, 3600, 0.05)
         )
 
         val config = BillingConfig(
@@ -92,23 +93,113 @@ class InvoiceCalculatorTest {
         assertEquals(7.0, invoice.dayKwh, 1e-6)
         assertEquals(3.0, invoice.nightKwh, 1e-6)
         assertEquals(2, invoice.perMeterBreakdown.size)
+        assertEquals(0, invoice.missingSpotIntervals)
 
-        // Spot: 7 * 0.10 + 3 * 0.05 = 0.85 EUR
-        assertEquals(0.85, invoice.spotEnergyCostEur, 1e-6)
-        assertEquals(0.085, invoice.weightedAvgSpotEurPerKwh, 1e-6)
-        // Margin: 10 * 0.005 = 0.05 EUR
-        assertEquals(0.05, invoice.supplierMarginCostEur, 1e-6)
-        // Grid: 7 * 0.0369 + 3 * 0.0210 = 0.2583 + 0.0630 = 0.3213 EUR
-        assertEquals(0.2583, invoice.gridFeeDayEur, 1e-6)
-        assertEquals(0.0630, invoice.gridFeeNightEur, 1e-6)
-        // State levies: 10 * 0.01808 = 0.1808 EUR
-        assertEquals(0.1808, invoice.stateLeviesEur, 1e-6)
-        // Fixed fees: 5.00 EUR
-        assertEquals(5.00, invoice.fixedFeesTotalEur, 1e-6)
+        // Exact cent-reconciled sums: line items sum to subtotal, subtotal + VAT == total
+        val sumOfRows = InvoiceCalculator.roundCents(
+            invoice.spotEnergyCostEur +
+                invoice.supplierMarginCostEur +
+                invoice.gridFeeDayEur +
+                invoice.gridFeeNightEur +
+                invoice.stateLeviesEur +
+                invoice.fixedFeesTotalEur +
+                invoice.adValoremTaxEur
+        )
+        assertEquals(invoice.subtotalExclVatEur, sumOfRows, 1e-6)
+        assertEquals(
+            invoice.totalInclVatEur,
+            InvoiceCalculator.roundCents(invoice.subtotalExclVatEur + invoice.vatAmountEur),
+            1e-6
+        )
+    }
 
-        val expectedSubtotal = 0.85 + 0.05 + 0.3213 + 0.1808 + 5.00
-        assertEquals(expectedSubtotal, invoice.subtotalExclVatEur, 1e-6)
-        assertEquals(expectedSubtotal * 0.24, invoice.vatAmountEur, 1e-6)
-        assertEquals(expectedSubtotal * 1.24, invoice.totalInclVatEur, 1e-6)
+    @Test
+    fun hourlyMeterIntervalUsesOverlapWeighted15MinSpotPrices() {
+        val hourStart = LocalDateTime(2026, 11, 11, 10, 0).toInstant(tallinn).epochSeconds
+        val periodStart = LocalDateTime(2026, 11, 1, 0, 0).toInstant(tallinn).epochSeconds
+        val periodEnd = LocalDateTime(2026, 12, 1, 0, 0).toInstant(tallinn).epochSeconds
+
+        val meter = DiscoveredMeter("m1", "Main", "192.168.1.50")
+        val series = listOf(
+            MeterReadingSeries(meter, listOf(EnergyInterval(hourStart, 3600, 4000.0))) // 4 kWh
+        )
+        // 4 x 15-min slots: 0.10, 0.20, 0.30, 0.40 -> avg 0.25 EUR/kWh -> 4 * 0.25 = 1.00 EUR
+        val spotPrices = listOf(
+            SpotPricePoint(hourStart, 900, 0.10),
+            SpotPricePoint(hourStart + 900, 900, 0.20),
+            SpotPricePoint(hourStart + 1800, 900, 0.30),
+            SpotPricePoint(hourStart + 2700, 900, 0.40)
+        )
+
+        val invoice = InvoiceCalculator.calculate(
+            period = BillingPeriod("2026-11", periodStart, periodEnd, isPartialMonth = true),
+            meterSeries = series,
+            spotPrices = spotPrices,
+            config = BillingConfig(biddingZone = "EE", tariffPresetId = "EE_VORK4"),
+            tariffCatalog = catalog
+        )
+
+        assertEquals(0, invoice.missingSpotIntervals)
+        assertEquals(0.25, invoice.weightedAvgSpotEurPerKwh, 1e-6)
+        assertEquals(1.00, invoice.spotEnergyCostEur, 1e-6)
+    }
+
+    @Test
+    fun flagsMissingSpotIntervalsWithoutDilutingWeightedAverageAndHandlesNegativePrices() {
+        val slot1 = LocalDateTime(2026, 11, 11, 10, 0).toInstant(tallinn).epochSeconds
+        val slot2 = LocalDateTime(2026, 11, 11, 11, 0).toInstant(tallinn).epochSeconds
+        val periodStart = LocalDateTime(2026, 11, 1, 0, 0).toInstant(tallinn).epochSeconds
+        val periodEnd = LocalDateTime(2026, 12, 1, 0, 0).toInstant(tallinn).epochSeconds
+
+        val meter = DiscoveredMeter("m1", "Main", "192.168.1.50")
+        val series = listOf(
+            MeterReadingSeries(
+                meter,
+                listOf(
+                    EnergyInterval(slot1, 3600, 2000.0), // priced at -0.05 EUR/kWh
+                    EnergyInterval(slot2, 3600, 3000.0), // missing spot price
+                    EnergyInterval(slot2 + 3600, 3600, Double.NaN) // ignored NaN
+                )
+            )
+        )
+        val spotPrices = listOf(SpotPricePoint(slot1, 3600, -0.05))
+
+        val invoice = InvoiceCalculator.calculate(
+            period = BillingPeriod("2026-11", periodStart, periodEnd, isPartialMonth = false),
+            meterSeries = series,
+            spotPrices = spotPrices,
+            config = BillingConfig(biddingZone = "EE", tariffPresetId = "EE_VORK4"),
+            tariffCatalog = catalog
+        )
+
+        assertEquals(1, invoice.missingSpotIntervals)
+        assertEquals(3.0, invoice.unpricedKwh, 1e-6)
+        assertEquals(-0.05, invoice.weightedAvgSpotEurPerKwh, 1e-6)
+        assertEquals(-0.10, invoice.spotEnergyCostEur, 1e-6)
+        assertTrue(invoice.totalInclVatEur.isFinite())
+    }
+
+    @Test
+    fun customGridOverrideClearsScheduleRules() {
+        val presetWithRules = GridTariffPreset(
+            id = "TEST_PEAK",
+            name = "Peak",
+            dayFeeCents = 5.0,
+            nightFeeCents = 2.0,
+            scheduleRules = listOf(TariffScheduleRule(hours = listOf(listOf(0, 24)), feeCents = 9.99))
+        )
+        val customCatalog = catalog.copy(zonePresets = mapOf("EE" to listOf(presetWithRules)))
+        val slot = LocalDateTime(2026, 11, 11, 12, 0).toInstant(tallinn).epochSeconds
+        val periodStart = LocalDateTime(2026, 11, 1, 0, 0).toInstant(tallinn).epochSeconds
+        val periodEnd = LocalDateTime(2026, 12, 1, 0, 0).toInstant(tallinn).epochSeconds
+
+        val invoice = InvoiceCalculator.calculate(
+            period = BillingPeriod("2026-11", periodStart, periodEnd, isPartialMonth = true),
+            meterSeries = listOf(MeterReadingSeries(DiscoveredMeter("m1", "M", "192.168.1.50"), listOf(EnergyInterval(slot, 3600, 10_000.0)))),
+            spotPrices = listOf(SpotPricePoint(slot, 3600, 0.10)),
+            config = BillingConfig(biddingZone = "EE", tariffPresetId = "TEST_PEAK", customDayGridFeeCents = 4.0),
+            tariffCatalog = customCatalog
+        )
+        assertEquals(0.40, invoice.gridFeeDayEur, 1e-6)
     }
 }

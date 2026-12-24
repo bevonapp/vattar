@@ -13,8 +13,22 @@ android {
         applicationId = "app.bevon.vattar"
         minSdk = 26
         targetSdk = 36
-        versionCode = (project.findProperty("vattarVersionCode") as String?)?.toIntOrNull() ?: 1
-        versionName = (project.findProperty("vattarVersionName") as String?) ?: "0.1.0"
+        versionCode = 4
+        versionName = "0.2.0"
+    }
+
+    androidResources {
+        generateLocaleConfig = true
+        localeFilters += listOf(
+            "en", "bg", "cs", "da", "de", "el", "es", "et", "fi", "fr",
+            "hr", "hu", "it", "lt", "lv", "nb", "nl", "pl", "pt", "ro",
+            "sk", "sl", "sv", "uk"
+        )
+    }
+
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
     }
 
     signingConfigs {
@@ -32,7 +46,8 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             signingConfig = signingConfigs.findByName("release")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -75,7 +90,7 @@ dependencies {
     implementation("androidx.compose.ui:ui-graphics")
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.compose.material3:material3")
-    implementation("androidx.compose.material:material-icons-extended")
+    implementation("androidx.compose.material:material-icons-core")
 
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")

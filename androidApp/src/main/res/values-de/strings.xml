@@ -8,7 +8,6 @@
     <string name="action_add_manual_ip">Zähler per IP hinzufügen</string>
     <string name="action_send_last_month_invoice">Rechnung für Vormonat senden (%1$s)</string>
     <string name="action_send_meter_invoice">Rechnung senden</string>
-    <string name="action_send_combined_invoice">Sammelrechnung senden (%1$d Zähler)</string>
     <string name="action_save">Speichern</string>
     <string name="action_cancel">Abbrechen</string>
     <string name="action_edit_meter">Zähler umbenennen</string>
@@ -62,4 +61,17 @@
     <string name="pdf_row_total">GESAMTBETRAG (brutto)</string>
     <string name="pdf_breakdown_title">Aufschlüsselung nach Zähler</string>
     <string name="pdf_footer">Lokal erstellt mit Vattar (Open Source, ohne Cloud)</string>
+    <string name="default_fixed_fee_label">Monatliche Grundgebühr</string>
+    <string name="share_invoice_subject">Stromrechnung %1$s — %2$s</string>
+    <string name="error_connect_meter">Verbindung zu Shelly Pro 3EM unter %1$s fehlgeschlagen</string>
+    <string name="error_generate_pdf">PDF-Rechnung konnte nicht erstellt werden</string>
+    <string name="error_meter_unreachable">Zähler nicht erreichbar</string>
+    <string name="error_load_mtd">Monatsdaten konnten nicht geladen werden</string>
+    <string name="error_no_share_app">Keine App zum Teilen der PDF gefunden</string>
+    <string name="warning_missing_spot_prices">Warnung: Für %1$d Intervall(e) fehlten Börsenpreise.</string>
+    <string name="attribution_data_sources">Börsenpreise: Elering Live &amp; Energy-Charts.info von Fraunhofer ISE (CC BY 4.0).</string>
+    <plurals name="action_send_combined_invoice">
+        <item quantity="one">Sammelrechnung senden (%1$d Zähler)</item>
+        <item quantity="other">Sammelrechnung senden (%1$d Zähler)</item>
+    </plurals>
 </resources>

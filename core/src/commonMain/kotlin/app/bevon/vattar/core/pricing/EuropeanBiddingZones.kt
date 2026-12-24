@@ -39,15 +39,32 @@ object EuropeanBiddingZones {
         BiddingZoneInfo("NL", "NL", "Netherlands (NL)", "Europe/Amsterdam", "EPEX SPOT", 0.21),
         BiddingZoneInfo("BE", "BE", "Belgium (BE)", "Europe/Brussels", "EPEX SPOT", 0.06),
         BiddingZoneInfo("CH", "CH", "Switzerland (CH)", "Europe/Zurich", "EPEX SPOT", 0.081),
-        BiddingZoneInfo("PL", "PL", "Poland (PL)", "Europe/Warsaw", "TGE / Nord Pool", 0.23),
+        BiddingZoneInfo("PL", "PL", "Poland (PL)", "Europe/Warsaw", "TGE", 0.23),
+        BiddingZoneInfo("CZ", "CZ", "Czechia (CZ)", "Europe/Prague", "OTE", 0.21),
+        BiddingZoneInfo("SK", "SK", "Slovakia (SK)", "Europe/Bratislava", "OKTE", 0.23),
+        BiddingZoneInfo("HU", "HU", "Hungary (HU)", "Europe/Budapest", "HUPX", 0.27),
+        BiddingZoneInfo("RO", "RO", "Romania (RO)", "Europe/Bucharest", "OPCOM", 0.19),
+        BiddingZoneInfo("BG", "BG", "Bulgaria (BG)", "Europe/Sofia", "IBEX", 0.20),
+        BiddingZoneInfo("SI", "SI", "Slovenia (SI)", "Europe/Ljubljana", "BSP SouthPool", 0.22),
+        BiddingZoneInfo("HR", "HR", "Croatia (HR)", "Europe/Zagreb", "CROPEX", 0.13),
+        BiddingZoneInfo("GR", "GR", "Greece (GR)", "Europe/Athens", "HEnEx", 0.06),
         BiddingZoneInfo("ES", "ES", "Spain (ES)", "Europe/Madrid", "OMIE", 0.21),
-        BiddingZoneInfo("PT", "PT", "Portugal (PT)", "Europe/Lisbon", "OMIE", 0.23)
+        BiddingZoneInfo("PT", "PT", "Portugal (PT)", "Europe/Lisbon", "OMIE", 0.23),
+        BiddingZoneInfo("IT-NORTH", "IT", "Italy — North (IT-North)", "Europe/Rome", "GME", 0.10),
+        BiddingZoneInfo("IT-CENTRE-NORTH", "IT", "Italy — Centre-North", "Europe/Rome", "GME", 0.10),
+        BiddingZoneInfo("IT-CENTRE-SOUTH", "IT", "Italy — Centre-South", "Europe/Rome", "GME", 0.10),
+        BiddingZoneInfo("IT-SOUTH", "IT", "Italy — South", "Europe/Rome", "GME", 0.10),
+        BiddingZoneInfo("IT-SICILY", "IT", "Italy — Sicily", "Europe/Rome", "GME", 0.10),
+        BiddingZoneInfo("IT-SARDINIA", "IT", "Italy — Sardinia", "Europe/Rome", "GME", 0.10)
     )
 
-    private val byCode: Map<String, BiddingZoneInfo> = all.associateBy { it.code }
+    private val byCode: Map<String, BiddingZoneInfo> = all.associateBy { it.code.uppercase() }
+
+    fun findByCodeOrNull(code: String): BiddingZoneInfo? =
+        byCode[code.trim().uppercase()]
 
     fun findByCode(code: String): BiddingZoneInfo =
-        byCode[code.uppercase()] ?: byCode.getValue("EE")
+        findByCodeOrNull(code) ?: byCode.getValue("EE")
 
     /**
      * Infers a sensible default bidding zone from the device's IANA timezone ID.
@@ -68,8 +85,17 @@ object EuropeanBiddingZones {
             "Europe/Brussels" -> findByCode("BE")
             "Europe/Zurich" -> findByCode("CH")
             "Europe/Warsaw" -> findByCode("PL")
+            "Europe/Prague" -> findByCode("CZ")
+            "Europe/Bratislava" -> findByCode("SK")
+            "Europe/Budapest" -> findByCode("HU")
+            "Europe/Bucharest" -> findByCode("RO")
+            "Europe/Sofia" -> findByCode("BG")
+            "Europe/Ljubljana" -> findByCode("SI")
+            "Europe/Zagreb" -> findByCode("HR")
+            "Europe/Athens" -> findByCode("GR")
             "Europe/Madrid" -> findByCode("ES")
             "Europe/Lisbon" -> findByCode("PT")
+            "Europe/Rome" -> findByCode("IT-NORTH")
             else -> findByCode("EE")
         }
     }

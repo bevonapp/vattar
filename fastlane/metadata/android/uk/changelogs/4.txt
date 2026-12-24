@@ -1,0 +1,1 @@
+v0.2.0: In-app invoice preview before PDF sharing, 38 European bidding zones, multi-page PDF support, improved multi-meter Wi-Fi discovery, and exact cent-level VAT reconciliation.

@@ -3,14 +3,17 @@ package app.bevon.vattar.core.meter
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.statement.bodyAsText
+import io.ktor.http.URLBuilder
+import io.ktor.http.URLProtocol
 import io.ktor.http.isSuccess
+import kotlinx.coroutines.CancellationException
 import kotlinx.datetime.Clock
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
 /**
- * Local JSON-RPC 2.0 adapter for Shelly Pro 3EM (Gen2/Pro) energy meters.
+ * Local JSON-RPC 2.0 adapter for Shelly Pro 3EM (Gen2/Pro 3-phase) energy meters.
  *
  * Uses only local HTTP endpoints — no Shelly Cloud account required:
  * - `GET http://<host>/rpc/Shelly.GetDeviceInfo`
@@ -30,22 +33,26 @@ class ShellyPro3EmAdapter(
             val baseUrl = buildBaseUrl(host, port)
             val response = httpClient.get("$baseUrl/rpc/Shelly.GetDeviceInfo")
             if (!response.status.isSuccess()) return null
-            val info = json.decodeFromString<ShellyDeviceInfo>(response.bodyAsText())
-            if (!isSupportedEmModel(info)) return null
+            val body = readBoundedBody(response.bodyAsText())
+            val info = json.decodeFromString<ShellyDeviceInfo>(body)
+            if (!isSupportedThreePhaseEmModel(info)) return null
 
             val friendlyName = info.name?.takeIf { it.isNotBlank() }
                 ?: info.app?.takeIf { it.isNotBlank() }
                 ?: info.model?.takeIf { it.isNotBlank() }
                 ?: "Shelly Pro 3EM"
 
+            val (cleanHost, effectivePort) = parseHostAndPort(host, port)
             DiscoveredMeter(
-                id = info.id ?: info.mac ?: host,
+                id = info.id ?: info.mac ?: cleanHost,
                 name = friendlyName,
-                host = host,
-                port = port,
+                host = cleanHost,
+                port = effectivePort,
                 model = info.model ?: info.app ?: "Pro3EM",
                 adapterType = adapterType
             )
+        } catch (e: CancellationException) {
+            throw e
         } catch (_: Exception) {
             null
         }
@@ -54,15 +61,20 @@ class ShellyPro3EmAdapter(
     override suspend fun fetchLiveStatus(meter: DiscoveredMeter): MeterLiveStatus {
         val baseUrl = buildBaseUrl(meter.host, meter.port)
         val emResp = httpClient.get("$baseUrl/rpc/EM.GetStatus?id=0")
-        val em = json.decodeFromString<ShellyEmStatus>(emResp.bodyAsText())
+        if (!emResp.status.isSuccess()) {
+            throw IllegalStateException("Shelly EM.GetStatus failed with HTTP ${emResp.status.value}")
+        }
+        val em = json.decodeFromString<ShellyEmStatus>(readBoundedBody(emResp.bodyAsText()))
 
         val totalEnergyWh = try {
             val emDataResp = httpClient.get("$baseUrl/rpc/EMData.GetStatus?id=0")
             if (emDataResp.status.isSuccess()) {
-                json.decodeFromString<ShellyEmDataStatus>(emDataResp.bodyAsText()).totalAct
+                json.decodeFromString<ShellyEmDataStatus>(readBoundedBody(emDataResp.bodyAsText())).totalAct
             } else {
                 null
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (_: Exception) {
             null
         }
@@ -93,27 +105,33 @@ class ShellyPro3EmAdapter(
         val buckets = LinkedHashMap<Long, Double>()
 
         var cursorTs = fromEpochSeconds
-        var safetyPages = 0
-        val maxPages = 200
+        var maxProcessedTs = Long.MIN_VALUE
+        var pages = 0
+        var truncated = false
 
-        while (cursorTs < toEpochSeconds && safetyPages < maxPages) {
-            safetyPages++
+        while (cursorTs < toEpochSeconds) {
+            if (pages >= MAX_PAGES) {
+                truncated = true
+                break
+            }
+            pages++
             val url = "$baseUrl/rpc/EMData.GetData?id=0&ts=$cursorTs&end_ts=$toEpochSeconds"
             val response = httpClient.get(url)
             if (!response.status.isSuccess()) {
                 throw IllegalStateException("Shelly EMData.GetData failed with HTTP ${response.status.value}")
             }
 
-            val payload = json.decodeFromString<ShellyEmDataResponse>(response.bodyAsText())
+            val payload = json.decodeFromString<ShellyEmDataResponse>(readBoundedBody(response.bodyAsText()))
             val keyIndices = resolveEnergyKeyIndices(payload.keys)
 
             for (block in payload.data) {
                 val period = block.period.coerceAtLeast(1)
                 block.values.forEachIndexed { idx, row ->
                     val recordTs = block.ts + idx.toLong() * period
-                    if (recordTs in fromEpochSeconds until toEpochSeconds) {
+                    if (recordTs in fromEpochSeconds until toEpochSeconds && recordTs > maxProcessedTs) {
+                        maxProcessedTs = recordTs
                         val energyWh = extractActiveEnergyWh(row, keyIndices)
-                        if (energyWh >= 0.0) {
+                        if (energyWh != null && energyWh.isFinite() && energyWh >= 0.0) {
                             val bucketStart = (recordTs / bucketSeconds) * bucketSeconds
                             buckets[bucketStart] = (buckets[bucketStart] ?: 0.0) + energyWh
                         }
@@ -128,6 +146,12 @@ class ShellyPro3EmAdapter(
             cursorTs = nextTs
         }
 
+        if (truncated) {
+            throw IllegalStateException(
+                "Shelly EMData pagination limit ($MAX_PAGES pages) reached before end of billing period"
+            )
+        }
+
         return buckets.entries
             .sortedBy { it.key }
             .map { (startTs, wh) ->
@@ -139,16 +163,75 @@ class ShellyPro3EmAdapter(
             }
     }
 
-    private fun buildBaseUrl(host: String, port: Int): String {
-        val cleanHost = host.removePrefix("http://").removePrefix("https://").trimEnd('/')
-        return if (port == 80) "http://$cleanHost" else "http://$cleanHost:$port"
+    internal fun buildBaseUrl(host: String, port: Int): String {
+        val (cleanHost, effectivePort) = parseHostAndPort(host, port)
+        val hostWithoutZone = cleanHost.substringBefore('%')
+        val formattedHost = if (hostWithoutZone.contains(':') && !hostWithoutZone.startsWith('[')) {
+            "[$hostWithoutZone]"
+        } else {
+            hostWithoutZone
+        }
+        return URLBuilder(
+            protocol = URLProtocol.HTTP,
+            host = formattedHost,
+            port = effectivePort
+        ).buildString().trimEnd('/')
     }
 
-    private fun isSupportedEmModel(info: ShellyDeviceInfo): Boolean {
+    internal fun parseHostAndPort(rawHost: String, defaultPort: Int): Pair<String, Int> {
+        val trimmed = rawHost.trim()
+            .removePrefix("http://")
+            .removePrefix("https://")
+            .trimEnd('/')
+        require(trimmed.isNotEmpty()) { "Meter host cannot be blank" }
+        require(trimmed.none { it == '/' || it == '?' || it == '#' || it == '@' || it.isWhitespace() }) {
+            "Invalid meter host: $rawHost"
+        }
+
+        // Bracketed IPv6 with optional :port, e.g. [fe80::1]:8080
+        if (trimmed.startsWith('[')) {
+            val closeIdx = trimmed.indexOf(']')
+            require(closeIdx > 1) { "Malformed IPv6 host: $rawHost" }
+            val ipv6 = trimmed.substring(1, closeIdx)
+            val rest = trimmed.substring(closeIdx + 1)
+            val parsedPort = if (rest.startsWith(':')) {
+                rest.substring(1).toIntOrNull()?.takeIf { it in 1..65535 }
+                    ?: throw IllegalArgumentException("Invalid port in host: $rawHost")
+            } else {
+                defaultPort
+            }
+            return ipv6 to parsedPort
+        }
+
+        // Bare IPv6 literal (multiple colons)
+        if (trimmed.count { it == ':' } > 1) {
+            return trimmed to defaultPort
+        }
+
+        // IPv4 or hostname with optional :port
+        val colonIdx = trimmed.indexOf(':')
+        if (colonIdx > 0) {
+            val h = trimmed.substring(0, colonIdx)
+            val p = trimmed.substring(colonIdx + 1).toIntOrNull()?.takeIf { it in 1..65535 }
+                ?: throw IllegalArgumentException("Invalid port in host: $rawHost")
+            return h to p
+        }
+
+        return trimmed to defaultPort
+    }
+
+    private fun readBoundedBody(body: String): String {
+        if (body.length > MAX_RESPONSE_CHARS) {
+            throw IllegalStateException("Shelly response exceeded maximum allowed size")
+        }
+        return body
+    }
+
+    private fun isSupportedThreePhaseEmModel(info: ShellyDeviceInfo): Boolean {
+        if (info.profile?.equals("monophase", ignoreCase = true) == true) return false
         val fingerprint = listOfNotNull(info.app, info.model, info.id).joinToString(" ").lowercase()
-        return fingerprint.contains("3em") ||
-            fingerprint.contains("proem") ||
-            fingerprint.contains("spem-")
+        if (fingerprint.contains("proem") || fingerprint.contains("spem-002")) return false
+        return fingerprint.contains("3em") || fingerprint.contains("spem-003")
     }
 
     private data class EnergyKeyIndices(
@@ -163,20 +246,26 @@ class ShellyPro3EmAdapter(
         return EnergyKeyIndices(totalIndex = totalIdx, phaseIndices = phaseIndices)
     }
 
-    private fun extractActiveEnergyWh(row: List<Double>, keyIndices: EnergyKeyIndices): Double {
+    private fun extractActiveEnergyWh(row: List<Double?>, keyIndices: EnergyKeyIndices): Double? {
         keyIndices.totalIndex?.let { idx ->
             if (idx < row.size) return row[idx]
         }
         if (keyIndices.phaseIndices.isNotEmpty()) {
-            return keyIndices.phaseIndices.sumOf { idx -> row.getOrElse(idx) { 0.0 } }
+            val values = keyIndices.phaseIndices.mapNotNull { idx -> row.getOrNull(idx) }
+            return if (values.isNotEmpty()) values.sum() else null
         }
-        // Fallback when keys list is omitted by firmware: standard Shelly Pro 3EM order
-        // puts a_total_act_energy at 0, b at 16, c at 32, or total_act_energy if single-column.
-        return row.firstOrNull() ?: 0.0
+        // Fallback when keys list is omitted: standard 3-phase Pro 3EM places phases at 0, 16, 32
+        if (row.size >= 33) {
+            val phases = listOfNotNull(row[0], row[16], row[32])
+            if (phases.isNotEmpty()) return phases.sum()
+        }
+        return row.firstOrNull()
     }
 
     companion object {
         const val ADAPTER_TYPE = "shelly-pro-3em"
+        const val MAX_PAGES = 5_000
+        private const val MAX_RESPONSE_CHARS = 2 * 1024 * 1024
     }
 }
 
@@ -187,7 +276,9 @@ internal data class ShellyDeviceInfo(
     val mac: String? = null,
     val model: String? = null,
     val app: String? = null,
-    val gen: Int? = null
+    val gen: Int? = null,
+    val profile: String? = null,
+    @SerialName("auth_en") val authEn: Boolean? = null
 )
 
 @Serializable
@@ -214,5 +305,5 @@ internal data class ShellyEmDataResponse(
 internal data class ShellyEmDataBlock(
     val ts: Long,
     val period: Int = 60,
-    val values: List<List<Double>> = emptyList()
+    val values: List<List<Double?>> = emptyList()
 )

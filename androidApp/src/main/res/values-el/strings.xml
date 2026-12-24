@@ -8,7 +8,6 @@
     <string name="action_add_manual_ip">Προσθήκη μετρητή με IP</string>
     <string name="action_send_last_month_invoice">Αποστολή λογαριασμού προηγ. μήνα (%1$s)</string>
     <string name="action_send_meter_invoice">Αποστολή λογαριασμού</string>
-    <string name="action_send_combined_invoice">Συγκεντρωτικός λογαριασμός (%1$d μετρητές)</string>
     <string name="action_save">Αποθήκευση</string>
     <string name="action_cancel">Ακύρωση</string>
     <string name="action_edit_meter">Μετονομασία μετρητή</string>
@@ -54,7 +53,7 @@
     <string name="pdf_row_spot_energy">Ενέργεια spot (μέσος %1$s c/kWh)</string>
     <string name="pdf_row_margin">Περιθώριο προμηθευτή (%1$s c/kWh)</string>
     <string name="pdf_row_grid_day">Δίκτυο — Ημέρα</string>
-    <string name="pdf_row_grid_night">Δίκτυο — Νύχτα / Σαββατοκύριακο</string>
+    <string name="pdf_row_grid_night">Δίκτυο — Νύχτα / Σαββατοκύριακο / Αργίες</string>
     <string name="pdf_row_state_levies">Κρατικά τέλη &amp; φόροι</string>
     <string name="pdf_row_ad_valorem">Φόρος ενέργειας</string>
     <string name="pdf_row_subtotal">Υποσύνολο (χωρίς ΦΠΑ)</string>
@@ -62,4 +61,17 @@
     <string name="pdf_row_total">ΣΥΝΟΛΟ ΠΛΗΡΩΜΗΣ (με ΦΠΑ)</string>
     <string name="pdf_breakdown_title">Ανάλυση ανά μετρητή</string>
     <string name="pdf_footer">Δημιουργήθηκε τοπικά με το Vattar (ανοιχτός κώδικας, χωρίς cloud)</string>
+    <string name="default_fixed_fee_label">Fixed monthly fee</string>
+    <string name="share_invoice_subject">Electricity invoice %1$s — %2$s</string>
+    <string name="error_connect_meter">Could not connect to a Shelly Pro 3EM at %1$s</string>
+    <string name="error_generate_pdf">Failed to generate PDF invoice</string>
+    <string name="error_meter_unreachable">Meter unreachable</string>
+    <string name="error_load_mtd">Failed to load month-to-date data</string>
+    <string name="error_no_share_app">No app found to share PDF</string>
+    <string name="warning_missing_spot_prices">Warning: %1$d interval(s) lacked spot price data.</string>
+    <string name="attribution_data_sources">Spot prices: Elering Live &amp; Energy-Charts.info by Fraunhofer ISE (CC BY 4.0).</string>
+    <plurals name="action_send_combined_invoice">
+        <item quantity="one">Συγκεντρωτικός λογαριασμός (%1$d μετρητής)</item>
+        <item quantity="other">Συγκεντρωτικός λογαριασμός (%1$d μετρητές)</item>
+    </plurals>
 </resources>

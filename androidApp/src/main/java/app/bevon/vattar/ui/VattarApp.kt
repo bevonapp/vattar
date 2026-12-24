@@ -1,14 +1,19 @@
 package app.bevon.vattar.ui
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.displayCutoutPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -17,12 +22,14 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -38,6 +45,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.OutlinedButton
@@ -46,36 +54,59 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import app.bevon.vattar.R
 import app.bevon.vattar.core.billing.InvoiceHeaderInfo
 import app.bevon.vattar.core.billing.InvoiceSummary
+import app.bevon.vattar.core.meter.DiscoveredMeter
 import app.bevon.vattar.core.pricing.EuropeanBiddingZones
 import app.bevon.vattar.core.pricing.GridTariffCatalog
 import app.bevon.vattar.data.AppSettings
+import java.text.NumberFormat
 import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun VattarApp(viewModel: VattarViewModel) {
     val state by viewModel.uiState.collectAsState()
-    var selectedTab by remember { mutableIntStateOf(0) }
-    var showAddIpDialog by remember { mutableStateOf(false) }
-    var editingMeter by remember { mutableStateOf<app.bevon.vattar.core.meter.DiscoveredMeter?>(null) }
+    var selectedTab by rememberSaveable { mutableIntStateOf(0) }
+    var showAddIpDialog by rememberSaveable { mutableStateOf(false) }
+    var editingMeterId by rememberSaveable { mutableStateOf<String?>(null) }
 
-    MaterialTheme {
+    val colorScheme = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()
+
+    MaterialTheme(colorScheme = colorScheme) {
+        val preview = state.invoicePreview
+        if (preview != null) {
+            InvoicePreviewScreen(
+                preview = preview,
+                isGeneratingPdf = state.isGeneratingPdf,
+                onBack = { viewModel.dismissInvoicePreview() },
+                onSharePdf = { viewModel.shareCurrentPreviewPdf() }
+            )
+            return@MaterialTheme
+        }
+
         Scaffold(
             topBar = {
                 TopAppBar(
@@ -84,7 +115,10 @@ fun VattarApp(viewModel: VattarViewModel) {
                         IconButton(onClick = { showAddIpDialog = true }) {
                             Icon(Icons.Default.Add, contentDescription = stringResource(R.string.action_add_manual_ip))
                         }
-                        IconButton(onClick = { viewModel.discoverAndRefresh() }) {
+                        IconButton(
+                            onClick = { viewModel.discoverAndRefresh() },
+                            enabled = !state.isScanning && !state.isLoadingData
+                        ) {
                             Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.action_refresh))
                         }
                     }
@@ -95,7 +129,7 @@ fun VattarApp(viewModel: VattarViewModel) {
                     NavigationBarItem(
                         selected = selectedTab == 0,
                         onClick = { selectedTab = 0 },
-                        icon = { Icon(Icons.Default.Bolt, contentDescription = null) },
+                        icon = { Icon(Icons.Default.Home, contentDescription = null) },
                         label = { Text(stringResource(R.string.nav_home)) }
                     )
                     NavigationBarItem(
@@ -111,6 +145,7 @@ fun VattarApp(viewModel: VattarViewModel) {
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(innerPadding)
+                    .displayCutoutPadding()
             ) {
                 if (selectedTab == 0) {
                     OverviewScreen(
@@ -118,13 +153,13 @@ fun VattarApp(viewModel: VattarViewModel) {
                         onScanAgain = { viewModel.discoverAndRefresh() },
                         onAddManualIp = { showAddIpDialog = true },
                         onToggleSelection = { viewModel.toggleMeterSelection(it) },
-                        onEditMeter = { meter -> editingMeter = meter },
-                        onSendSingleInvoice = { meter -> viewModel.generatePreviousMonthInvoice(listOf(meter)) },
+                        onEditMeter = { meter -> editingMeterId = meter.id },
+                        onSendSingleInvoice = { meter -> viewModel.openPreviousMonthInvoicePreview(listOf(meter)) },
                         onSendCombinedInvoice = {
                             val selected = state.meters
                                 .map { it.meter }
                                 .filter { it.id in state.selectedMeterIds }
-                            viewModel.generatePreviousMonthInvoice(selected)
+                            viewModel.openPreviousMonthInvoicePreview(selected)
                         }
                     )
                 } else {
@@ -140,22 +175,28 @@ fun VattarApp(viewModel: VattarViewModel) {
                         )
                     }
                 }
+            }
+        }
 
-                if (state.isGeneratingPdf) {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
+        if (state.isLoadingPreview || state.isGeneratingPdf) {
+            Dialog(
+                onDismissRequest = {},
+                properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false)
+            ) {
+                Card(elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)) {
+                    Row(
+                        modifier = Modifier.padding(20.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Card(elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)) {
-                            Row(
-                                modifier = Modifier.padding(20.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                CircularProgressIndicator()
-                                Spacer(Modifier.width(16.dp))
-                                Text(stringResource(R.string.status_generating_pdf))
+                        CircularProgressIndicator()
+                        Spacer(Modifier.width(16.dp))
+                        Text(
+                            if (state.isGeneratingPdf) {
+                                stringResource(R.string.status_generating_pdf)
+                            } else {
+                                stringResource(R.string.status_loading_data)
                             }
-                        }
+                        )
                     }
                 }
             }
@@ -171,28 +212,243 @@ fun VattarApp(viewModel: VattarViewModel) {
             )
         }
 
-        editingMeter?.let { meter ->
+        val editingCard = editingMeterId?.let { id -> state.meters.firstOrNull { it.meter.id == id } }
+        if (editingCard != null) {
             EditMeterDialog(
-                initialName = state.settings?.meterCustomNames?.get(meter.id) ?: meter.name,
-                initialRecipient = state.settings?.meterRecipients?.get(meter.id) ?: "",
-                onDismiss = { editingMeter = null },
+                initialName = state.settings?.meterCustomNames?.get(editingCard.meter.id) ?: editingCard.meter.name,
+                initialRecipient = state.settings?.meterRecipients?.get(editingCard.meter.id) ?: "",
+                onDismiss = { editingMeterId = null },
                 onConfirm = { newName, newRecipient ->
-                    editingMeter = null
-                    viewModel.updateMeterMetadata(meter.id, newName, newRecipient)
+                    editingMeterId = null
+                    viewModel.updateMeterMetadata(editingCard.meter.id, newName, newRecipient)
                 }
             )
         }
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun InvoicePreviewScreen(
+    preview: InvoicePreviewState,
+    isGeneratingPdf: Boolean,
+    onBack: () -> Unit,
+    onSharePdf: () -> Unit
+) {
+    val invoice = preview.invoice
+    val header = preview.header
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("${stringResource(R.string.pdf_title)} (${invoice.period.label})") },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_cancel))
+                    }
+                }
+            )
+        }
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .displayCutoutPadding()
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            if (invoice.missingSpotIntervals > 0) {
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier.padding(14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Icon(Icons.Default.Warning, contentDescription = null, tint = MaterialTheme.colorScheme.onErrorContainer)
+                        Text(
+                            text = stringResource(R.string.warning_missing_spot_prices, invoice.missingSpotIntervals),
+                            color = MaterialTheme.colorScheme.onErrorContainer,
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    }
+                }
+            }
+
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    modifier = Modifier.padding(18.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = "${stringResource(R.string.pdf_meters)}: ${invoice.meters.joinToString(", ") { it.name }}",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        text = "${invoice.tariffName} (${invoice.biddingZone})",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    if (header.recipientName.isNotBlank()) {
+                        Text(
+                            text = "${stringResource(R.string.pdf_to)}: ${header.recipientName}",
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+
+                    val avgSpotCents = formatNum(invoice.weightedAvgSpotEurPerKwh * 100.0, 2)
+                    PreviewLineRow(
+                        label = stringResource(R.string.pdf_row_spot_energy, avgSpotCents),
+                        qty = "${formatNum(invoice.totalKwh, 2)} kWh",
+                        amount = "${formatEur(invoice.spotEnergyCostEur)} €"
+                    )
+                    if (invoice.supplierMarginCostEur > 0.0001) {
+                        PreviewLineRow(
+                            label = stringResource(R.string.pdf_row_margin, formatNum(invoice.supplierMarginEurPerKwh * 100.0, 2)),
+                            qty = "${formatNum(invoice.totalKwh, 2)} kWh",
+                            amount = "${formatEur(invoice.supplierMarginCostEur)} €"
+                        )
+                    }
+                    PreviewLineRow(
+                        label = stringResource(R.string.pdf_row_grid_day),
+                        qty = "${formatNum(invoice.dayKwh, 2)} kWh",
+                        amount = "${formatEur(invoice.gridFeeDayEur)} €"
+                    )
+                    PreviewLineRow(
+                        label = stringResource(R.string.pdf_row_grid_night),
+                        qty = "${formatNum(invoice.nightKwh, 2)} kWh",
+                        amount = "${formatEur(invoice.gridFeeNightEur)} €"
+                    )
+                    PreviewLineRow(
+                        label = stringResource(R.string.pdf_row_state_levies),
+                        qty = "${formatNum(invoice.totalKwh, 2)} kWh",
+                        amount = "${formatEur(invoice.stateLeviesEur)} €"
+                    )
+                    invoice.fixedFees.forEach { fixed ->
+                        PreviewLineRow(
+                            label = fixed.label,
+                            qty = "1",
+                            amount = "${formatEur(fixed.amountExclVatEur)} €"
+                        )
+                    }
+                    if (invoice.adValoremTaxEur > 0.0001) {
+                        PreviewLineRow(
+                            label = stringResource(R.string.pdf_row_ad_valorem),
+                            qty = "",
+                            amount = "${formatEur(invoice.adValoremTaxEur)} €"
+                        )
+                    }
+
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+
+                    PreviewLineRow(
+                        label = stringResource(R.string.pdf_row_subtotal),
+                        qty = "",
+                        amount = "${formatEur(invoice.subtotalExclVatEur)} €",
+                        bold = true
+                    )
+                    val vatPct = formatNum(invoice.vatRate * 100.0, if ((invoice.vatRate * 100.0) % 1.0 == 0.0) 0 else 1)
+                    PreviewLineRow(
+                        label = stringResource(R.string.pdf_row_vat, vatPct),
+                        qty = "",
+                        amount = "${formatEur(invoice.vatAmountEur)} €"
+                    )
+
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = stringResource(R.string.pdf_row_total),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = "${formatEur(invoice.totalInclVatEur)} €",
+                            style = MaterialTheme.typography.headlineSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                }
+            }
+
+            if (invoice.perMeterBreakdown.size > 1) {
+                Card(modifier = Modifier.fillMaxWidth()) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.pdf_breakdown_title),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold
+                        )
+                        invoice.perMeterBreakdown.forEach { m ->
+                            PreviewLineRow(
+                                label = m.meterName,
+                                qty = "${formatNum(m.totalKwh, 2)} kWh",
+                                amount = "${formatEur(m.totalInclVatEur)} €"
+                            )
+                        }
+                    }
+                }
+            }
+
+            Button(
+                onClick = onSharePdf,
+                enabled = !isGeneratingPdf,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Icon(Icons.Default.Share, contentDescription = null)
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.share_invoice_chooser))
+            }
+        }
+    }
+}
+
+@Composable
+private fun PreviewLineRow(label: String, qty: String, amount: String, bold: Boolean = false) {
+    val weight = if (bold) FontWeight.Bold else FontWeight.Normal
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
+            Text(text = label, style = MaterialTheme.typography.bodyMedium, fontWeight = weight)
+            if (qty.isNotBlank()) {
+                Text(
+                    text = qty,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+        Text(text = amount, style = MaterialTheme.typography.bodyMedium, fontWeight = weight)
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun OverviewScreen(
     state: VattarUiState,
     onScanAgain: () -> Unit,
     onAddManualIp: () -> Unit,
     onToggleSelection: (String) -> Unit,
-    onEditMeter: (app.bevon.vattar.core.meter.DiscoveredMeter) -> Unit,
-    onSendSingleInvoice: (app.bevon.vattar.core.meter.DiscoveredMeter) -> Unit,
+    onEditMeter: (DiscoveredMeter) -> Unit,
+    onSendSingleInvoice: (DiscoveredMeter) -> Unit,
     onSendCombinedInvoice: () -> Unit
 ) {
     LazyColumn(
@@ -252,7 +508,10 @@ private fun OverviewScreen(
                             text = stringResource(R.string.empty_no_meters_body),
                             style = MaterialTheme.typography.bodyMedium
                         )
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
                             Button(onClick = onScanAgain) {
                                 Text(stringResource(R.string.action_scan_again))
                             }
@@ -268,13 +527,14 @@ private fun OverviewScreen(
 
         val isMultiMeter = state.meters.size > 1
 
-        // Combined summary banner when 2+ meters exist
         if (isMultiMeter && state.combinedMonthToDate != null) {
             item {
                 CombinedSummaryCard(
                     summary = state.combinedMonthToDate,
                     liveTotalWatts = state.meters.sumOf { it.liveStatus?.totalPowerWatts ?: 0.0 },
                     selectedCount = state.selectedMeterIds.size,
+                    previousMonthLabel = state.previousMonthLabel,
+                    buttonsEnabled = !state.isLoadingPreview && !state.isGeneratingPdf,
                     onSendCombined = onSendCombinedInvoice
                 )
             }
@@ -286,6 +546,7 @@ private fun OverviewScreen(
                 isMultiMeter = isMultiMeter,
                 isSelected = cardState.meter.id in state.selectedMeterIds,
                 previousMonthLabel = state.previousMonthLabel,
+                buttonsEnabled = !state.isLoadingPreview && !state.isGeneratingPdf,
                 onToggleSelection = { onToggleSelection(cardState.meter.id) },
                 onEditMeter = { onEditMeter(cardState.meter) },
                 onSendInvoice = { onSendSingleInvoice(cardState.meter) }
@@ -299,6 +560,8 @@ private fun CombinedSummaryCard(
     summary: InvoiceSummary,
     liveTotalWatts: Double,
     selectedCount: Int,
+    previousMonthLabel: String,
+    buttonsEnabled: Boolean,
     onSendCombined: () -> Unit
 ) {
     Card(
@@ -325,11 +588,14 @@ private fun CombinedSummaryCard(
             if (selectedCount >= 2) {
                 Button(
                     onClick = onSendCombined,
+                    enabled = buttonsEnabled,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Icon(Icons.Default.Share, contentDescription = null)
                     Spacer(Modifier.width(8.dp))
-                    Text(stringResource(R.string.action_send_combined_invoice, selectedCount))
+                    Text(
+                        "${pluralStringResource(R.plurals.action_send_combined_invoice, selectedCount, selectedCount)} ($previousMonthLabel)"
+                    )
                 }
             }
         }
@@ -342,10 +608,12 @@ private fun MeterSummaryCard(
     isMultiMeter: Boolean,
     isSelected: Boolean,
     previousMonthLabel: String,
+    buttonsEnabled: Boolean,
     onToggleSelection: () -> Unit,
     onEditMeter: () -> Unit,
     onSendInvoice: () -> Unit
 ) {
+    val combineLabel = stringResource(R.string.label_select_to_combine)
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.padding(18.dp),
@@ -376,7 +644,11 @@ private fun MeterSummaryCard(
                     )
                 }
                 if (isMultiMeter) {
-                    Checkbox(checked = isSelected, onCheckedChange = { onToggleSelection() })
+                    Checkbox(
+                        checked = isSelected,
+                        onCheckedChange = { onToggleSelection() },
+                        modifier = Modifier.semantics { contentDescription = combineLabel }
+                    )
                 }
             }
 
@@ -413,6 +685,13 @@ private fun MeterSummaryCard(
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
+                if (summary.missingSpotIntervals > 0) {
+                    Text(
+                        text = stringResource(R.string.warning_missing_spot_prices, summary.missingSpotIntervals),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
             } else if (cardState.error != null) {
                 Text(cardState.error, color = MaterialTheme.colorScheme.error)
             }
@@ -421,6 +700,7 @@ private fun MeterSummaryCard(
             if (isMultiMeter) {
                 FilledTonalButton(
                     onClick = onSendInvoice,
+                    enabled = buttonsEnabled,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Icon(Icons.Default.Share, contentDescription = null)
@@ -430,6 +710,7 @@ private fun MeterSummaryCard(
             } else {
                 Button(
                     onClick = onSendInvoice,
+                    enabled = buttonsEnabled,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Icon(Icons.Default.Share, contentDescription = null)
@@ -448,23 +729,33 @@ private fun SettingsScreen(
     catalog: GridTariffCatalog,
     onSave: (String, String?, Double, String, Double, InvoiceHeaderInfo) -> Unit
 ) {
-    var zoneCode by remember(settings) { mutableStateOf(settings.biddingZone) }
+    // Key strictly on pricing/header fields so background meter discovery (knownMeterHosts) never wipes typing!
+    val settingsKey = remember(
+        settings.biddingZone,
+        settings.tariffPresetId,
+        settings.supplierMarginCentsPerKwh,
+        settings.fixedFeeLabel,
+        settings.fixedFeeAmountEur,
+        settings.headerInfo
+    ) { settings.hashCode() }
+
+    var zoneCode by rememberSaveable(settingsKey) { mutableStateOf(settings.biddingZone) }
     val presets = remember(zoneCode) { catalog.presetsForZone(zoneCode) }
-    var presetId by remember(settings, zoneCode) {
+    var presetId by rememberSaveable(settingsKey, zoneCode) {
         mutableStateOf(
             presets.firstOrNull { it.id == settings.tariffPresetId }?.id
                 ?: presets.firstOrNull()?.id
         )
     }
-    var marginText by remember(settings) { mutableStateOf(formatNum(settings.supplierMarginCentsPerKwh, 2)) }
-    var fixedLabel by remember(settings) { mutableStateOf(settings.fixedFeeLabel) }
-    var fixedAmountText by remember(settings) {
+    var marginText by rememberSaveable(settingsKey) { mutableStateOf(formatNum(settings.supplierMarginCentsPerKwh, 2)) }
+    var fixedLabel by rememberSaveable(settingsKey) { mutableStateOf(settings.fixedFeeLabel) }
+    var fixedAmountText by rememberSaveable(settingsKey) {
         mutableStateOf(if (settings.fixedFeeAmountEur > 0.0) formatNum(settings.fixedFeeAmountEur, 2) else "")
     }
-    var senderName by remember(settings) { mutableStateOf(settings.headerInfo.senderName) }
-    var senderIban by remember(settings) { mutableStateOf(settings.headerInfo.senderIban) }
-    var recipientName by remember(settings) { mutableStateOf(settings.headerInfo.recipientName) }
-    var paymentTermsText by remember(settings) { mutableStateOf(settings.headerInfo.paymentTermsDays.toString()) }
+    var senderName by rememberSaveable(settingsKey) { mutableStateOf(settings.headerInfo.senderName) }
+    var senderIban by rememberSaveable(settingsKey) { mutableStateOf(settings.headerInfo.senderIban) }
+    var recipientName by rememberSaveable(settingsKey) { mutableStateOf(settings.headerInfo.recipientName) }
+    var paymentTermsText by rememberSaveable(settingsKey) { mutableStateOf(settings.headerInfo.paymentTermsDays.toString()) }
 
     var zoneExpanded by remember { mutableStateOf(false) }
     var presetExpanded by remember { mutableStateOf(false) }
@@ -472,6 +763,7 @@ private fun SettingsScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .imePadding()
             .verticalScroll(rememberScrollState())
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -489,7 +781,7 @@ private fun SettingsScreen(
                 readOnly = true,
                 label = { Text(stringResource(R.string.settings_bidding_zone)) },
                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = zoneExpanded) },
-                modifier = Modifier.menuAnchor().fillMaxWidth()
+                modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryNotEditable).fillMaxWidth()
             )
             ExposedDropdownMenu(expanded = zoneExpanded, onDismissRequest = { zoneExpanded = false }) {
                 EuropeanBiddingZones.all.forEach { zone ->
@@ -514,7 +806,7 @@ private fun SettingsScreen(
                     readOnly = true,
                     label = { Text(stringResource(R.string.settings_grid_tariff)) },
                     trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = presetExpanded) },
-                    modifier = Modifier.menuAnchor().fillMaxWidth()
+                    modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryNotEditable).fillMaxWidth()
                 )
                 ExposedDropdownMenu(expanded = presetExpanded, onDismissRequest = { presetExpanded = false }) {
                     presets.forEach { preset ->
@@ -596,9 +888,9 @@ private fun SettingsScreen(
 
         Button(
             onClick = {
-                val margin = marginText.replace(',', '.').toDoubleOrNull() ?: 0.0
-                val fixedAmt = fixedAmountText.replace(',', '.').toDoubleOrNull() ?: 0.0
-                val days = paymentTermsText.toIntOrNull() ?: 14
+                val margin = (marginText.replace(',', '.').toDoubleOrNull() ?: 0.0).coerceAtLeast(0.0)
+                val fixedAmt = (fixedAmountText.replace(',', '.').toDoubleOrNull() ?: 0.0).coerceAtLeast(0.0)
+                val days = (paymentTermsText.toIntOrNull() ?: 14).coerceIn(1, 90)
                 onSave(
                     zoneCode,
                     presetId,
@@ -617,6 +909,14 @@ private fun SettingsScreen(
         ) {
             Text(stringResource(R.string.action_save))
         }
+
+        HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+
+        Text(
+            text = stringResource(R.string.attribution_data_sources),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }
 
@@ -625,7 +925,7 @@ private fun ManualIpDialog(
     onDismiss: () -> Unit,
     onConfirm: (String) -> Unit
 ) {
-    var ip by remember { mutableStateOf("") }
+    var ip by rememberSaveable { mutableStateOf("") }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.action_add_manual_ip)) },
@@ -657,8 +957,8 @@ private fun EditMeterDialog(
     onDismiss: () -> Unit,
     onConfirm: (String, String) -> Unit
 ) {
-    var name by remember { mutableStateOf(initialName) }
-    var recipient by remember { mutableStateOf(initialRecipient) }
+    var name by rememberSaveable { mutableStateOf(initialName) }
+    var recipient by rememberSaveable { mutableStateOf(initialRecipient) }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.dialog_edit_meter_title)) },
@@ -693,5 +993,13 @@ private fun EditMeterDialog(
     )
 }
 
-private fun formatEur(value: Double): String = String.format(Locale.US, "%.2f", value)
-private fun formatNum(value: Double, decimals: Int): String = String.format(Locale.US, "%.${decimals}f", value)
+private fun formatEur(value: Double): String = formatNum(value, 2)
+
+private fun formatNum(value: Double, decimals: Int): String {
+    val nf = NumberFormat.getNumberInstance(Locale.getDefault()).apply {
+        minimumFractionDigits = decimals
+        maximumFractionDigits = decimals
+        isGroupingUsed = false
+    }
+    return nf.format(value)
+}

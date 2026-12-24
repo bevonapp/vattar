@@ -8,7 +8,6 @@
     <string name="action_add_manual_ip">Dodaj števec po IP</string>
     <string name="action_send_last_month_invoice">Pošlji račun za pretekli mesec (%1$s)</string>
     <string name="action_send_meter_invoice">Pošlji račun</string>
-    <string name="action_send_combined_invoice">Pošlji skupni račun (%1$d števcev)</string>
     <string name="action_save">Shrani</string>
     <string name="action_cancel">Prekliči</string>
     <string name="action_edit_meter">Preimenuj števec</string>
@@ -62,4 +61,19 @@
     <string name="pdf_row_total">SKUPAJ ZA PLAČILO (z DDV)</string>
     <string name="pdf_breakdown_title">Razčlenitev po števcih</string>
     <string name="pdf_footer">Ustvarjeno lokalno z Vattar (odprta koda, brez oblaka)</string>
+    <string name="default_fixed_fee_label">Fixed monthly fee</string>
+    <string name="share_invoice_subject">Electricity invoice %1$s — %2$s</string>
+    <string name="error_connect_meter">Could not connect to a Shelly Pro 3EM at %1$s</string>
+    <string name="error_generate_pdf">Failed to generate PDF invoice</string>
+    <string name="error_meter_unreachable">Meter unreachable</string>
+    <string name="error_load_mtd">Failed to load month-to-date data</string>
+    <string name="error_no_share_app">No app found to share PDF</string>
+    <string name="warning_missing_spot_prices">Warning: %1$d interval(s) lacked spot price data.</string>
+    <string name="attribution_data_sources">Spot prices: Elering Live &amp; Energy-Charts.info by Fraunhofer ISE (CC BY 4.0).</string>
+    <plurals name="action_send_combined_invoice">
+        <item quantity="one">Pošlji skupni račun (%1$d števec)</item>
+        <item quantity="two">Pošlji skupni račun (%1$d števca)</item>
+        <item quantity="few">Pošlji skupni račun (%1$d števci)</item>
+        <item quantity="other">Pošlji skupni račun (%1$d števcev)</item>
+    </plurals>
 </resources>

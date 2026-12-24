@@ -6,15 +6,19 @@ on:
       - 'v*'
   workflow_dispatch:
     inputs:
-      version_name:
-        description: 'Version name (e.g. 0.1.0)'
-        required: true
-        default: '0.1.0'
       upload_to_play_store:
-        description: 'Upload signed AAB to Google Play internal track'
+        description: 'Upload signed AAB to Google Play Open Testing (beta) track'
         required: false
         default: false
         type: boolean
+      release_status:
+        description: 'Play Store release status (draft for unpublished apps, completed once live)'
+        required: false
+        default: 'draft'
+        type: choice
+        options:
+          - draft
+          - completed
 
 permissions:
   contents: write
@@ -37,49 +41,69 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Resolve version
+      - name: Read and validate version from build.gradle.kts
         id: ver
+        env:
+          REF_NAME: ${{ github.ref_name }}
+          REF_TYPE: ${{ github.ref_type }}
         run: |
-          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
-            VER_NAME="${GITHUB_REF#refs/tags/v}"
-          else
-            VER_NAME="${{ inputs.version_name }}"
+          VER_NAME=$(grep -E 'versionName\s*=' androidApp/build.gradle.kts | head -n1 | sed -E 's/.*"([^"]+)".*/\1/')
+          VER_CODE=$(grep -E 'versionCode\s*=' androidApp/build.gradle.kts | head -n1 | sed -E 's/.*=\s*([0-9]+).*/\1/')
+          if [[ ! "$VER_NAME" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]]; then
+            echo "Invalid versionName in build.gradle.kts: $VER_NAME"
+            exit 1
+          fi
+          if [[ "$REF_TYPE" == "tag" && "$REF_NAME" != "v${VER_NAME}" ]]; then
+            echo "Git tag $REF_NAME does not match androidApp/build.gradle.kts versionName ($VER_NAME)"
+            exit 1
           fi
           echo "name=${VER_NAME}" >> "$GITHUB_OUTPUT"
-          echo "code=${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
+          echo "code=${VER_CODE}" >> "$GITHUB_OUTPUT"
 
       - name: Run core unit tests
         run: ./gradlew :core:jvmTest
 
-      - name: Decode release keystore (if configured)
+      - name: Decode release keystore
         id: keystore
         env:
           KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+          KS_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
-          if [ -n "$KEYSTORE_B64" ]; then
-            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/vattar-release.jks"
-            echo "path=$RUNNER_TEMP/vattar-release.jks" >> "$GITHUB_OUTPUT"
-            echo "signed=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "signed=false" >> "$GITHUB_OUTPUT"
+          if [ -z "$KEYSTORE_B64" ] || [ -z "$KS_PASS" ] || [ -z "$KS_ALIAS" ]; then
+            echo "ERROR: Missing required Android signing secrets (ANDROID_KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS)."
+            exit 1
           fi
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/vattar-release.jks"
+          chmod 600 "$RUNNER_TEMP/vattar-release.jks"
+          echo "path=$RUNNER_TEMP/vattar-release.jks" >> "$GITHUB_OUTPUT"
+          echo "signed=true" >> "$GITHUB_OUTPUT"
 
-      - name: Build Release APK & AAB
+      - name: Build Signed Release APK & AAB
         env:
           VATTAR_KEYSTORE_PATH: ${{ steps.keystore.outputs.path }}
           VATTAR_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           VATTAR_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           VATTAR_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: |
-          ./gradlew :androidApp:assembleRelease :androidApp:bundleRelease \
-            -PvattarVersionName=${{ steps.ver.outputs.name }} \
-            -PvattarVersionCode=${{ steps.ver.outputs.code }}
+        run: ./gradlew :androidApp:assembleRelease :androidApp:bundleRelease
 
-      - name: Rename release artifacts
+      - name: Verify APK signature and stage artifacts
+        env:
+          VER_NAME: ${{ steps.ver.outputs.name }}
         run: |
           mkdir -p release-dist
-          cp androidApp/build/outputs/apk/release/*.apk "release-dist/vattar-${{ steps.ver.outputs.name }}.apk"
-          cp androidApp/build/outputs/bundle/release/*.aab "release-dist/vattar-${{ steps.ver.outputs.name }}.aab"
+          APK_FILE=$(find androidApp/build/outputs/apk/release -name '*-release.apk' | head -n1)
+          AAB_FILE=$(find androidApp/build/outputs/bundle/release -name '*-release.aab' | head -n1)
+          if [ -z "$APK_FILE" ] || [ -z "$AAB_FILE" ]; then
+            echo "ERROR: Signed release APK or AAB not found."
+            exit 1
+          fi
+          cp "$APK_FILE" "release-dist/vattar-${VER_NAME}.apk"
+          cp "$AAB_FILE" "release-dist/vattar-${VER_NAME}.aab"
+
+      - name: Clean up temporary keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/vattar-release.jks"
 
       - name: Upload Release Artifacts
         uses: actions/upload-artifact@v4
@@ -89,7 +113,7 @@ jobs:
           retention-days: 30
 
       - name: Publish GitHub Release (on tag)
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: startsWith(github.ref, 'refs/tags/v') && steps.keystore.outputs.signed == 'true'
         uses: softprops/action-gh-release@v2
         with:
           files: |
@@ -97,11 +121,21 @@ jobs:
             release-dist/vattar-${{ steps.ver.outputs.name }}.aab
           generate_release_notes: true
 
-      - name: Check Play Store credentials
-        id: play_check
+      - name: Stage Play Store release notes & check credentials
+        id: play_prep
         env:
           PLAY_KEY: ${{ secrets.PLAY_STORE_JSON_KEY }}
+          VER_CODE: ${{ steps.ver.outputs.code }}
         run: |
+          mkdir -p "$RUNNER_TEMP/whatsnew"
+          for loc_dir in fastlane/metadata/android/*/; do
+            loc=$(basename "$loc_dir")
+            if [ -f "${loc_dir}changelogs/${VER_CODE}.txt" ]; then
+              cp "${loc_dir}changelogs/${VER_CODE}.txt" "$RUNNER_TEMP/whatsnew/whatsnew-${loc}"
+            elif [ -f "${loc_dir}changelogs/default.txt" ]; then
+              cp "${loc_dir}changelogs/default.txt" "$RUNNER_TEMP/whatsnew/whatsnew-${loc}"
+            fi
+          done
           if [ -n "$PLAY_KEY" ]; then
             echo "has_key=true" >> "$GITHUB_OUTPUT"
           else
@@ -109,12 +143,12 @@ jobs:
           fi
 
       - name: Upload AAB to Google Play (Open testing / beta track)
-        if: ${{ (startsWith(github.ref, 'refs/tags/v') || inputs.upload_to_play_store == true) && steps.play_check.outputs.has_key == 'true' }}
+        if: ${{ (startsWith(github.ref, 'refs/tags/v') || inputs.upload_to_play_store == true) && steps.keystore.outputs.signed == 'true' && steps.play_prep.outputs.has_key == 'true' }}
         uses: r0adkll/upload-google-play@v1
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_STORE_JSON_KEY }}
           packageName: app.bevon.vattar
           releaseFiles: release-dist/vattar-${{ steps.ver.outputs.name }}.aab
           track: beta
-          status: draft
-          whatsNewDirectory: fastlane/metadata/android
+          status: ${{ inputs.release_status || 'draft' }}
+          whatsNewDirectory: ${{ runner.temp }}/whatsnew

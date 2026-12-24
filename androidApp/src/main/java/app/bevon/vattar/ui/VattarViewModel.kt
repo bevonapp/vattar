@@ -4,6 +4,7 @@ import android.app.Application
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import app.bevon.vattar.R
 import app.bevon.vattar.core.billing.BillingPeriod
 import app.bevon.vattar.core.billing.InvoiceCalculator
 import app.bevon.vattar.core.billing.InvoiceHeaderInfo
@@ -23,7 +24,9 @@ import app.bevon.vattar.pdf.InvoicePdfGenerator
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.cio.CIO
 import io.ktor.client.plugins.HttpTimeout
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -41,19 +44,27 @@ import kotlinx.datetime.TimeZone
 
 data class MeterCardState(
     val meter: DiscoveredMeter,
+    val rawHardwareName: String = meter.name,
     val liveStatus: MeterLiveStatus? = null,
     val monthToDateSummary: InvoiceSummary? = null,
     val error: String? = null
 )
 
+data class InvoicePreviewState(
+    val invoice: InvoiceSummary,
+    val header: InvoiceHeaderInfo
+)
+
 data class VattarUiState(
     val isScanning: Boolean = false,
     val isLoadingData: Boolean = false,
+    val isLoadingPreview: Boolean = false,
     val isGeneratingPdf: Boolean = false,
     val meters: List<MeterCardState> = emptyList(),
     val combinedMonthToDate: InvoiceSummary? = null,
     val selectedMeterIds: Set<String> = emptySet(),
     val previousMonthLabel: String = "",
+    val invoicePreview: InvoicePreviewState? = null,
     val errorMessage: String? = null,
     val settings: AppSettings? = null
 )
@@ -66,10 +77,11 @@ data class SharePdfEvent(
 class VattarViewModel(application: Application) : AndroidViewModel(application) {
 
     private val httpClient = HttpClient(CIO) {
+        followRedirects = false
         install(HttpTimeout) {
-            requestTimeoutMillis = 15_000
+            requestTimeoutMillis = 20_000
             connectTimeoutMillis = 5_000
-            socketTimeoutMillis = 15_000
+            socketTimeoutMillis = 20_000
         }
     }
 
@@ -78,7 +90,10 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
     private val discoveryService = MeterDiscoveryService(application, listOf(shellyAdapter))
     private val settingsRepo = SettingsRepository(application)
 
-    val tariffCatalog: GridTariffCatalog = BundledTariffLoader.loadCatalog()
+    private var refreshJob: Job? = null
+    private var previewJob: Job? = null
+
+    val tariffCatalog: GridTariffCatalog by lazy { BundledTariffLoader.loadCatalog() }
 
     private val _uiState = MutableStateFlow(VattarUiState())
     val uiState: StateFlow<VattarUiState> = _uiState.asStateFlow()
@@ -87,6 +102,11 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
     val shareEvents: SharedFlow<SharePdfEvent> = _shareEvents.asSharedFlow()
 
     init {
+        viewModelScope.launch(Dispatchers.IO) {
+            // Warm up catalog and prune stale cached PDFs off the main thread
+            tariffCatalog
+            InvoicePdfGenerator.purgeOldCachedPdfs(getApplication())
+        }
         viewModelScope.launch {
             settingsRepo.settingsFlow.collect { settings ->
                 val zoneInfo = EuropeanBiddingZones.findByCode(settings.biddingZone)
@@ -97,11 +117,8 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
                         previousMonthLabel = prevPeriod.label,
                         meters = state.meters.map { card ->
                             val custom = settings.meterCustomNames[card.meter.id]
-                            if (!custom.isNullOrBlank()) {
-                                card.copy(meter = card.meter.copy(name = custom))
-                            } else {
-                                card
-                            }
+                            val effectiveName = if (!custom.isNullOrBlank()) custom else card.rawHardwareName
+                            card.copy(meter = card.meter.copy(name = effectiveName))
                         }
                     )
                 }
@@ -116,42 +133,43 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
-    private fun applyCustomNames(meters: List<DiscoveredMeter>, settings: AppSettings): List<DiscoveredMeter> {
-        return meters.map { meter ->
-            val custom = settings.meterCustomNames[meter.id]
-            if (!custom.isNullOrBlank()) meter.copy(name = custom) else meter
-        }.sortedBy { it.name.lowercase() }
-    }
-
     fun discoverAndRefresh() {
-        viewModelScope.launch {
+        refreshJob?.cancel()
+        refreshJob = viewModelScope.launch {
             val settings = settingsRepo.settingsFlow.first()
             _uiState.update { it.copy(isScanning = true, errorMessage = null) }
 
             val discovered = try {
                 discoveryService.discoverMeters(settings.knownMeterHosts)
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 _uiState.update { it.copy(isScanning = false, errorMessage = e.message) }
                 return@launch
             }
 
             if (discovered.isNotEmpty()) {
-                settingsRepo.rememberMeterHosts(discovered.map { it.host }.toSet())
+                settingsRepo.rememberMeterHosts(discovered.map { formatHostPort(it) }.toSet())
             }
 
-            val namedMeters = applyCustomNames(discovered, settings)
+            val cardPairs = discovered.map { raw ->
+                val custom = settings.meterCustomNames[raw.id]
+                val displayMeter = if (!custom.isNullOrBlank()) raw.copy(name = custom) else raw
+                displayMeter to raw.name
+            }.sortedBy { it.first.name.lowercase() }
 
             _uiState.update { state ->
-                val retainedSelection = state.selectedMeterIds.intersect(namedMeters.map { it.id }.toSet())
+                val ids = cardPairs.map { it.first.id }.toSet()
+                val retainedSelection = state.selectedMeterIds.intersect(ids)
                 state.copy(
                     isScanning = false,
-                    meters = namedMeters.map { MeterCardState(meter = it) },
-                    selectedMeterIds = retainedSelection.ifEmpty { namedMeters.map { it.id }.toSet() }
+                    meters = cardPairs.map { (m, rawName) -> MeterCardState(meter = m, rawHardwareName = rawName) },
+                    selectedMeterIds = retainedSelection.ifEmpty { ids }
                 )
             }
 
-            if (namedMeters.isNotEmpty()) {
-                refreshMonthToDateData(namedMeters, settings)
+            if (cardPairs.isNotEmpty()) {
+                refreshMonthToDateData(cardPairs, settings)
             }
         }
     }
@@ -159,30 +177,50 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
     fun addMeterByIp(host: String) {
         val clean = host.trim()
         if (clean.isBlank()) return
-        viewModelScope.launch {
+        refreshJob?.cancel()
+        refreshJob = viewModelScope.launch {
             _uiState.update { it.copy(isScanning = true, errorMessage = null) }
-            val meter = discoveryService.probeSingleHost(clean)
-            if (meter == null) {
+            val rawMeter = try {
+                discoveryService.probeSingleHost(clean)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
                 _uiState.update {
                     it.copy(
                         isScanning = false,
-                        errorMessage = "Could not connect to a Shelly Pro 3EM at $clean"
+                        errorMessage = e.message ?: getApplication<Application>().getString(R.string.error_connect_meter, clean)
                     )
                 }
                 return@launch
             }
-            settingsRepo.rememberMeterHosts(setOf(meter.host))
-            val existing = _uiState.value.meters.map { it.meter }.filterNot { it.id == meter.id }
-            val updatedList = (existing + meter).sortedBy { it.name.lowercase() }
+            if (rawMeter == null) {
+                _uiState.update {
+                    it.copy(
+                        isScanning = false,
+                        errorMessage = getApplication<Application>().getString(R.string.error_connect_meter, clean)
+                    )
+                }
+                return@launch
+            }
+
+            settingsRepo.rememberMeterHosts(setOf(formatHostPort(rawMeter)))
             val settings = settingsRepo.settingsFlow.first()
+            val existing = _uiState.value.meters
+                .filterNot { it.meter.id == rawMeter.id }
+                .map { it.meter to it.rawHardwareName }
+            val custom = settings.meterCustomNames[rawMeter.id]
+            val displayNew = if (!custom.isNullOrBlank()) rawMeter.copy(name = custom) else rawMeter
+            val updatedPairs = (existing + (displayNew to rawMeter.name))
+                .sortedBy { it.first.name.lowercase() }
+
             _uiState.update {
                 it.copy(
                     isScanning = false,
-                    meters = updatedList.map { m -> MeterCardState(meter = m) },
-                    selectedMeterIds = it.selectedMeterIds + meter.id
+                    meters = updatedPairs.map { (m, rawName) -> MeterCardState(meter = m, rawHardwareName = rawName) },
+                    selectedMeterIds = it.selectedMeterIds + rawMeter.id
                 )
             }
-            refreshMonthToDateData(updatedList, settings)
+            refreshMonthToDateData(updatedPairs, settings)
         }
     }
 
@@ -197,15 +235,19 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
-    fun generatePreviousMonthInvoice(metersToBill: List<DiscoveredMeter>) {
-        if (metersToBill.isEmpty()) return
-        viewModelScope.launch {
+    /**
+     * Loads previous calendar month readings & spot prices and opens the in-app Invoice Preview screen.
+     */
+    fun openPreviousMonthInvoicePreview(metersToBill: List<DiscoveredMeter>) {
+        if (metersToBill.isEmpty() || _uiState.value.isLoadingPreview || _uiState.value.isGeneratingPdf) return
+        previewJob?.cancel()
+        previewJob = viewModelScope.launch {
             val settings = settingsRepo.settingsFlow.first()
             val zoneInfo = EuropeanBiddingZones.findByCode(settings.biddingZone)
             val tz = TimeZone.of(zoneInfo.timezone)
             val period = BillingPeriod.previousCalendarMonth(timeZone = tz)
 
-            _uiState.update { it.copy(isGeneratingPdf = true, errorMessage = null) }
+            _uiState.update { it.copy(isLoadingPreview = true, errorMessage = null) }
             try {
                 val (seriesList, spotPrices) = coroutineScope {
                     val spotDeferred = async {
@@ -232,7 +274,7 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
                     period = period,
                     meterSeries = seriesList,
                     spotPrices = spotPrices,
-                    config = settings.toBillingConfig(),
+                    config = settings.toBillingConfig(settingsRepo.defaultFixedFeeLabel()),
                     tariffCatalog = tariffCatalog
                 )
 
@@ -247,23 +289,55 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
                     settings.headerInfo
                 }
 
+                _uiState.update {
+                    it.copy(
+                        isLoadingPreview = false,
+                        invoicePreview = InvoicePreviewState(invoice = invoice, header = effectiveHeader)
+                    )
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(
+                        isLoadingPreview = false,
+                        errorMessage = e.message ?: getApplication<Application>().getString(R.string.error_generate_pdf)
+                    )
+                }
+            }
+        }
+    }
+
+    fun dismissInvoicePreview() {
+        _uiState.update { it.copy(invoicePreview = null) }
+    }
+
+    fun shareCurrentPreviewPdf() {
+        val preview = _uiState.value.invoicePreview ?: return
+        if (_uiState.value.isGeneratingPdf) return
+        viewModelScope.launch {
+            _uiState.update { it.copy(isGeneratingPdf = true, errorMessage = null) }
+            try {
                 val uri = withContext(Dispatchers.IO) {
                     InvoicePdfGenerator.generateAndGetShareUri(
                         context = getApplication(),
-                        invoice = invoice,
-                        header = effectiveHeader
+                        invoice = preview.invoice,
+                        header = preview.header
                     )
                 }
-
-                val meterTitle = metersToBill.joinToString(", ") { it.name }
-                _shareEvents.emit(
-                    SharePdfEvent(
-                        uri = uri,
-                        subject = "Electricity invoice ${period.label} — $meterTitle"
-                    )
+                val meterTitle = preview.invoice.meters.joinToString(", ") { it.name }
+                val subject = getApplication<Application>().getString(
+                    R.string.share_invoice_subject,
+                    preview.invoice.period.label,
+                    meterTitle
                 )
+                _shareEvents.emit(SharePdfEvent(uri = uri, subject = subject))
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
-                _uiState.update { it.copy(errorMessage = e.message ?: "Failed to generate PDF invoice") }
+                _uiState.update {
+                    it.copy(errorMessage = e.message ?: getApplication<Application>().getString(R.string.error_generate_pdf))
+                }
             } finally {
                 _uiState.update { it.copy(isGeneratingPdf = false) }
             }
@@ -278,7 +352,8 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
         fixedFeeAmountEur: Double,
         headerInfo: InvoiceHeaderInfo
     ) {
-        viewModelScope.launch {
+        refreshJob?.cancel()
+        refreshJob = viewModelScope.launch {
             settingsRepo.savePricingAndHeader(
                 biddingZone = biddingZone,
                 tariffPresetId = tariffPresetId,
@@ -287,16 +362,16 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
                 fixedFeeAmountEur = fixedFeeAmountEur,
                 headerInfo = headerInfo
             )
-            val meters = _uiState.value.meters.map { it.meter }
-            if (meters.isNotEmpty()) {
+            val currentPairs = _uiState.value.meters.map { it.meter to it.rawHardwareName }
+            if (currentPairs.isNotEmpty()) {
                 val updatedSettings = settingsRepo.settingsFlow.first()
-                refreshMonthToDateData(meters, updatedSettings)
+                refreshMonthToDateData(currentPairs, updatedSettings)
             }
         }
     }
 
     private suspend fun refreshMonthToDateData(
-        meters: List<DiscoveredMeter>,
+        meterPairs: List<Pair<DiscoveredMeter, String>>,
         settings: AppSettings
     ) {
         val zoneInfo = EuropeanBiddingZones.findByCode(settings.biddingZone)
@@ -313,7 +388,7 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
                         toEpochSeconds = period.endEpochSeconds
                     )
                 }
-                val meterDeferreds = meters.map { meter ->
+                val meterDeferreds = meterPairs.map { (meter, rawName) ->
                     async {
                         try {
                             val live = shellyAdapter.fetchLiveStatus(meter)
@@ -322,19 +397,21 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
                                 fromEpochSeconds = period.startEpochSeconds,
                                 toEpochSeconds = period.endEpochSeconds
                             )
-                            Triple(meter, live, intervals)
-                        } catch (e: Exception) {
-                            Triple(meter, null, null)
+                            Quad(meter, rawName, live, intervals)
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (_: Exception) {
+                            Quad(meter, rawName, null, null)
                         }
                     }
                 }
                 spotDeferred.await() to meterDeferreds.awaitAll()
             }
 
-            val billingConfig = settings.toBillingConfig()
+            val billingConfig = settings.toBillingConfig(settingsRepo.defaultFixedFeeLabel())
             val validSeries = mutableListOf<MeterReadingSeries>()
 
-            val cardStates = perMeterData.map { (meter, live, intervals) ->
+            val cardStates = perMeterData.map { (meter, rawName, live, intervals) ->
                 if (intervals != null) {
                     val series = MeterReadingSeries(meter, intervals)
                     validSeries += series
@@ -345,9 +422,19 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
                         config = billingConfig,
                         tariffCatalog = tariffCatalog
                     )
-                    MeterCardState(meter = meter, liveStatus = live, monthToDateSummary = summary)
+                    MeterCardState(
+                        meter = meter,
+                        rawHardwareName = rawName,
+                        liveStatus = live,
+                        monthToDateSummary = summary
+                    )
                 } else {
-                    MeterCardState(meter = meter, liveStatus = live, error = "Unreachable")
+                    MeterCardState(
+                        meter = meter,
+                        rawHardwareName = rawName,
+                        liveStatus = live,
+                        error = getApplication<Application>().getString(R.string.error_meter_unreachable)
+                    )
                 }
             }
 
@@ -370,15 +457,22 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
                     combinedMonthToDate = combined
                 )
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             _uiState.update {
                 it.copy(
                     isLoadingData = false,
-                    errorMessage = e.message ?: "Failed to load month-to-date data"
+                    errorMessage = e.message ?: getApplication<Application>().getString(R.string.error_load_mtd)
                 )
             }
         }
     }
+
+    private fun formatHostPort(meter: DiscoveredMeter): String =
+        if (meter.port == 80) meter.host else "${meter.host}:${meter.port}"
+
+    private data class Quad<A, B, C, D>(val first: A, val second: B, val third: C, val fourth: D)
 
     override fun onCleared() {
         super.onCleared()

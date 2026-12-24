@@ -8,7 +8,6 @@
     <string name="action_add_manual_ip">Añadir medidor por IP</string>
     <string name="action_send_last_month_invoice">Enviar factura del mes pasado (%1$s)</string>
     <string name="action_send_meter_invoice">Enviar factura</string>
-    <string name="action_send_combined_invoice">Enviar factura combinada (%1$d medidores)</string>
     <string name="action_save">Guardar</string>
     <string name="action_cancel">Cancelar</string>
     <string name="action_edit_meter">Renombrar medidor</string>
@@ -54,7 +53,7 @@
     <string name="pdf_row_spot_energy">Electricidad spot (media %1$s c/kWh)</string>
     <string name="pdf_row_margin">Margen (%1$s c/kWh)</string>
     <string name="pdf_row_grid_day">Peajes de red — Día</string>
-    <string name="pdf_row_grid_night">Peajes de red — Noche / Fin de semana</string>
+    <string name="pdf_row_grid_night">Peajes de red — Noche / Fin de semana / Festivos</string>
     <string name="pdf_row_state_levies">Cargos e impuestos</string>
     <string name="pdf_row_ad_valorem">Impuesto eléctrico</string>
     <string name="pdf_row_subtotal">Subtotal (sin IVA)</string>
@@ -62,4 +61,17 @@
     <string name="pdf_row_total">TOTAL A PAGAR (IVA incl.)</string>
     <string name="pdf_breakdown_title">Desglose por medidor</string>
     <string name="pdf_footer">Generado localmente con Vattar (código abierto, sin nube)</string>
+    <string name="default_fixed_fee_label">Fixed monthly fee</string>
+    <string name="share_invoice_subject">Electricity invoice %1$s — %2$s</string>
+    <string name="error_connect_meter">Could not connect to a Shelly Pro 3EM at %1$s</string>
+    <string name="error_generate_pdf">Failed to generate PDF invoice</string>
+    <string name="error_meter_unreachable">Meter unreachable</string>
+    <string name="error_load_mtd">Failed to load month-to-date data</string>
+    <string name="error_no_share_app">No app found to share PDF</string>
+    <string name="warning_missing_spot_prices">Warning: %1$d interval(s) lacked spot price data.</string>
+    <string name="attribution_data_sources">Spot prices: Elering Live &amp; Energy-Charts.info by Fraunhofer ISE (CC BY 4.0).</string>
+    <plurals name="action_send_combined_invoice">
+        <item quantity="one">Enviar factura combinada (%1$d medidor)</item>
+        <item quantity="other">Enviar factura combinada (%1$d medidores)</item>
+    </plurals>
 </resources>

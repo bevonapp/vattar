@@ -15,11 +15,22 @@ Vattar connects directly to a local energy meter over your home Wi-Fi (no cloud 
 - **European spot & grid tariffs:** Supports European bidding zones (Nord Pool / Elering / Energy-Charts), day/night/weekend/holiday grid tariffs, state levies, VAT, supplier margin, and optional fixed monthly fees.
 - **Device-agnostic architecture:** Adapter-based meter layer and a pure Kotlin core module designed for Android first (Jetpack Compose) and future iOS support (Kotlin Multiplatform).
 
+## Website & Privacy
+
+- Website: https://bevonapp.github.io/vattar/
+- Privacy Policy: https://bevonapp.github.io/vattar/privacy.html
+
+## Data Sources & Attribution
+
+- Baltic & Finnish spot prices: [Elering Live](https://dashboard.elering.ee/)
+- European bidding zone spot prices: [Energy-Charts.info by Fraunhofer ISE](https://api.energy-charts.info/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))
+
 ## Roadmap
 
 - [x] Repository setup & architecture design
-- [ ] Pure Kotlin `core` module (meter adapter interface, Shelly Pro 3EM client, European spot price & grid tariff engine, public holidays, invoice calculator)
-- [ ] Android app (Jetpack Compose, automatic mDNS discovery, month-to-date dashboard, PDF invoice generator & Share Sheet, multi-language support)
+- [x] Pure Kotlin `core` module (meter adapter interface, Shelly Pro 3EM client, 38 European bidding zones & grid tariff engine, public holidays, cent-reconciled multi-meter invoice calculator)
+- [x] Android app (Jetpack Compose, automatic mDNS discovery, month-to-date dashboard, in-app invoice preview, multi-page PDF generator & Share Sheet, 24 European languages)
+- [ ] Optional Shelly Cloud remote adapter
 - [ ] Additional energy meter adapters
 - [ ] iOS app (SwiftUI sharing the Kotlin Multiplatform `core` module)
 

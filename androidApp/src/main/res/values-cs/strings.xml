@@ -8,7 +8,6 @@
     <string name="action_add_manual_ip">Přidat elektroměr přes IP</string>
     <string name="action_send_last_month_invoice">Odeslat fakturu za minulý měsíc (%1$s)</string>
     <string name="action_send_meter_invoice">Odeslat fakturu</string>
-    <string name="action_send_combined_invoice">Odeslat souhrnnou fakturu (%1$d)</string>
     <string name="action_save">Uložit</string>
     <string name="action_cancel">Zrušit</string>
     <string name="action_edit_meter">Přejmenovat elektroměr</string>
@@ -24,13 +23,13 @@
     <string name="card_combined_total">Všechny elektroměry celkem (%1$s)</string>
     <string name="label_live_power">Aktuálně: %1$s W</string>
     <string name="label_day_night_kwh">Den %1$s kWh · Noc %2$s kWh</string>
-    <string name="label_avg_spot">Prům. spot %1$s c/kWh</string>
+    <string name="label_avg_spot">Prům. spot %1$s EUR-c/kWh</string>
     <string name="label_select_to_combine">Zahrnout do souhrnné faktury</string>
     <string name="share_invoice_chooser">Sdílet fakturu za elektřinu</string>
     <string name="settings_pricing_section">Region a ceny</string>
     <string name="settings_bidding_zone">Cenová zóna / země</string>
     <string name="settings_grid_tariff">Distribuční tarif</string>
-    <string name="settings_supplier_margin">Marže dodavatele (c/kWh, bez DPH)</string>
+    <string name="settings_supplier_margin">Marže dodavatele (EUR-c/kWh, bez DPH)</string>
     <string name="settings_fixed_fee_label">Měsíční paušál (volitelný název)</string>
     <string name="settings_fixed_fee_amount">Měsíční paušál (€, bez DPH)</string>
     <string name="settings_invoice_header_section">Hlavička faktury (volitelné)</string>
@@ -51,8 +50,8 @@
     <string name="pdf_col_description">Popis</string>
     <string name="pdf_col_quantity">Množství</string>
     <string name="pdf_col_amount">Částka (€)</string>
-    <string name="pdf_row_spot_energy">Spotová elektřina (průměr %1$s c/kWh)</string>
-    <string name="pdf_row_margin">Marže dodavatele (%1$s c/kWh)</string>
+    <string name="pdf_row_spot_energy">Spotová elektřina (průměr %1$s EUR-c/kWh)</string>
+    <string name="pdf_row_margin">Marže dodavatele (%1$s EUR-c/kWh)</string>
     <string name="pdf_row_grid_day">Distribuce — Den</string>
     <string name="pdf_row_grid_night">Distribuce — Noc / Víkend / Svátek</string>
     <string name="pdf_row_state_levies">Státní poplatky a daně</string>
@@ -62,4 +61,18 @@
     <string name="pdf_row_total">CELKEM K ÚHRADĚ (s DPH)</string>
     <string name="pdf_breakdown_title">Rozpis podle elektroměrů</string>
     <string name="pdf_footer">Vytvořeno lokálně aplikací Vattar (open source, bez cloudu)</string>
+    <string name="default_fixed_fee_label">Fixed monthly fee</string>
+    <string name="share_invoice_subject">Electricity invoice %1$s — %2$s</string>
+    <string name="error_connect_meter">Could not connect to a Shelly Pro 3EM at %1$s</string>
+    <string name="error_generate_pdf">Failed to generate PDF invoice</string>
+    <string name="error_meter_unreachable">Meter unreachable</string>
+    <string name="error_load_mtd">Failed to load month-to-date data</string>
+    <string name="error_no_share_app">No app found to share PDF</string>
+    <string name="warning_missing_spot_prices">Warning: %1$d interval(s) lacked spot price data.</string>
+    <string name="attribution_data_sources">Spot prices: Elering Live &amp; Energy-Charts.info by Fraunhofer ISE (CC BY 4.0).</string>
+    <plurals name="action_send_combined_invoice">
+        <item quantity="one">Odeslat souhrnnou fakturu (%1$d elektroměr)</item>
+        <item quantity="few">Odeslat souhrnnou fakturu (%1$d elektroměry)</item>
+        <item quantity="other">Odeslat souhrnnou fakturu (%1$d elektroměrů)</item>
+    </plurals>
 </resources>

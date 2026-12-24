@@ -16,22 +16,17 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.minus
-import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.Serializable
+import kotlin.math.floor
+import kotlin.math.sign
 
-/**
- * Optional fixed monthly fee line item (net EUR, excluding VAT).
- */
 @Serializable
 data class FixedFeeItem(
     val label: String,
     val amountExclVatEur: Double
 )
 
-/**
- * Optional invoice header/party details for PDF generation.
- */
 @Serializable
 data class InvoiceHeaderInfo(
     val senderName: String = "",
@@ -41,9 +36,6 @@ data class InvoiceHeaderInfo(
     val note: String = ""
 )
 
-/**
- * User-configurable billing parameters.
- */
 @Serializable
 data class BillingConfig(
     val biddingZone: String = "EE",
@@ -56,9 +48,6 @@ data class BillingConfig(
     val customVatRate: Double? = null
 )
 
-/**
- * Time window for a billing summary or monthly invoice.
- */
 @Serializable
 data class BillingPeriod(
     val label: String,
@@ -67,9 +56,6 @@ data class BillingPeriod(
     val isPartialMonth: Boolean
 ) {
     companion object {
-        /**
-         * Returns `[1st of current month 00:00 local, now)` in [timeZone].
-         */
         fun currentMonthToDate(
             now: Instant = Clock.System.now(),
             timeZone: TimeZone
@@ -85,9 +71,6 @@ data class BillingPeriod(
             )
         }
 
-        /**
-         * Returns `[1st of previous month 00:00 local, 1st of current month 00:00 local)` in [timeZone].
-         */
         fun previousCalendarMonth(
             now: Instant = Clock.System.now(),
             timeZone: TimeZone
@@ -106,9 +89,6 @@ data class BillingPeriod(
     }
 }
 
-/**
- * Per-meter breakdown included in combined multi-meter invoices.
- */
 @Serializable
 data class MeterCostBreakdown(
     val meterId: String,
@@ -125,9 +105,6 @@ data class MeterCostBreakdown(
     val totalInclVatEur: Double
 )
 
-/**
- * Complete transparent electricity invoice summary (supports 1 meter or N combined meters).
- */
 @Serializable
 data class InvoiceSummary(
     val period: BillingPeriod,
@@ -153,16 +130,27 @@ data class InvoiceSummary(
     val vatAmountEur: Double,
     val totalInclVatEur: Double,
     val perMeterBreakdown: List<MeterCostBreakdown>,
-    val missingSpotIntervals: Int = 0
+    val missingSpotIntervals: Int = 0,
+    val unpricedKwh: Double = 0.0
 )
 
 /**
  * Interval-by-interval electricity billing calculator.
- * Combines 15-minute (or 1-hour) meter readings with historical spot prices,
- * time-of-use grid tariffs (including weekends & European public holidays),
- * state levies, optional fixed monthly fees, and VAT.
+ *
+ * - Supports 15-minute or 1-hour meter intervals matched with overlap-weighted spot prices.
+ * - Evaluates time-of-use grid tariffs (including seasonal rules, DST, weekends & public holidays).
+ * - Applies cent-level HALF_UP rounding to line items before summing subtotal & VAT so
+ *   `sum(line items) == subtotal` and `subtotal + VAT == total` always reconcile exactly.
  */
 object InvoiceCalculator {
+
+    fun roundCents(amount: Double): Double {
+        if (!amount.isFinite()) return 0.0
+        val scaled = amount * 100.0
+        val rounded = if (scaled >= 0.0) floor(scaled + 0.5 + 1e-9) else -floor(-scaled + 0.5 + 1e-9)
+        val result = rounded / 100.0
+        return if (result == 0.0) 0.0 else result * (if (amount < 0.0 && result > 0.0) -1.0 else 1.0)
+    }
 
     fun calculate(
         period: BillingPeriod,
@@ -181,9 +169,11 @@ object InvoiceCalculator {
                 nightFeeCents = 0.0
             )
 
+        val hasCustomGridOverride = config.customDayGridFeeCents != null || config.customNightGridFeeCents != null
         val effectivePreset = basePreset.copy(
             dayFeeCents = config.customDayGridFeeCents ?: basePreset.dayFeeCents,
-            nightFeeCents = config.customNightGridFeeCents ?: basePreset.nightFeeCents
+            nightFeeCents = config.customNightGridFeeCents ?: basePreset.nightFeeCents,
+            scheduleRules = if (hasCustomGridOverride) emptyList() else basePreset.scheduleRules
         )
 
         val spotLookup = SpotPriceLookup(spotPrices)
@@ -191,8 +181,17 @@ object InvoiceCalculator {
             .toLocalDateTime(timeZone).date
         val vatRate = config.customVatRate ?: tariffCatalog.resolveVatRate(zoneInfo.code, periodReferenceDate)
         val adValoremRate = tariffCatalog.resolveAdValoremTaxRate(zoneInfo.code)
+        val safeMargin = if (config.supplierMarginEurPerKwh.isFinite()) config.supplierMarginEurPerKwh else 0.0
 
         var missingSpotCount = 0
+        var totalPricedKwh = 0.0
+        var totalUnpricedKwh = 0.0
+        var rawTotalSpotCost = 0.0
+        var rawTotalMarginCost = 0.0
+        var rawTotalGridDay = 0.0
+        var rawTotalGridNight = 0.0
+        var rawTotalLevies = 0.0
+
         val breakdowns = meterSeries.map { series ->
             var dayKwh = 0.0
             var nightKwh = 0.0
@@ -202,7 +201,6 @@ object InvoiceCalculator {
             var gridNightCost = 0.0
             var leviesCost = 0.0
 
-            // Cache holiday & DST lookups per calendar date for speed
             val dateMetaCache = HashMap<LocalDate, DateMeta>()
 
             for (interval in series.intervals) {
@@ -211,43 +209,49 @@ object InvoiceCalculator {
                 ) continue
 
                 val kwh = interval.activeEnergyKwh
-                if (kwh <= 0.0) continue
+                if (!kwh.isFinite() || kwh <= 0.0) continue
 
-                val spotEurPerKwh = spotLookup.priceAt(interval.startEpochSeconds)
-                if (spotEurPerKwh == null) {
+                val spotResult = spotLookup.overlapWeightedPrice(
+                    startEpochSeconds = interval.startEpochSeconds,
+                    durationSeconds = interval.durationSeconds.coerceAtLeast(1)
+                )
+                val effectiveSpot = if (spotResult != null && spotResult.isFullyCovered && spotResult.eurPerKwh.isFinite()) {
+                    totalPricedKwh += kwh
+                    spotResult.eurPerKwh
+                } else {
                     missingSpotCount++
+                    totalUnpricedKwh += kwh
+                    if (spotResult != null && spotResult.eurPerKwh.isFinite()) {
+                        spotResult.eurPerKwh
+                    } else {
+                        0.0
+                    }
                 }
-                val effectiveSpot = spotEurPerKwh ?: 0.0
 
-                val localDt: LocalDateTime = Instant.fromEpochSeconds(interval.startEpochSeconds)
-                    .toLocalDateTime(timeZone)
+                val instant = Instant.fromEpochSeconds(interval.startEpochSeconds)
+                val localDt: LocalDateTime = instant.toLocalDateTime(timeZone)
                 val date = localDt.date
                 val meta = dateMetaCache.getOrPut(date) {
                     DateMeta(
                         isWeekend = GridTariffEngine.isWeekend(date),
                         isPublicHoliday = EuropeanPublicHolidays.isPublicHoliday(date, zoneInfo.countryCode),
-                        isDst = GridTariffEngine.isDateInDst(date, timeZone),
                         exciseEurPerKwh = config.customExciseEurPerKwh
                             ?: tariffCatalog.resolveExciseEurPerKwh(zoneInfo.code, date)
                     )
                 }
 
-                val isNight = GridTariffEngine.isNightPeriod(
-                    preset = effectivePreset,
-                    localHour = localDt.hour,
-                    isWeekend = meta.isWeekend,
-                    isPublicHoliday = meta.isPublicHoliday
-                )
-                val gridFeeEurPerKwh = GridTariffEngine.computeHourlyGridFeeCents(
+                val isDst = GridTariffEngine.isInstantInDst(instant, date.year, timeZone)
+                val evaluation = GridTariffEngine.evaluateInterval(
                     preset = effectivePreset,
                     date = date,
                     localHour = localDt.hour,
                     isWeekend = meta.isWeekend,
                     isPublicHoliday = meta.isPublicHoliday,
-                    isDst = meta.isDst
-                ) / 100.0
+                    isDst = isDst
+                )
+                val gridFeeEurPerKwh = evaluation.feeCents / 100.0
 
-                if (isNight) {
+                if (evaluation.isOffPeak) {
                     nightKwh += kwh
                     gridNightCost += kwh * gridFeeEurPerKwh
                 } else {
@@ -256,27 +260,38 @@ object InvoiceCalculator {
                 }
 
                 spotCost += kwh * effectiveSpot
-                marginCost += kwh * config.supplierMarginEurPerKwh
+                marginCost += kwh * safeMargin
                 leviesCost += kwh * meta.exciseEurPerKwh
             }
 
-            val totalKwh = dayKwh + nightKwh
-            val variableSubtotal = spotCost + marginCost + gridDayCost + gridNightCost + leviesCost
-            val meterAdValorem = variableSubtotal * adValoremRate
-            val meterSubtotal = variableSubtotal + meterAdValorem
-            val meterTotalInclVat = meterSubtotal * (1.0 + vatRate)
+            rawTotalSpotCost += spotCost
+            rawTotalMarginCost += marginCost
+            rawTotalGridDay += gridDayCost
+            rawTotalGridNight += gridNightCost
+            rawTotalLevies += leviesCost
+
+            val rSpot = roundCents(spotCost)
+            val rMargin = roundCents(marginCost)
+            val rGridDay = roundCents(gridDayCost)
+            val rGridNight = roundCents(gridNightCost)
+            val rLevies = roundCents(leviesCost)
+            val variableBase = rSpot + rMargin + rGridDay + rGridNight + rLevies
+            val meterAdValorem = roundCents(variableBase.coerceAtLeast(0.0) * adValoremRate)
+            val meterSubtotal = roundCents(variableBase + meterAdValorem)
+            val meterVat = roundCents(meterSubtotal * vatRate)
+            val meterTotalInclVat = roundCents(meterSubtotal + meterVat)
 
             MeterCostBreakdown(
                 meterId = series.meter.id,
                 meterName = series.meter.name,
-                totalKwh = totalKwh,
+                totalKwh = dayKwh + nightKwh,
                 dayKwh = dayKwh,
                 nightKwh = nightKwh,
-                spotEnergyCostEur = spotCost,
-                supplierMarginCostEur = marginCost,
-                gridFeeDayEur = gridDayCost,
-                gridFeeNightEur = gridNightCost,
-                stateLeviesEur = leviesCost,
+                spotEnergyCostEur = rSpot,
+                supplierMarginCostEur = rMargin,
+                gridFeeDayEur = rGridDay,
+                gridFeeNightEur = rGridNight,
+                stateLeviesEur = rLevies,
                 subtotalExclVatEur = meterSubtotal,
                 totalInclVatEur = meterTotalInclVat
             )
@@ -285,23 +300,32 @@ object InvoiceCalculator {
         val totalDayKwh = breakdowns.sumOf { it.dayKwh }
         val totalNightKwh = breakdowns.sumOf { it.nightKwh }
         val totalKwh = totalDayKwh + totalNightKwh
-        val totalSpotCost = breakdowns.sumOf { it.spotEnergyCostEur }
-        val totalMarginCost = breakdowns.sumOf { it.supplierMarginCostEur }
-        val totalGridDay = breakdowns.sumOf { it.gridFeeDayEur }
-        val totalGridNight = breakdowns.sumOf { it.gridFeeNightEur }
-        val totalGrid = totalGridDay + totalGridNight
-        val totalLevies = breakdowns.sumOf { it.stateLeviesEur }
 
-        val appliedFixedFees = if (period.isPartialMonth) emptyList() else config.fixedMonthlyFees
-        val fixedFeesTotal = appliedFixedFees.sumOf { it.amountExclVatEur }
+        val roundedSpotCost = roundCents(rawTotalSpotCost)
+        val roundedMarginCost = roundCents(rawTotalMarginCost)
+        val roundedGridDay = roundCents(rawTotalGridDay)
+        val roundedGridNight = roundCents(rawTotalGridNight)
+        val roundedGridTotal = roundCents(roundedGridDay + roundedGridNight)
+        val roundedLevies = roundCents(rawTotalLevies)
 
-        val baseBeforeAdValorem = totalSpotCost + totalMarginCost + totalGrid + totalLevies + fixedFeesTotal
-        val adValoremTaxEur = baseBeforeAdValorem * adValoremRate
-        val subtotalExclVat = baseBeforeAdValorem + adValoremTaxEur
-        val vatAmount = subtotalExclVat * vatRate
-        val totalInclVat = subtotalExclVat + vatAmount
+        val appliedFixedFees = if (period.isPartialMonth) {
+            emptyList()
+        } else {
+            config.fixedMonthlyFees
+                .filter { it.amountExclVatEur.isFinite() && it.amountExclVatEur >= 0.0 }
+                .map { it.copy(amountExclVatEur = roundCents(it.amountExclVatEur)) }
+        }
+        val fixedFeesTotal = roundCents(appliedFixedFees.sumOf { it.amountExclVatEur })
 
-        val weightedAvgSpot = if (totalKwh > 0.0) totalSpotCost / totalKwh else 0.0
+        val baseBeforeAdValorem = roundCents(
+            roundedSpotCost + roundedMarginCost + roundedGridTotal + roundedLevies + fixedFeesTotal
+        )
+        val adValoremTaxEur = roundCents(baseBeforeAdValorem.coerceAtLeast(0.0) * adValoremRate)
+        val subtotalExclVat = roundCents(baseBeforeAdValorem + adValoremTaxEur)
+        val vatAmount = roundCents(subtotalExclVat * vatRate)
+        val totalInclVat = roundCents(subtotalExclVat + vatAmount)
+
+        val weightedAvgSpot = if (totalPricedKwh > 0.0) rawTotalSpotCost / totalPricedKwh else 0.0
 
         return InvoiceSummary(
             period = period,
@@ -312,13 +336,13 @@ object InvoiceCalculator {
             dayKwh = totalDayKwh,
             nightKwh = totalNightKwh,
             weightedAvgSpotEurPerKwh = weightedAvgSpot,
-            spotEnergyCostEur = totalSpotCost,
-            supplierMarginEurPerKwh = config.supplierMarginEurPerKwh,
-            supplierMarginCostEur = totalMarginCost,
-            gridFeeDayEur = totalGridDay,
-            gridFeeNightEur = totalGridNight,
-            gridFeeTotalEur = totalGrid,
-            stateLeviesEur = totalLevies,
+            spotEnergyCostEur = roundedSpotCost,
+            supplierMarginEurPerKwh = safeMargin,
+            supplierMarginCostEur = roundedMarginCost,
+            gridFeeDayEur = roundedGridDay,
+            gridFeeNightEur = roundedGridNight,
+            gridFeeTotalEur = roundedGridTotal,
+            stateLeviesEur = roundedLevies,
             fixedFees = appliedFixedFees,
             fixedFeesTotalEur = fixedFeesTotal,
             adValoremTaxEur = adValoremTaxEur,
@@ -327,41 +351,64 @@ object InvoiceCalculator {
             vatAmountEur = vatAmount,
             totalInclVatEur = totalInclVat,
             perMeterBreakdown = breakdowns,
-            missingSpotIntervals = missingSpotCount
+            missingSpotIntervals = missingSpotCount,
+            unpricedKwh = totalUnpricedKwh
         )
     }
 
     private data class DateMeta(
         val isWeekend: Boolean,
         val isPublicHoliday: Boolean,
-        val isDst: Boolean,
         val exciseEurPerKwh: Double
+    )
+
+    private data class OverlapPriceResult(
+        val eurPerKwh: Double,
+        val isFullyCovered: Boolean
     )
 
     private class SpotPriceLookup(points: List<SpotPricePoint>) {
         private val sorted = points.sortedBy { it.startEpochSeconds }
 
-        fun priceAt(epochSeconds: Long): Double? {
+        fun overlapWeightedPrice(startEpochSeconds: Long, durationSeconds: Int): OverlapPriceResult? {
             if (sorted.isEmpty()) return null
+            val endEpochSeconds = startEpochSeconds + durationSeconds
+
+            // Find first point that could overlap [startEpochSeconds, endEpochSeconds)
             var lo = 0
             var hi = sorted.lastIndex
-            var candidateIdx = -1
+            var startIdx = sorted.size
             while (lo <= hi) {
                 val mid = (lo + hi) ushr 1
-                if (sorted[mid].startEpochSeconds <= epochSeconds) {
-                    candidateIdx = mid
-                    lo = mid + 1
-                } else {
+                val pEnd = sorted[mid].startEpochSeconds + sorted[mid].durationSeconds
+                if (pEnd > startEpochSeconds) {
+                    startIdx = mid
                     hi = mid - 1
+                } else {
+                    lo = mid + 1
                 }
             }
-            if (candidateIdx < 0) return null
-            val point = sorted[candidateIdx]
-            return if (epochSeconds < point.startEpochSeconds + point.durationSeconds) {
-                point.eurPerKwh
-            } else {
-                null
+
+            var coveredSeconds = 0L
+            var weightedSum = 0.0
+            var idx = startIdx
+            while (idx < sorted.size && sorted[idx].startEpochSeconds < endEpochSeconds) {
+                val p = sorted[idx]
+                val overlapStart = maxOf(startEpochSeconds, p.startEpochSeconds)
+                val overlapEnd = minOf(endEpochSeconds, p.startEpochSeconds + p.durationSeconds)
+                val overlap = overlapEnd - overlapStart
+                if (overlap > 0L) {
+                    coveredSeconds += overlap
+                    weightedSum += overlap.toDouble() * p.eurPerKwh
+                }
+                idx++
             }
+
+            if (coveredSeconds <= 0L) return null
+            return OverlapPriceResult(
+                eurPerKwh = weightedSum / coveredSeconds.toDouble(),
+                isFullyCovered = coveredSeconds >= durationSeconds.toLong()
+            )
         }
     }
 }

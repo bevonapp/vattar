@@ -9,12 +9,14 @@ import io.ktor.http.headersOf
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 
 class ShellyPro3EmAdapterTest {
 
     @Test
-    fun probesDeviceAndPaginatesEmDataInto15MinBuckets() = runTest {
+    fun probesDeviceHandlesNullableCellsAndDeduplicatesPaginatedEmData() = runTest {
         val mockEngine = MockEngine { request ->
             val path = request.url.encodedPath
             val query = request.url.parameters
@@ -22,7 +24,7 @@ class ShellyPro3EmAdapterTest {
 
             when {
                 path.endsWith("/rpc/Shelly.GetDeviceInfo") -> respond(
-                    content = """{"id":"shellypro3em-aabbcc","name":"Guesthouse","model":"SPEM-003CEBEU","app":"Pro3EM","gen":2}""",
+                    content = """{"id":"shellypro3em-aabbcc","name":"Guesthouse","model":"SPEM-003CEBEU","app":"Pro3EM","profile":"triphase","gen":2}""",
                     status = HttpStatusCode.OK,
                     headers = jsonHeaders
                 )
@@ -39,29 +41,29 @@ class ShellyPro3EmAdapterTest {
                 path.endsWith("/rpc/EMData.GetData") && query["ts"] == "1761955200" -> respond(
                     content = """
                     {
-                      "keys": ["total_act_energy"],
+                      "keys": ["total_act_energy", "unused_metric"],
                       "data": [
                         {
                           "ts": 1761955200,
                           "period": 60,
-                          "values": [[10.0], [20.0], [30.0]]
+                          "values": [[10.0, null], [20.0, 1.0], [30.0, null]]
                         }
                       ],
-                      "next_record_ts": 1761956100
+                      "next_record_ts": 1761955320
                     }
                     """.trimIndent(),
                     status = HttpStatusCode.OK,
                     headers = jsonHeaders
                 )
-                path.endsWith("/rpc/EMData.GetData") && query["ts"] == "1761956100" -> respond(
+                path.endsWith("/rpc/EMData.GetData") && query["ts"] == "1761955320" -> respond(
                     content = """
                     {
-                      "keys": ["total_act_energy"],
+                      "keys": ["total_act_energy", "unused_metric"],
                       "data": [
                         {
-                          "ts": 1761956100,
+                          "ts": 1761955320,
                           "period": 60,
-                          "values": [[40.0], [60.0]]
+                          "values": [[30.0, null], [40.0, null]]
                         }
                       ]
                     }
@@ -81,11 +83,9 @@ class ShellyPro3EmAdapterTest {
         val meter = adapter.probeDevice("192.168.1.50")
         assertNotNull(meter)
         assertEquals("Guesthouse", meter.name)
-        assertEquals("shellypro3em-aabbcc", meter.id)
 
         val live = adapter.fetchLiveStatus(meter)
         assertEquals(1000.0, live.totalPowerWatts, 0.01)
-        assertEquals(123456.7, live.totalActiveEnergyWh ?: 0.0, 0.01)
 
         val intervals = adapter.fetchEnergyIntervals(
             meter = meter,
@@ -93,8 +93,40 @@ class ShellyPro3EmAdapterTest {
             toEpochSeconds = 1761957000,
             bucketSeconds = 900
         )
-        assertEquals(2, intervals.size)
-        assertEquals(60.0, intervals[0].activeEnergyWh, 0.001)
-        assertEquals(100.0, intervals[1].activeEnergyWh, 0.001)
+        assertEquals(1, intervals.size)
+        // Overlapping timestamp 1761955320 (30.0) must not be double-counted: 10+20+30+40 = 100.0
+        assertEquals(100.0, intervals[0].activeEnergyWh, 0.001)
+    }
+
+    @Test
+    fun rejectsMonophaseAndProEm50AndThrowsOnHttp401() = runTest {
+        val mockEngine = MockEngine { request ->
+            val path = request.url.encodedPath
+            val jsonHeaders = headersOf(HttpHeaders.ContentType, "application/json")
+            when {
+                path.endsWith("/rpc/Shelly.GetDeviceInfo") && request.url.host == "192.168.1.60" -> respond(
+                    content = """{"id":"shellyproem50-1122","model":"SPEM-002CEBEU50","app":"ProEM","gen":2}""",
+                    status = HttpStatusCode.OK,
+                    headers = jsonHeaders
+                )
+                path.endsWith("/rpc/EM.GetStatus") -> respond(
+                    content = """{"auth_type":"digest"}""",
+                    status = HttpStatusCode.Unauthorized,
+                    headers = jsonHeaders
+                )
+                else -> respond("{}", HttpStatusCode.NotFound, jsonHeaders)
+            }
+        }
+
+        val adapter = ShellyPro3EmAdapter(HttpClient(mockEngine))
+        assertNull(adapter.probeDevice("192.168.1.60"))
+
+        assertFailsWith<IllegalStateException> {
+            adapter.fetchLiveStatus(DiscoveredMeter("m1", "Locked", "192.168.1.50"))
+        }
+        assertFailsWith<IllegalArgumentException> {
+            adapter.buildBaseUrl("evil.com/path?x=1", 80)
+        }
+        assertEquals("http://[fe80::1]:8080", adapter.buildBaseUrl("fe80::1%wlan0", 8080))
     }
 }

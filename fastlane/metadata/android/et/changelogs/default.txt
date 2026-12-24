@@ -1,0 +1,1 @@
+v0.2.0: Äpisisene arve eelvaade enne PDF-i jagamist, 38 Euroopa hinnapiirkonda, mitmeleheküljeline PDF, parandatud mitme loenduri Wi-Fi leidmine ja senditäpne KM ümardus.

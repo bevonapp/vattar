@@ -8,7 +8,6 @@
     <string name="action_add_manual_ip">Lisa loendur IP järgi</string>
     <string name="action_send_last_month_invoice">Saada eelmise kuu arve (%1$s)</string>
     <string name="action_send_meter_invoice">Saada arve</string>
-    <string name="action_send_combined_invoice">Saada koondarve (%1$d loendurit)</string>
     <string name="action_save">Salvesta</string>
     <string name="action_cancel">Tühista</string>
     <string name="action_edit_meter">Nimeta loendur ümber</string>
@@ -68,4 +67,17 @@
     <string name="pdf_row_total">TASUMISELE (km-ga)</string>
     <string name="pdf_breakdown_title">Jaotus loendurite kaupa</string>
     <string name="pdf_footer">Koostatud lokaalselt rakendusega Vattar (avatud lähtekoodiga, pilvevaba alamarvestus)</string>
+    <string name="default_fixed_fee_label">Igakuine püsitasu</string>
+    <string name="share_invoice_subject">Elektriarve %1$s — %2$s</string>
+    <string name="error_connect_meter">Ei õnnestunud ühenduda Shelly Pro 3EM-iga aadressil %1$s</string>
+    <string name="error_generate_pdf">PDF-arve loomine ebaõnnestus</string>
+    <string name="error_meter_unreachable">Loendur pole kättesaadav</string>
+    <string name="error_load_mtd">Jooksva kuu andmete laadimine ebaõnnestus</string>
+    <string name="error_no_share_app">PDF-i jagamiseks ei leitud ühtegi rakendust</string>
+    <string name="warning_missing_spot_prices">Hoiatus: %1$d ajaplokil puudus börsihind.</string>
+    <string name="attribution_data_sources">Börsihinnad: Elering Live ja Energy-Charts.info (Fraunhofer ISE, CC BY 4.0).</string>
+    <plurals name="action_send_combined_invoice">
+        <item quantity="one">Saada koondarve (%1$d loendur)</item>
+        <item quantity="other">Saada koondarve (%1$d loendurit)</item>
+    </plurals>
 </resources>

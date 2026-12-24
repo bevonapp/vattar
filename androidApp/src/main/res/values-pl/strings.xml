@@ -8,7 +8,6 @@
     <string name="action_add_manual_ip">Dodaj licznik po IP</string>
     <string name="action_send_last_month_invoice">Wyślij rachunek za zeszły miesiąc (%1$s)</string>
     <string name="action_send_meter_invoice">Wyślij rachunek</string>
-    <string name="action_send_combined_invoice">Wyślij rachunek zbiorczy (%1$d liczniki)</string>
     <string name="action_save">Zapisz</string>
     <string name="action_cancel">Anuluj</string>
     <string name="action_edit_meter">Zmień nazwę licznika</string>
@@ -24,13 +23,13 @@
     <string name="card_combined_total">Wszystkie liczniki razem (%1$s)</string>
     <string name="label_live_power">Teraz: %1$s W</string>
     <string name="label_day_night_kwh">Dzień %1$s kWh · Noc %2$s kWh</string>
-    <string name="label_avg_spot">Śr. giełda %1$s c/kWh</string>
+    <string name="label_avg_spot">Śr. giełda %1$s EUR-c/kWh</string>
     <string name="label_select_to_combine">Uwzględnij w rachunku zbiorczym</string>
     <string name="share_invoice_chooser">Udostępnij rachunek za prąd</string>
     <string name="settings_pricing_section">Region i taryfy</string>
     <string name="settings_bidding_zone">Strefa cenowa / kraj</string>
     <string name="settings_grid_tariff">Taryfa sieciowa</string>
-    <string name="settings_supplier_margin">Marża sprzedawcy (c/kWh, netto)</string>
+    <string name="settings_supplier_margin">Marża sprzedawcy (EUR-c/kWh, netto)</string>
     <string name="settings_fixed_fee_label">Nazwa opłaty stałej (opcjonalnie)</string>
     <string name="settings_fixed_fee_amount">Opłata miesięczna (€, netto)</string>
     <string name="settings_invoice_header_section">Nagłówek rachunku (opcjonalnie)</string>
@@ -51,8 +50,8 @@
     <string name="pdf_col_description">Opis</string>
     <string name="pdf_col_quantity">Ilość</string>
     <string name="pdf_col_amount">Kwota (€)</string>
-    <string name="pdf_row_spot_energy">Energia giełdowa (śr. ważona %1$s c/kWh)</string>
-    <string name="pdf_row_margin">Marża sprzedawcy (%1$s c/kWh)</string>
+    <string name="pdf_row_spot_energy">Energia giełdowa (śr. ważona %1$s EUR-c/kWh)</string>
+    <string name="pdf_row_margin">Marża sprzedawcy (%1$s EUR-c/kWh)</string>
     <string name="pdf_row_grid_day">Dystrybucja — Dzień</string>
     <string name="pdf_row_grid_night">Dystrybucja — Noc / Weekend / Święto</string>
     <string name="pdf_row_state_levies">Opłaty państwowe i akcyza</string>
@@ -62,4 +61,19 @@
     <string name="pdf_row_total">DO ZAPŁATY (brutto)</string>
     <string name="pdf_breakdown_title">Podział na liczniki</string>
     <string name="pdf_footer">Wygenerowano lokalnie przez Vattar (open source, bez chmury)</string>
+    <string name="default_fixed_fee_label">Fixed monthly fee</string>
+    <string name="share_invoice_subject">Electricity invoice %1$s — %2$s</string>
+    <string name="error_connect_meter">Could not connect to a Shelly Pro 3EM at %1$s</string>
+    <string name="error_generate_pdf">Failed to generate PDF invoice</string>
+    <string name="error_meter_unreachable">Meter unreachable</string>
+    <string name="error_load_mtd">Failed to load month-to-date data</string>
+    <string name="error_no_share_app">No app found to share PDF</string>
+    <string name="warning_missing_spot_prices">Warning: %1$d interval(s) lacked spot price data.</string>
+    <string name="attribution_data_sources">Spot prices: Elering Live &amp; Energy-Charts.info by Fraunhofer ISE (CC BY 4.0).</string>
+    <plurals name="action_send_combined_invoice">
+        <item quantity="one">Wyślij rachunek zbiorczy (%1$d licznik)</item>
+        <item quantity="few">Wyślij rachunek zbiorczy (%1$d liczniki)</item>
+        <item quantity="many">Wyślij rachunek zbiorczy (%1$d liczników)</item>
+        <item quantity="other">Wyślij rachunek zbiorczy (%1$d liczników)</item>
+    </plurals>
 </resources>

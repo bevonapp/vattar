@@ -21,15 +21,30 @@ class GridTariffEngineTest {
     )
 
     @Test
-    fun estonianPublicHolidaysIncludeFixedAndMovable() {
-        // Fixed Estonian holidays
+    fun europeanPublicHolidaysRespectCountrySpecificRules() {
+        // Estonia: fixed & Good Friday 2026 (April 3)
         assertTrue(EuropeanPublicHolidays.isPublicHoliday(LocalDate(2026, 2, 24), "EE"))
-        assertTrue(EuropeanPublicHolidays.isPublicHoliday(LocalDate(2026, 6, 24), "EE"))
-        assertTrue(EuropeanPublicHolidays.isPublicHoliday(LocalDate(2026, 12, 24), "EE"))
-        // Good Friday 2026 is April 3
         assertTrue(EuropeanPublicHolidays.isPublicHoliday(LocalDate(2026, 4, 3), "EE"))
-        // Regular Wednesday
         assertFalse(EuropeanPublicHolidays.isPublicHoliday(LocalDate(2026, 11, 11), "EE"))
+
+        // Spain 2.0TD excludes Good Friday and Easter Monday (fixed holidays only)
+        assertFalse(EuropeanPublicHolidays.isPublicHoliday(LocalDate(2026, 4, 3), "ES"))
+        assertFalse(EuropeanPublicHolidays.isPublicHoliday(LocalDate(2026, 4, 6), "ES"))
+        assertTrue(EuropeanPublicHolidays.isPublicHoliday(LocalDate(2026, 10, 12), "ES"))
+
+        // Poland excludes Good Friday, includes Corpus Christi (2026-06-04)
+        assertFalse(EuropeanPublicHolidays.isPublicHoliday(LocalDate(2026, 4, 3), "PL"))
+        assertTrue(EuropeanPublicHolidays.isPublicHoliday(LocalDate(2026, 6, 4), "PL"))
+
+        // Norway includes Maundy Thursday (2026-04-02)
+        assertTrue(EuropeanPublicHolidays.isPublicHoliday(LocalDate(2026, 4, 2), "NO1"))
+
+        // Finland includes All Saints' Day (Sat 2026-10-31)
+        assertTrue(EuropeanPublicHolidays.isPublicHoliday(LocalDate(2026, 10, 31), "FI"))
+
+        // Greece Orthodox Easter 2026 is April 12 -> Orthodox Good Friday April 10
+        assertTrue(EuropeanPublicHolidays.isPublicHoliday(LocalDate(2026, 4, 10), "GR"))
+        assertTrue(EuropeanPublicHolidays.isPublicHoliday(LocalDate(2026, 4, 12), "GR"))
     }
 
     @Test
@@ -52,23 +67,30 @@ class GridTariffEngineTest {
     }
 
     @Test
-    fun estonianHolidayOnWeekdayUsesNightTariffAllDay() {
-        // 2026-02-24 is Tuesday (Estonian Independence Day)
-        val independenceDay = LocalDate(2026, 2, 24)
-        assertTrue(EuropeanPublicHolidays.isPublicHoliday(independenceDay, "EE"))
-
-        val fees = GridTariffEngine.computeDailyGridFeeCents(
-            preset = estoniaVork4,
-            date = independenceDay,
-            isWeekend = false,
-            isPublicHoliday = true,
-            timeZone = TimeZone.of("Europe/Tallinn")
+    fun scheduleRuleBucketClassificationFollowsRuleNotFallback() {
+        val summerShiftPreset = GridTariffPreset(
+            id = "EE_IMATRA",
+            name = "Imatra",
+            dayFeeCents = 4.0,
+            nightFeeCents = 2.0,
+            nightStartHour = 22,
+            nightEndHour = 7,
+            scheduleRules = listOf(
+                TariffScheduleRule(dst = "summer", hours = listOf(listOf(0, 8), listOf(23, 24)), feeCents = 2.0, tier = "summer_night"),
+                TariffScheduleRule(dst = "summer", hours = listOf(listOf(8, 23)), feeCents = 4.0, tier = "summer_day")
+            )
         )
-        assertTrue(fees.all { it == 2.10 })
+        val summerDate = LocalDate(2026, 7, 15)
+        val h7 = GridTariffEngine.evaluateInterval(summerShiftPreset, summerDate, 7, false, false, isDst = true)
+        val h22 = GridTariffEngine.evaluateInterval(summerShiftPreset, summerDate, 22, false, false, isDst = true)
+        assertTrue(h7.isOffPeak)
+        assertEquals(2.0, h7.feeCents, 0.001)
+        assertFalse(h22.isOffPeak)
+        assertEquals(4.0, h22.feeCents, 0.001)
     }
 
     @Test
-    fun dateScheduledExciseAndVatResolveByEffectiveDate() {
+    fun dateScheduledExciseAndVatResolveByEffectiveDateCaseInsensitively() {
         val catalog = GridTariffCatalog(
             exciseSchedules = mapOf(
                 "EE" to listOf(
@@ -77,13 +99,15 @@ class GridTariffEngineTest {
                 )
             ),
             vatSchedules = mapOf(
-                "EE" to listOf(
-                    VatScheduleEntry("2025-07-01", 0.24)
-                )
+                "EE" to listOf(VatScheduleEntry("2025-07-01", 0.24))
+            ),
+            zonePresets = mapOf(
+                "IT-North" to listOf(GridTariffPreset("IT_ARERA", "ARERA"))
             )
         )
         assertEquals(0.01808, catalog.resolveExciseEurPerKwh("EE", LocalDate(2026, 11, 15)), 1e-6)
         assertEquals(0.01469, catalog.resolveExciseEurPerKwh("EE", LocalDate(2027, 2, 1)), 1e-6)
         assertEquals(0.24, catalog.resolveVatRate("EE", LocalDate(2026, 11, 15)), 1e-6)
+        assertEquals(1, catalog.presetsForZone("IT-NORTH").size)
     }
 }

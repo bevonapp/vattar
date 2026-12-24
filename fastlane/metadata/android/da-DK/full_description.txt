@@ -1,4 +1,4 @@
-Vattar er en open source, skyfri mobilapp til elbimmåling og gennemsigtig månedlig afregning.
+Vattar er en open source, skyfri mobilapp til elbimåling og gennemsigtig månedlig afregning.
 
 Forbinder direkte til Shelly Pro 3EM-målere på dit hjemme-Wi-Fi — uden skykonto eller 24/7-server.
 

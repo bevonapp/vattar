@@ -1,9 +1,15 @@
-# Keep kotlinx.serialization serializers
--keepattributes *Annotation*, InnerClasses
+# Keep kotlinx.serialization serializers & Vattar core models
+-keepattributes *Annotation*, InnerClasses, Signature
 -dontnote kotlinx.serialization.AnnotationsKt
--keepclassmembers class kotlinx.serialization.json.** {
+-keep,includedescriptorclasses class app.bevon.vattar.core.**$$serializer { *; }
+-keepclassmembers class app.bevon.vattar.core.** {
     *** Companion;
 }
--keepclasseswithmembers class kotlinx.serialization.json.** {
+-keepclasseswithmembers class app.bevon.vattar.core.** {
     kotlinx.serialization.KSerializer serializer(...);
 }
+
+# Ktor CIO & coroutines
+-dontwarn io.ktor.**
+-dontwarn org.slf4j.**
+-keep class io.ktor.** { *; }
