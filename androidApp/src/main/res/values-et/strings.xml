@@ -93,4 +93,5 @@
     <string name="settings_custom_grid_day">Kohandatud päevane võrgutasu (s/kWh, km-ta)</string>
     <string name="settings_custom_grid_night">Kohandatud öine võrgutasu (s/kWh, km-ta)</string>
     <string name="pdf_row_fixed_energy">Fikseeritud elekter (keskm. %1$s s/kWh)</string>
+    <string name="dialog_meter_custom_pricing">Kohandatud hinnastamine sellele loendurile</string>
 </resources>

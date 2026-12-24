@@ -19,11 +19,26 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 import kotlinx.datetime.TimeZone
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.io.IOException
 
 private val Context.vattarDataStore by preferencesDataStore(name = "vattar_settings")
+
+@Serializable
+data class MeterPricingOverride(
+    val energyPricingMode: EnergyPricingMode = EnergyPricingMode.SPOT,
+    val fixedEnergyFlatCentsPerKwh: Double = 0.0,
+    val fixedEnergyDayCentsPerKwh: Double = 0.0,
+    val fixedEnergyNightCentsPerKwh: Double = 0.0,
+    val fixedEnergyNightStartHour: Int = 22,
+    val fixedEnergyNightEndHour: Int = 7,
+    val supplierMarginCentsPerKwh: Double = 0.0,
+    val useCustomGridFees: Boolean = false,
+    val customDayGridFeeCents: Double = 0.0,
+    val customNightGridFeeCents: Double = 0.0
+)
 
 data class AppSettings(
     val biddingZone: String,
@@ -43,8 +58,29 @@ data class AppSettings(
     val headerInfo: InvoiceHeaderInfo,
     val knownMeterHosts: Set<String>,
     val meterCustomNames: Map<String, String> = emptyMap(),
-    val meterRecipients: Map<String, String> = emptyMap()
+    val meterRecipients: Map<String, String> = emptyMap(),
+    val meterPricingOverrides: Map<String, MeterPricingOverride> = emptyMap()
 ) {
+    fun billingConfigForMeter(meterId: String, defaultFixedFeeLabel: String): BillingConfig {
+        val base = toBillingConfig(defaultFixedFeeLabel)
+        val override = meterPricingOverrides[meterId] ?: return base
+        val safeMargin = if (override.supplierMarginCentsPerKwh.isFinite() && override.supplierMarginCentsPerKwh >= 0.0) {
+            override.supplierMarginCentsPerKwh / 100.0
+        } else {
+            0.0
+        }
+        return base.copy(
+            energyPricingMode = override.energyPricingMode,
+            fixedEnergyFlatCentsPerKwh = override.fixedEnergyFlatCentsPerKwh,
+            fixedEnergyDayCentsPerKwh = override.fixedEnergyDayCentsPerKwh,
+            fixedEnergyNightCentsPerKwh = override.fixedEnergyNightCentsPerKwh,
+            fixedEnergyNightStartHour = override.fixedEnergyNightStartHour.coerceIn(0, 23),
+            fixedEnergyNightEndHour = override.fixedEnergyNightEndHour.coerceIn(0, 23),
+            supplierMarginEurPerKwh = safeMargin,
+            customDayGridFeeCents = if (override.useCustomGridFees) override.customDayGridFeeCents else base.customDayGridFeeCents,
+            customNightGridFeeCents = if (override.useCustomGridFees) override.customNightGridFeeCents else base.customNightGridFeeCents
+        )
+    }
     fun toBillingConfig(defaultFixedFeeLabel: String): BillingConfig {
         val safeMargin = if (supplierMarginCentsPerKwh.isFinite() && supplierMarginCentsPerKwh >= 0.0) {
             supplierMarginCentsPerKwh / 100.0
@@ -117,13 +153,19 @@ class SettingsRepository(private val context: Context) {
                 ),
                 knownMeterHosts = prefs[KEY_KNOWN_HOSTS] ?: emptySet(),
                 meterCustomNames = decodeStringMap(prefs[KEY_METER_CUSTOM_NAMES]),
-                meterRecipients = decodeStringMap(prefs[KEY_METER_RECIPIENTS])
+                meterRecipients = decodeStringMap(prefs[KEY_METER_RECIPIENTS]),
+                meterPricingOverrides = decodePricingOverrides(prefs[KEY_METER_PRICING_OVERRIDES])
             )
         }
 
     fun defaultFixedFeeLabel(): String = context.getString(R.string.default_fixed_fee_label)
 
-    suspend fun saveMeterMetadata(meterId: String, customName: String, recipientName: String) {
+    suspend fun saveMeterMetadata(
+        meterId: String,
+        customName: String,
+        recipientName: String,
+        pricingOverride: MeterPricingOverride? = null
+    ) {
         context.vattarDataStore.edit { prefs ->
             val names = decodeStringMap(prefs[KEY_METER_CUSTOM_NAMES]).toMutableMap()
             val cleanName = sanitizeText(customName)
@@ -134,6 +176,14 @@ class SettingsRepository(private val context: Context) {
             val cleanRecipient = sanitizeText(recipientName)
             if (cleanRecipient.isBlank()) recipients.remove(meterId) else recipients[meterId] = cleanRecipient
             prefs[KEY_METER_RECIPIENTS] = json.encodeToString(recipients)
+
+            val overrides = decodePricingOverrides(prefs[KEY_METER_PRICING_OVERRIDES]).toMutableMap()
+            if (pricingOverride == null) {
+                overrides.remove(meterId)
+            } else {
+                overrides[meterId] = pricingOverride
+            }
+            prefs[KEY_METER_PRICING_OVERRIDES] = json.encodeToString(overrides)
         }
     }
 
@@ -198,6 +248,15 @@ class SettingsRepository(private val context: Context) {
         }
     }
 
+    private fun decodePricingOverrides(raw: String?): Map<String, MeterPricingOverride> {
+        if (raw.isNullOrBlank()) return emptyMap()
+        return try {
+            json.decodeFromString<Map<String, MeterPricingOverride>>(raw)
+        } catch (_: Exception) {
+            emptyMap()
+        }
+    }
+
     private fun sanitizeText(input: String): String {
         // Strip control chars and BiDi override characters (U+202A..U+202E, U+2066..U+2069)
         return input
@@ -231,5 +290,6 @@ class SettingsRepository(private val context: Context) {
         private val KEY_KNOWN_HOSTS = stringSetPreferencesKey("known_meter_hosts")
         private val KEY_METER_CUSTOM_NAMES = stringPreferencesKey("meter_custom_names_json")
         private val KEY_METER_RECIPIENTS = stringPreferencesKey("meter_recipients_json")
+        private val KEY_METER_PRICING_OVERRIDES = stringPreferencesKey("meter_pricing_overrides_json")
     }
 }

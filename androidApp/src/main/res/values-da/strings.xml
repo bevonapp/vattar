@@ -87,4 +87,5 @@
     <string name="settings_custom_grid_day">Custom day grid fee (EUR-c/kWh, excl. VAT)</string>
     <string name="settings_custom_grid_night">Custom night grid fee (EUR-c/kWh, excl. VAT)</string>
     <string name="pdf_row_fixed_energy">Electricity (fixed avg %1$s EUR-c/kWh)</string>
+    <string name="dialog_meter_custom_pricing">Tilpasset pris for denne måler</string>
 </resources>

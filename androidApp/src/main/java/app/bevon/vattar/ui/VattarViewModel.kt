@@ -19,6 +19,7 @@ import app.bevon.vattar.core.pricing.EuropeanBiddingZones
 import app.bevon.vattar.core.pricing.GridTariffCatalog
 import app.bevon.vattar.core.pricing.SpotPriceClient
 import app.bevon.vattar.data.AppSettings
+import app.bevon.vattar.data.MeterPricingOverride
 import app.bevon.vattar.data.SettingsRepository
 import app.bevon.vattar.discovery.MeterDiscoveryService
 import app.bevon.vattar.pdf.InvoicePdfGenerator
@@ -128,9 +129,20 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
         discoverAndRefresh()
     }
 
-    fun updateMeterMetadata(meterId: String, customName: String, recipientName: String) {
-        viewModelScope.launch {
-            settingsRepo.saveMeterMetadata(meterId, customName, recipientName)
+    fun updateMeterMetadata(
+        meterId: String,
+        customName: String,
+        recipientName: String,
+        pricingOverride: MeterPricingOverride? = null
+    ) {
+        refreshJob?.cancel()
+        refreshJob = viewModelScope.launch {
+            settingsRepo.saveMeterMetadata(meterId, customName, recipientName, pricingOverride)
+            val currentPairs = _uiState.value.meters.map { it.meter to it.rawHardwareName }
+            if (currentPairs.isNotEmpty()) {
+                val updatedSettings = settingsRepo.settingsFlow.first()
+                refreshMonthToDateData(currentPairs, updatedSettings)
+            }
         }
     }
 
@@ -250,9 +262,13 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
 
             _uiState.update { it.copy(isLoadingPreview = true, errorMessage = null) }
             try {
+                val defaultFixedLabel = settingsRepo.defaultFixedFeeLabel()
+                val perMeterConfigs = metersToBill.associate { it.id to settings.billingConfigForMeter(it.id, defaultFixedLabel) }
+                val needsSpot = perMeterConfigs.values.any { it.energyPricingMode == EnergyPricingMode.SPOT }
+
                 val (seriesList, spotPrices) = coroutineScope {
                     val spotDeferred = async {
-                        if (settings.energyPricingMode == EnergyPricingMode.SPOT) {
+                        if (needsSpot) {
                             spotPriceClient.fetchHistoricalPrices(
                                 biddingZone = zoneInfo.code,
                                 fromEpochSeconds = period.startEpochSeconds,
@@ -275,11 +291,12 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
                     meterDeferreds.awaitAll() to spotDeferred.await()
                 }
 
-                val invoice = InvoiceCalculator.calculate(
+                val defaultConfig = settings.toBillingConfig(defaultFixedLabel)
+                val invoice = InvoiceCalculator.calculatePerMeter(
                     period = period,
-                    meterSeries = seriesList,
+                    meterConfigs = seriesList.map { it to (perMeterConfigs[it.meter.id] ?: defaultConfig) },
                     spotPrices = spotPrices,
-                    config = settings.toBillingConfig(settingsRepo.defaultFixedFeeLabel()),
+                    defaultConfig = defaultConfig,
                     tariffCatalog = tariffCatalog
                 )
 
@@ -403,9 +420,16 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
 
         _uiState.update { it.copy(isLoadingData = true, errorMessage = null) }
         try {
+            val defaultFixedLabel = settingsRepo.defaultFixedFeeLabel()
+            val defaultConfig = settings.toBillingConfig(defaultFixedLabel)
+            val perMeterConfigs = meterPairs.associate { (m, _) ->
+                m.id to settings.billingConfigForMeter(m.id, defaultFixedLabel)
+            }
+            val needsSpot = perMeterConfigs.values.any { it.energyPricingMode == EnergyPricingMode.SPOT }
+
             val (spotPrices, perMeterData) = coroutineScope {
                 val spotDeferred = async {
-                    if (settings.energyPricingMode == EnergyPricingMode.SPOT) {
+                    if (needsSpot) {
                         spotPriceClient.fetchHistoricalPrices(
                             biddingZone = zoneInfo.code,
                             fromEpochSeconds = period.startEpochSeconds,
@@ -435,18 +459,18 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
                 spotDeferred.await() to meterDeferreds.awaitAll()
             }
 
-            val billingConfig = settings.toBillingConfig(settingsRepo.defaultFixedFeeLabel())
-            val validSeries = mutableListOf<MeterReadingSeries>()
+            val validSeriesConfigs = mutableListOf<Pair<MeterReadingSeries, app.bevon.vattar.core.billing.BillingConfig>>()
 
             val cardStates = perMeterData.map { (meter, rawName, live, intervals) ->
                 if (intervals != null) {
                     val series = MeterReadingSeries(meter, intervals)
-                    validSeries += series
+                    val meterCfg = perMeterConfigs[meter.id] ?: defaultConfig
+                    validSeriesConfigs += (series to meterCfg)
                     val summary = InvoiceCalculator.calculate(
                         period = period,
                         meterSeries = listOf(series),
                         spotPrices = spotPrices,
-                        config = billingConfig,
+                        config = meterCfg,
                         tariffCatalog = tariffCatalog
                     )
                     MeterCardState(
@@ -465,12 +489,12 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
                 }
             }
 
-            val combined = if (validSeries.size > 1) {
-                InvoiceCalculator.calculate(
+            val combined = if (validSeriesConfigs.size > 1) {
+                InvoiceCalculator.calculatePerMeter(
                     period = period,
-                    meterSeries = validSeries,
+                    meterConfigs = validSeriesConfigs,
                     spotPrices = spotPrices,
-                    config = billingConfig,
+                    defaultConfig = defaultConfig,
                     tariffCatalog = tariffCatalog
                 )
             } else {

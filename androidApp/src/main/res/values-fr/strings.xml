@@ -87,4 +87,5 @@
     <string name="settings_custom_grid_day">Tarif réseau jour (c/kWh, HT)</string>
     <string name="settings_custom_grid_night">Tarif réseau nuit (c/kWh, HT)</string>
     <string name="pdf_row_fixed_energy">Électricité fixe (moy. %1$s c/kWh)</string>
+    <string name="dialog_meter_custom_pricing">Tarification personnalisée pour ce compteur</string>
 </resources>

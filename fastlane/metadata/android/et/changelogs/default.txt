@@ -1,1 +1,1 @@
-v0.3.0: Lisatud fikseeritud elektrihind (ühtne 24/7 või päev/öö oma kellaaegadega, töötab täiesti offline) ning kohandatud päeva/öö võrgutasud seadetes.
+v0.3.1: Loenduripõhine kohandatud elektri- ja võrguhinnastamine (iga loenduri kohta saab eraldi määrata börsi- või fikseeritud tariifi ja võrgutasu).

@@ -17,14 +17,14 @@ RepoType: git
 Repo: https://github.com/bevonapp/vattar.git
 
 Builds:
-  - versionName: 0.3.0
-    versionCode: 5
-    commit: v0.3.0
+  - versionName: 0.3.1
+    versionCode: 6
+    commit: v0.3.1
     subdir: androidApp
     gradle:
       - yes
 
 AutoUpdateMode: Version v%v
 UpdateCheckMode: Tags
-CurrentVersion: 0.3.0
-CurrentVersionCode: 5
+CurrentVersion: 0.3.1
+CurrentVersionCode: 6

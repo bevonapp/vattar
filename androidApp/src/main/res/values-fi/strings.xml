@@ -87,4 +87,5 @@
     <string name="settings_custom_grid_day">Oma päiväsiirtomaksu (snt/kWh, ALV 0 %)</string>
     <string name="settings_custom_grid_night">Oma yösiirtomaksu (snt/kWh, ALV 0 %)</string>
     <string name="pdf_row_fixed_energy">Kiinteä sähkö (ka. %1$s snt/kWh)</string>
+    <string name="dialog_meter_custom_pricing">Oma hinnoittelu tälle mittarille</string>
 </resources>

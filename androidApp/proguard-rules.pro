@@ -2,10 +2,17 @@
 -keepattributes *Annotation*, InnerClasses, Signature
 -dontnote kotlinx.serialization.AnnotationsKt
 -keep,includedescriptorclasses class app.bevon.vattar.core.**$$serializer { *; }
+-keep,includedescriptorclasses class app.bevon.vattar.data.**$$serializer { *; }
 -keepclassmembers class app.bevon.vattar.core.** {
     *** Companion;
 }
+-keepclassmembers class app.bevon.vattar.data.** {
+    *** Companion;
+}
 -keepclasseswithmembers class app.bevon.vattar.core.** {
+    kotlinx.serialization.KSerializer serializer(...);
+}
+-keepclasseswithmembers class app.bevon.vattar.data.** {
     kotlinx.serialization.KSerializer serializer(...);
 }
 

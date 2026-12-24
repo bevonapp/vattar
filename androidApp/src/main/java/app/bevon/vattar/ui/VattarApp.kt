@@ -51,6 +51,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -83,6 +84,7 @@ import app.bevon.vattar.core.meter.DiscoveredMeter
 import app.bevon.vattar.core.pricing.EuropeanBiddingZones
 import app.bevon.vattar.core.pricing.GridTariffCatalog
 import app.bevon.vattar.data.AppSettings
+import app.bevon.vattar.data.MeterPricingOverride
 import java.text.NumberFormat
 import java.util.Locale
 
@@ -234,10 +236,11 @@ fun VattarApp(viewModel: VattarViewModel) {
             EditMeterDialog(
                 initialName = state.settings?.meterCustomNames?.get(editingCard.meter.id) ?: editingCard.meter.name,
                 initialRecipient = state.settings?.meterRecipients?.get(editingCard.meter.id) ?: "",
+                initialOverride = state.settings?.meterPricingOverrides?.get(editingCard.meter.id),
                 onDismiss = { editingMeterId = null },
-                onConfirm = { newName, newRecipient ->
+                onConfirm = { newName, newRecipient, override ->
                     editingMeterId = null
-                    viewModel.updateMeterMetadata(editingCard.meter.id, newName, newRecipient)
+                    viewModel.updateMeterMetadata(editingCard.meter.id, newName, newRecipient, override)
                 }
             )
         }
@@ -1131,20 +1134,41 @@ private fun ManualIpDialog(
     )
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun EditMeterDialog(
     initialName: String,
     initialRecipient: String,
+    initialOverride: MeterPricingOverride?,
     onDismiss: () -> Unit,
-    onConfirm: (String, String) -> Unit
+    onConfirm: (String, String, MeterPricingOverride?) -> Unit
 ) {
     var name by rememberSaveable { mutableStateOf(initialName) }
     var recipient by rememberSaveable { mutableStateOf(initialRecipient) }
+    var useCustomPricing by rememberSaveable { mutableStateOf(initialOverride != null) }
+    var modeName by rememberSaveable { mutableStateOf((initialOverride?.energyPricingMode ?: EnergyPricingMode.SPOT).name) }
+    val mode = EnergyPricingMode.entries.firstOrNull { it.name == modeName } ?: EnergyPricingMode.SPOT
+    var modeExpanded by remember { mutableStateOf(false) }
+
+    var marginText by rememberSaveable { mutableStateOf(formatNum(initialOverride?.supplierMarginCentsPerKwh ?: 0.0, 2)) }
+    var flatText by rememberSaveable { mutableStateOf(formatNum(initialOverride?.fixedEnergyFlatCentsPerKwh ?: 0.0, 2)) }
+    var dayText by rememberSaveable { mutableStateOf(formatNum(initialOverride?.fixedEnergyDayCentsPerKwh ?: 0.0, 2)) }
+    var nightText by rememberSaveable { mutableStateOf(formatNum(initialOverride?.fixedEnergyNightCentsPerKwh ?: 0.0, 2)) }
+    var nightStartText by rememberSaveable { mutableStateOf((initialOverride?.fixedEnergyNightStartHour ?: 22).toString()) }
+    var nightEndText by rememberSaveable { mutableStateOf((initialOverride?.fixedEnergyNightEndHour ?: 7).toString()) }
+
+    var useCustomGrid by rememberSaveable { mutableStateOf(initialOverride?.useCustomGridFees ?: false) }
+    var gridDayText by rememberSaveable { mutableStateOf(formatNum(initialOverride?.customDayGridFeeCents ?: 0.0, 2)) }
+    var gridNightText by rememberSaveable { mutableStateOf(formatNum(initialOverride?.customNightGridFeeCents ?: 0.0, 2)) }
+
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.dialog_edit_meter_title)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
@@ -1159,10 +1183,169 @@ private fun EditMeterDialog(
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
+
+                HorizontalDivider(modifier = Modifier.padding(vertical = 2.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = stringResource(R.string.dialog_meter_custom_pricing),
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.weight(1f).padding(end = 8.dp)
+                    )
+                    Switch(checked = useCustomPricing, onCheckedChange = { useCustomPricing = it })
+                }
+
+                if (useCustomPricing) {
+                    val activeModeLabel = when (mode) {
+                        EnergyPricingMode.SPOT -> stringResource(R.string.settings_energy_mode_spot)
+                        EnergyPricingMode.FIXED_FLAT -> stringResource(R.string.settings_energy_mode_fixed_flat)
+                        EnergyPricingMode.FIXED_DAY_NIGHT -> stringResource(R.string.settings_energy_mode_fixed_day_night)
+                    }
+                    ExposedDropdownMenuBox(expanded = modeExpanded, onExpandedChange = { modeExpanded = !modeExpanded }) {
+                        OutlinedTextField(
+                            value = activeModeLabel,
+                            onValueChange = {},
+                            readOnly = true,
+                            label = { Text(stringResource(R.string.settings_energy_pricing_mode)) },
+                            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = modeExpanded) },
+                            modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryNotEditable).fillMaxWidth()
+                        )
+                        ExposedDropdownMenu(expanded = modeExpanded, onDismissRequest = { modeExpanded = false }) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.settings_energy_mode_spot)) },
+                                onClick = { modeName = EnergyPricingMode.SPOT.name; modeExpanded = false }
+                            )
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.settings_energy_mode_fixed_flat)) },
+                                onClick = { modeName = EnergyPricingMode.FIXED_FLAT.name; modeExpanded = false }
+                            )
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.settings_energy_mode_fixed_day_night)) },
+                                onClick = { modeName = EnergyPricingMode.FIXED_DAY_NIGHT.name; modeExpanded = false }
+                            )
+                        }
+                    }
+
+                    when (mode) {
+                        EnergyPricingMode.SPOT -> {
+                            OutlinedTextField(
+                                value = marginText,
+                                onValueChange = { marginText = it },
+                                label = { Text(stringResource(R.string.settings_supplier_margin)) },
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                                singleLine = true,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+                        EnergyPricingMode.FIXED_FLAT -> {
+                            OutlinedTextField(
+                                value = flatText,
+                                onValueChange = { flatText = it },
+                                label = { Text(stringResource(R.string.settings_fixed_energy_flat)) },
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                                singleLine = true,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+                        EnergyPricingMode.FIXED_DAY_NIGHT -> {
+                            OutlinedTextField(
+                                value = dayText,
+                                onValueChange = { dayText = it },
+                                label = { Text(stringResource(R.string.settings_fixed_energy_day)) },
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                                singleLine = true,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            OutlinedTextField(
+                                value = nightText,
+                                onValueChange = { nightText = it },
+                                label = { Text(stringResource(R.string.settings_fixed_energy_night)) },
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                                singleLine = true,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                OutlinedTextField(
+                                    value = nightStartText,
+                                    onValueChange = { nightStartText = it },
+                                    label = { Text(stringResource(R.string.settings_night_start_hour)) },
+                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                    singleLine = true,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                OutlinedTextField(
+                                    value = nightEndText,
+                                    onValueChange = { nightEndText = it },
+                                    label = { Text(stringResource(R.string.settings_night_end_hour)) },
+                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                    singleLine = true,
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+                        }
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            text = stringResource(R.string.settings_grid_custom_option),
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.weight(1f).padding(end = 8.dp)
+                        )
+                        Switch(checked = useCustomGrid, onCheckedChange = { useCustomGrid = it })
+                    }
+
+                    if (useCustomGrid) {
+                        OutlinedTextField(
+                            value = gridDayText,
+                            onValueChange = { gridDayText = it },
+                            label = { Text(stringResource(R.string.settings_custom_grid_day)) },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        OutlinedTextField(
+                            value = gridNightText,
+                            onValueChange = { gridNightText = it },
+                            label = { Text(stringResource(R.string.settings_custom_grid_night)) },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                }
             }
         },
         confirmButton = {
-            TextButton(onClick = { onConfirm(name, recipient) }) {
+            TextButton(
+                onClick = {
+                    fun parseDec(s: String) = (s.replace(',', '.').toDoubleOrNull() ?: 0.0).coerceAtLeast(0.0)
+                    val override = if (useCustomPricing) {
+                        MeterPricingOverride(
+                            energyPricingMode = mode,
+                            fixedEnergyFlatCentsPerKwh = parseDec(flatText),
+                            fixedEnergyDayCentsPerKwh = parseDec(dayText),
+                            fixedEnergyNightCentsPerKwh = parseDec(nightText),
+                            fixedEnergyNightStartHour = (nightStartText.toIntOrNull() ?: 22).coerceIn(0, 23),
+                            fixedEnergyNightEndHour = (nightEndText.toIntOrNull() ?: 7).coerceIn(0, 23),
+                            supplierMarginCentsPerKwh = parseDec(marginText),
+                            useCustomGridFees = useCustomGrid,
+                            customDayGridFeeCents = parseDec(gridDayText),
+                            customNightGridFeeCents = parseDec(gridNightText)
+                        )
+                    } else {
+                        null
+                    }
+                    onConfirm(name, recipient, override)
+                }
+            ) {
                 Text(stringResource(R.string.action_save))
             }
         },

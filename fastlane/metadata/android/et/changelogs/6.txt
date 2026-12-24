@@ -1,0 +1,1 @@
+v0.3.1: Loenduripõhine kohandatud elektri- ja võrguhinnastamine (iga loenduri kohta saab eraldi määrata börsi- või fikseeritud tariifi ja võrgutasu).
