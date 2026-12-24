@@ -14,6 +14,6 @@ Before creating and pushing any new `v*` release tag (e.g., `v0.4.0`):
 
 ## Open-Source & Privacy Rules
 
-- This repository is strictly **MIT-licensed open source** — never commit proprietary business logic, private keys, or credentials.
+- This repository is strictly **GPL-3.0-or-later open source** — never commit proprietary business logic, private keys, or credentials.
 - Vattar is **cloud-free and stateless** — never add analytics, telemetry, or cloud backups of user settings (`android:allowBackup="false"`).
 - Keep `:core` 100% pure Kotlin (KMP-ready, zero Android dependencies) so future iOS support can share it directly.

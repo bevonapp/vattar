@@ -8,4 +8,4 @@ Key features:
 • One-tap PDF invoices: Generate a clear A4 PDF bill for the previous month and share via email, messaging apps, or cloud drive.
 • Multi-meter & combined billing: Rename each meter, assign separate recipients, send individual bills, or combine selected meters into one itemized invoice.
 • European spot prices & grid tariffs: Automatic historical spot prices (Elering / Nord Pool / Energy-Charts), day/night/weekend/holiday grid tariffs, state levies, VAT, supplier margin, and optional fixed monthly fees.
-• 100% private & open-source (MIT): Zero tracking, zero cloud storage.
+• 100% private & open-source (GPLv3): Zero tracking, zero cloud storage.

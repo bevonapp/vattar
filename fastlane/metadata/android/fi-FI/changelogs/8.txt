@@ -1,0 +1,2 @@
+• Vattarin lisenssi päivitetty GNU GPL v3.0 (GPL-3.0-or-later)
+• Lisätty Shelly Cloud -asennusohje verkkosivulle

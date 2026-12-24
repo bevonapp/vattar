@@ -1,0 +1,2 @@
+• Licenca ažurirana na GNU GPL v3.0 (GPL-3.0-or-later)
+• Dodan vodič za postavljanje Shelly Cloud na web stranicu

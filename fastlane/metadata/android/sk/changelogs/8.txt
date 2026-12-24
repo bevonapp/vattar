@@ -1,0 +1,2 @@
+• Licencia aktualizovaná na GNU GPL v3.0 (GPL-3.0-or-later)
+• Pridaný návod na nastavenie Shelly Cloud na web

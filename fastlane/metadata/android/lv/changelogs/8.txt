@@ -1,0 +1,2 @@
+• Licence atjaunināta uz GNU GPL v3.0 (GPL-3.0-or-later)
+• Pievienota Shelly Cloud iestatīšanas pamācība tīmekļa vietnē

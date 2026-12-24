@@ -1,0 +1,2 @@
+• Relicense Vattar under GNU GPL v3.0 (GPL-3.0-or-later)
+• Added Shelly Cloud setup guide to the website

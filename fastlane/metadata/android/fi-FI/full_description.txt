@@ -8,4 +8,4 @@ Ominaisuudet:
 • Yhden painalluksen PDF-lasku edelliseltä kuukaudelta ja jako sähköpostiin tai viestisovelluksiin.
 • Useiden mittarien tuki: nimeä mittarit, lähetä erilliset laskut tai yhdistä samaan laskuun.
 • Euroopan pörssihinnat (Elering / Nord Pool / Energy-Charts), päivä-/yö-/pyhäsiirtotariffit, sähkövero, ALV ja valinnaiset kuukausimaksut.
-• 100 % yksityinen ja avoin lähdekoodi (MIT).
+• 100 % yksityinen ja avoin lähdekoodi (GPLv3).

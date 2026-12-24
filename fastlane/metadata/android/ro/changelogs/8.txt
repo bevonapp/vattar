@@ -1,0 +1,2 @@
+• Licență actualizată la GNU GPL v3.0 (GPL-3.0-or-later)
+• Adăugat ghid de configurare Shelly Cloud pe site

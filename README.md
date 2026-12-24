@@ -36,4 +36,4 @@ Vattar connects directly to a local energy meter over your home Wi-Fi (no cloud 
 
 ## License
 
-[MIT](LICENSE)
+[GNU GPL v3.0 or later](LICENSE)

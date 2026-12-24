@@ -4,7 +4,7 @@
 Categories:
   - Money
   - System
-License: MIT
+License: GPL-3.0-or-later
 AuthorName: Vattar Contributors
 WebSite: https://bevonapp.github.io/vattar/
 SourceCode: https://github.com/bevonapp/vattar
@@ -17,14 +17,14 @@ RepoType: git
 Repo: https://github.com/bevonapp/vattar.git
 
 Builds:
-  - versionName: 0.4.0
-    versionCode: 7
-    commit: v0.4.0
+  - versionName: 0.4.1
+    versionCode: 8
+    commit: v0.4.1
     subdir: androidApp
     gradle:
       - yes
 
 AutoUpdateMode: Version v%v
 UpdateCheckMode: Tags
-CurrentVersion: 0.4.0
-CurrentVersionCode: 7
+CurrentVersion: 0.4.1
+CurrentVersionCode: 8

@@ -1,0 +1,2 @@
+• Licentie bijgewerkt naar GNU GPL v3.0 (GPL-3.0-or-later)
+• Shelly Cloud-handleiding toegevoegd aan de website

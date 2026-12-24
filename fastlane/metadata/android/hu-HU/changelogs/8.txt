@@ -1,0 +1,2 @@
+• Licenc frissítve GNU GPL v3.0 (GPL-3.0-or-later) verzióra
+• Shelly Cloud beállítási útmutató hozzáadva a weboldalhoz

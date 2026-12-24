@@ -1,0 +1,2 @@
+• Licens uppdaterad till GNU GPL v3.0 (GPL-3.0-or-later)
+• Lade till Shelly Cloud-guide på webbplatsen
