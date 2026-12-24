@@ -1,0 +1,10 @@
+Vattar er en skyfri mobilapp med åpen kildekode for strøm-undermåling og gjennomsiktig månedlig fakturering.
+
+Kobler direkte til Shelly Pro 3EM-målere på ditt hjemme-Wi-Fi — uten skykonto eller 24/7-server.
+
+Funksjoner:
+• Automatisk Wi-Fi-søk finner alle Shelly Pro 3EM-målere lokalt.
+• Se denne månedens forbruk (kWh), kostnad (€) og effekt nå (W).
+• Lag PDF-faktura for forrige måned med ett trykk og del via e-post eller meldinger.
+• Støtte for flere målere: separate fakturaer eller samlefaktura.
+• Europeiske spotpriser, nettleie (dag/natt/helg/helligdag), avgifter og MVA.

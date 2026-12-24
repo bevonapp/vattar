@@ -1,0 +1,10 @@
+Vattar je aplikacija otvorenog koda bez oblaka za podbrojila električne energije i transparentne mjesečne račune.
+
+Povezuje se izravno putem kućnog Wi-Fi-ja s brojilima Shelly Pro 3EM — bez računa u oblaku i bez 24/7 poslužitelja.
+
+Značajke:
+• Automatsko otkrivanje Shelly Pro 3EM brojila na lokalnom Wi-Fi-ju.
+• Potrošnja tekućeg mjeseca (kWh), trošak (€) i trenutna snaga (W).
+• PDF račun za prošli mjesec jednim dodirom i dijeljenje e-poštom ili porukama.
+• Više brojila: pojedinačni ili zbirni računi.
+• Europske burzovne cijene, mrežarine, naknade i PDV.

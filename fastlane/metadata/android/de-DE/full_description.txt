@@ -1,0 +1,10 @@
+Vattar ist eine quelloffene, cloud-freie App für Strom-Unterzählung und transparente monatliche Abrechnungen.
+
+Verbindet sich direkt über dein Heim-WLAN mit einem oder mehreren Shelly Pro 3EM Zählern — ohne Cloud-Konto und ohne 24/7-Server.
+
+Funktionen:
+• Automatische WLAN-Erkennung findet alle Shelly Pro 3EM Zähler im lokalen Netz.
+• Aktueller Monatsverbrauch (kWh), Kosten (€) und Live-Leistung (W) auf einen Blick.
+• PDF-Rechnung für den Vormonat mit einem Tippen erstellen und per E-Mail oder Messenger teilen.
+• Mehrere Zähler: umbenennen, einzeln abrechnen oder als Sammelrechnung kombinieren.
+• Europäische Börsenpreise, Netzentgelte (Tag/Nacht/Wochenende/Feiertag), Steuern, MwSt. und optionale Grundgebühren.

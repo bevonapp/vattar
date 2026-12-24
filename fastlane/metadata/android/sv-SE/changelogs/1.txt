@@ -1,0 +1,1 @@
+Första versionen med öppen källkod: automatisk Shelly Pro 3EM-sökning, europeiska spot- och nättariffer samt PDF-fakturor.

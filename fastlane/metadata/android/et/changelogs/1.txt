@@ -1,0 +1,1 @@
+Esmane avatud lähtekoodiga versioon: automaatne Shelly Pro 3EM leidmine, Euroopa börsi- ja võrgutariifid, mitme loenduri tugi ja PDF-arvete jagamine.

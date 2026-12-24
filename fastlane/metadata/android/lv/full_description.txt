@@ -1,0 +1,10 @@
+Vattar ir atvērtā pirmkoda lietotne bez mākoņa elektroenerģijas apakšuzskaitei un pārskatāmu ikmēneša rēķinu sagatavošanai.
+
+Savienojas tieši ar Shelly Pro 3EM skaitītājiem mājas Wi-Fi tīklā — bez mākoņa konta un bez 24/7 servera.
+
+Galvenās iespējas:
+• Automātiska skaitītāju atrašana mājas Wi-Fi tīklā.
+• Tekošā mēneša patēriņš (kWh), izmaksas (€) un momentānā jauda (W).
+• Iepriekšējā mēneša PDF rēķins ar vienu pieskārienu un kopīgošana e-pastā vai čatos.
+• Vairāku skaitītāju atbalsts: individuāli vai apvienoti rēķini.
+• Eiropas biržas cenas, dienas/nakts/brīvdienu tīkla tarifi, nodokļi un PVN.

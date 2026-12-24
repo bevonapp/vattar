@@ -1,0 +1,10 @@
+Vattar je open-source aplikace bez cloudu pro podružné měření elektřiny a přehledné měsíční vyúčtování.
+
+Připojuje se přímo přes domácí Wi-Fi k elektroměrům Shelly Pro 3EM — bez cloudového účtu a bez 24/7 serveru.
+
+Funkce:
+• Automatické vyhledání elektroměrů Shelly Pro 3EM v lokální Wi-Fi.
+• Aktuální měsíční spotřeba (kWh), cena (€) a okamžitý výkon (W).
+• PDF faktura za minulý měsíc jedním klepnutím a sdílení e-mailem či chatem.
+• Více elektroměrů: samostatné faktury nebo souhrnná faktura.
+• Evropské spotové ceny, distribuční tarify, daně a DPH.

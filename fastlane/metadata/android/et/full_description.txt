@@ -1,0 +1,11 @@
+Vattar on avatud lähtekoodiga pilvevaba mobiiliäpp elektrienergia alamarvestuseks ja läbipaistvate igakuiste elektriarvete koostamiseks.
+
+Ühendub otse koduses Wi-Fi võrgus ühe või mitme Shelly Pro 3EM energiaarvestiga — pilvekonto, kuutasu ega 24/7 serverit pole vaja.
+
+Peamised võimalused:
+• Automaatne leidmine Wi-Fi-s: Tuvastab koduvõrgus kõik Shelly Pro 3EM loendurid automaatselt.
+• Jooksva kuu ülevaade: Näed kohe selle kuu tarbimist (kWh), tegelikku kulu (€) ja hetkevõimsust (W).
+• Ühe nupuga PDF-arve: Koostab eelmise kuu selge A4 PDF-arve ja avab jagamismenüü (e-post, sõnumirakendused jne).
+• Mitu loendurit ja koondarve: Nimeta loendurid ümber, määra eraldi saajad, saada arve iga loenduri kohta eraldi või summeeri valitud loendurid ühele arvele.
+• Euroopa börsihinnad ja võrgutasud: Ajaloolised börsihinnad (Elering / Nord Pool / Energy-Charts), päeva-/öö-/nädalavahetuse ja riigipühade võrgutariifid, riiklikud tasud, käibemaks, marginaal ja valikulised kuutasud.
+• 100% privaatne ja avatud lähtekoodiga (MIT).

@@ -1,0 +1,10 @@
+Vattar est une application open source et sans cloud pour le sous-comptage électrique et la facturation mensuelle transparente.
+
+Connectez-vous directement à vos compteurs Shelly Pro 3EM sur votre Wi-Fi local — sans compte cloud ni serveur 24/7.
+
+Fonctionnalités :
+• Découverte Wi-Fi automatique de tous les compteurs Shelly Pro 3EM.
+• Suivi du mois en cours (kWh, coût en € et puissance instantanée en W).
+• Facture PDF A4 du mois précédent en un clic, partageable par e-mail ou messagerie.
+• Multi-compteurs : factures individuelles ou facture combinée détaillée.
+• Prix spot européens, tarifs réseau (HP/HC, week-end, jours fériés), taxes et TVA.

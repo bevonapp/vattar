@@ -1,0 +1,10 @@
+Vattar je odprtokodna aplikacija brez oblaka za podštevce elektrike in pregledne mesečne obračune.
+
+Poveže se neposredno prek domačega Wi-Fi omrežja s števci Shelly Pro 3EM — brez računa v oblaku in brez 24/7 strežnika.
+
+Funkcije:
+• Samodejno odkrivanje števcev Shelly Pro 3EM v lokalnem Wi-Fi omrežju.
+• Poraba tekočega meseca (kWh), strošek (€) in trenutna moč (W).
+• PDF račun za pretekli mesec z enim dotikom in deljenje po e-pošti ali klepetu.
+• Več števcev: posamezni ali skupni računi.
+• Evropske borzne cene, omrežnine, prispevki in DDV.

@@ -1,0 +1,1 @@
+Lokalny odczyt Shelly Pro 3EM i miesięczne rachunki PDF za prąd.

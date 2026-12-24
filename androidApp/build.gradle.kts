@@ -13,13 +13,27 @@ android {
         applicationId = "app.bevon.vattar"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = (project.findProperty("vattarVersionCode") as String?)?.toIntOrNull() ?: 1
+        versionName = (project.findProperty("vattarVersionName") as String?) ?: "0.1.0"
+    }
+
+    signingConfigs {
+        val ksPath = System.getenv("VATTAR_KEYSTORE_PATH")
+        if (!ksPath.isNullOrBlank() && file(ksPath).exists()) {
+            create("release") {
+                storeFile = file(ksPath)
+                storePassword = System.getenv("VATTAR_KEYSTORE_PASSWORD") ?: ""
+                keyAlias = System.getenv("VATTAR_KEY_ALIAS") ?: ""
+                keyPassword = System.getenv("VATTAR_KEY_PASSWORD")
+                    ?: System.getenv("VATTAR_KEYSTORE_PASSWORD") ?: ""
+            }
+        }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
+            signingConfig = signingConfigs.findByName("release")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"

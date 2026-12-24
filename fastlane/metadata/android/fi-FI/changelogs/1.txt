@@ -1,0 +1,1 @@
+Ensimmäinen avoimen lähdekoodin julkaisu: automaattinen Shelly Pro 3EM -haku, Euroopan pörssi- ja siirtotariffit sekä PDF-laskujen jako.

@@ -1,0 +1,1 @@
+Pierwsza wersja open source: automatyczne wykrywanie Shelly Pro 3EM, europejskie taryfy i udostępnianie rachunków PDF.

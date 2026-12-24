@@ -1,0 +1,1 @@
+Prvá open-source verzia s automatickým vyhľadaním Shelly Pro 3EM, európskymi tarifami a PDF faktúrami.

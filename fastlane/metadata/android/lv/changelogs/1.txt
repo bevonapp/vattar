@@ -1,0 +1,1 @@
+Pirmā atvērtā pirmkoda versija ar automātisku Shelly Pro 3EM atrašanu, Eiropas tarifiem un PDF rēķinu kopīgošanu.

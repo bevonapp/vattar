@@ -1,0 +1,1 @@
+Első nyílt forráskódú kiadás: automatikus Shelly Pro 3EM keresés, európai tarifák és PDF számlamegosztás.

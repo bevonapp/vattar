@@ -1,0 +1,1 @@
+Initial open-source release with automatic Shelly Pro 3EM discovery, European spot & grid tariffs, multi-meter support, and PDF invoice sharing.

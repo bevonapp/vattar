@@ -1,0 +1,1 @@
+Primeira versão open source com descoberta automática Shelly Pro 3EM, tarifas europeias e faturas PDF.

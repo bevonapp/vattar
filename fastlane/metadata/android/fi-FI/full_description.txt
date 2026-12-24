@@ -1,0 +1,11 @@
+Vattar on avoimen lähdekoodin pilvetön mobiilisovellus sähkön alamittaukseen ja läpinäkyvään kuukausilaskutukseen.
+
+Yhdistää suoraan kotiverkon Shelly Pro 3EM -energiamittareihin ilman pilvitiliä tai 24/7-palvelinta.
+
+Ominaisuudet:
+• Automaattinen Wi-Fi-haku löytää kaikki Shelly Pro 3EM -mittarit lähiverkosta.
+• Kuluvan kuukauden reaaliaikainen kulutus (kWh), kustannus (€) ja hetkellinen teho (W).
+• Yhden painalluksen PDF-lasku edelliseltä kuukaudelta ja jako sähköpostiin tai viestisovelluksiin.
+• Useiden mittarien tuki: nimeä mittarit, lähetä erilliset laskut tai yhdistä samaan laskuun.
+• Euroopan pörssihinnat (Elering / Nord Pool / Energy-Charts), päivä-/yö-/pyhäsiirtotariffit, sähkövero, ALV ja valinnaiset kuukausimaksut.
+• 100 % yksityinen ja avoin lähdekoodi (MIT).

@@ -1,0 +1,1 @@
+Eerste open-source versie met automatische Shelly Pro 3EM detectie, Europese tarieven en PDF-facturen.

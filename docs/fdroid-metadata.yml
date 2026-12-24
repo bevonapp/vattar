@@ -1,0 +1,29 @@
+# F-Droid metadata recipe for https://gitlab.com/fdroid/fdroiddata
+# Submit as metadata/app.bevon.vattar.yml once v0.1.0 is tagged on GitHub.
+
+Categories:
+  - Money
+  - System
+License: MIT
+AuthorName: Vattar Contributors
+SourceCode: https://github.com/bevonapp/vattar
+IssueTracker: https://github.com/bevonapp/vattar/issues
+Changelog: https://github.com/bevonapp/vattar/releases
+
+AutoName: Vattar
+
+RepoType: git
+Repo: https://github.com/bevonapp/vattar.git
+
+Builds:
+  - versionName: 0.1.0
+    versionCode: 1
+    commit: v0.1.0
+    subdir: androidApp
+    gradle:
+      - yes
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+CurrentVersion: 0.1.0
+CurrentVersionCode: 1

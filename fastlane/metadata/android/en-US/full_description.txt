@@ -1,0 +1,11 @@
+Vattar is an open-source, cloud-free mobile app for electricity sub-metering and transparent monthly utility billing.
+
+Connect directly to one or more Shelly Pro 3EM energy meters on your home Wi-Fi — no cloud account, no subscription, and no 24/7 server required.
+
+Key features:
+• Zero-config Wi-Fi discovery: Automatically finds all Shelly Pro 3EM meters on your local network.
+• Month-to-date live view: Instantly see current month consumption (kWh), real cost (€), and live power (W).
+• One-tap PDF invoices: Generate a clear A4 PDF bill for the previous month and share via email, messaging apps, or cloud drive.
+• Multi-meter & combined billing: Rename each meter, assign separate recipients, send individual bills, or combine selected meters into one itemized invoice.
+• European spot prices & grid tariffs: Automatic historical spot prices (Elering / Nord Pool / Energy-Charts), day/night/weekend/holiday grid tariffs, state levies, VAT, supplier margin, and optional fixed monthly fees.
+• 100% private & open-source (MIT): Zero tracking, zero cloud storage.

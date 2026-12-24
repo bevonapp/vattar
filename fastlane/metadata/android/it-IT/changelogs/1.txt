@@ -1,0 +1,1 @@
+Prima versione open source con rilevamento Shelly Pro 3EM, tariffe europee e bollette PDF.

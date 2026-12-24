@@ -1,0 +1,10 @@
+Vattar yra atvirojo kodo programėlė be debesies elektros energijos subapskaitai ir skaidrioms mėnesinėms sąskaitoms.
+
+Tiesiogiai jungiasi prie Shelly Pro 3EM skaitiklių namų Wi-Fi tinkle — be debesies paskyros ir be 24/7 serverio.
+
+Pagrindinės funkcijos:
+• Automatinė Shelly Pro 3EM skaitiklių paieška vietiniame Wi-Fi tinkle.
+• Einamojo mėnesio suvartojimas (kWh), kaina (€) ir momentinė galia (W).
+• Praėjusio mėnesio PDF sąskaita vienu paspaudimu ir dalinimasis el. paštu ar žinutėmis.
+• Kelių skaitiklių palaikymas: atskiros arba bendros sąskaitos.
+• Europos biržos kainos, dienos/nakties/švenčių tinklo tarifai, mokesčiai ir PVM.

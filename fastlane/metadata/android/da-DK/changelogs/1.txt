@@ -1,0 +1,1 @@
+Første open source-udgivelse med automatisk Shelly Pro 3EM-søgning, europæiske tariffer og PDF-fakturaer.

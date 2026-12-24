@@ -1,0 +1,10 @@
+A Vattar egy nyílt forráskódú, felhőmentes mobilalkalmazás villamosenergia-alméréshez és átlátható havi elszámoláshoz.
+
+Közvetlenül az otthoni Wi-Fi-n csatlakozik a Shelly Pro 3EM mérőkhöz — felhőfiók és 24/7 szerver nélkül.
+
+Funkciók:
+• Automatikus Wi-Fi keresés a Shelly Pro 3EM mérőkhöz.
+• Aktuális havi fogyasztás (kWh), költség (€) és pillanatnyi teljesítmény (W).
+• Előző havi PDF számla egy érintéssel, megosztással e-mailben vagy chaten.
+• Több mérő támogatása: különálló vagy összesített számlák.
+• Európai tőzsdei árak, hálózati tarifák, adók és ÁFA.
