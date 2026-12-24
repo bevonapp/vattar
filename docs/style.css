@@ -192,6 +192,61 @@ nav a:hover, nav a:focus-visible {
   color: var(--accent);
 }
 
+.guide {
+  padding: 0 0 3rem;
+}
+
+.guide-card {
+  padding: 1.75rem;
+}
+
+.guide-card h2 {
+  font-size: 1.35rem;
+  margin: 0 0 0.75rem;
+}
+
+.guide-intro {
+  margin: 0 0 1.25rem;
+  color: var(--muted);
+}
+
+.steps {
+  margin: 0 0 1.25rem;
+  padding-left: 1.35rem;
+  color: var(--text);
+}
+
+.steps > li {
+  margin-bottom: 0.75rem;
+}
+
+.steps ul {
+  margin: 0.45rem 0 0.25rem;
+  padding-left: 1.25rem;
+  color: var(--muted);
+}
+
+.steps a {
+  color: var(--accent);
+}
+
+.guide-card code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.9em;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 0.1rem 0.35rem;
+}
+
+.guide-note {
+  margin: 0;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
 footer {
   border-top: 1px solid var(--border);
   padding: 1.75rem 0;

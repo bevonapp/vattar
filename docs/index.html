@@ -18,6 +18,7 @@
       </a>
       <nav aria-label="Primary">
         <ul>
+          <li><a href="#shelly-cloud">Remote Access</a></li>
           <li><a href="https://github.com/bevonapp/vattar">GitHub</a></li>
           <li><a href="https://github.com/bevonapp/vattar/releases">Releases</a></li>
           <li><a href="privacy.html">Privacy</a></li>
@@ -72,6 +73,50 @@
         <h2>100% Private &amp; Open Source</h2>
         <p>Stateless and MIT-licensed. No analytics, no tracking, and no developer servers. Available in 24 European languages.</p>
       </article>
+    </section>
+
+    <section id="shelly-cloud" class="guide" aria-labelledby="shelly-cloud-heading">
+      <div class="card guide-card">
+        <h2 id="shelly-cloud-heading">Optional Remote Access (Shelly Cloud)</h2>
+        <p class="guide-intro">
+          Vattar works <strong>100% cloud-free on your home Wi-Fi</strong> by default. If you also want to view
+          consumption and generate PDF bills while away from home (4G/5G) or for meters at a remote property, you can
+          optionally connect your own Shelly Cloud account in under a minute.
+        </p>
+        <ol class="steps">
+          <li>
+            <strong>Open Shelly Smart Control:</strong> Use the official Shelly Smart Control app on
+            <strong>Android</strong>, <strong>iOS</strong>, or the web at
+            <a href="https://control.shelly.cloud" rel="noopener noreferrer">control.shelly.cloud</a>
+            and make sure your Shelly Pro 3EM / 3EM meter has Cloud enabled.
+          </li>
+          <li>
+            <strong>Find your Cloud Key:</strong> Open <strong>User Settings</strong> (profile / menu icon) →
+            <strong>Authorization Cloud Key</strong> → tap <strong>Get Key</strong>.
+          </li>
+          <li>
+            <strong>Copy two values:</strong>
+            <ul>
+              <li><strong>Server URL</strong> — works globally in every Shelly region (e.g. <code>https://shelly-123-eu.shelly.cloud</code>, <code>https://shelly-42-us.shelly.cloud</code>, or <code>https://shelly-15-ap.shelly.cloud</code>).</li>
+              <li><strong>Authorization Cloud Key</strong> — your private account token.</li>
+            </ul>
+          </li>
+          <li>
+            <strong>Paste into Vattar:</strong> Open <strong>Settings → Remote access (Shelly Cloud — optional)</strong>,
+            paste your Server URL and Authorization Cloud Key, and tap <strong>Save</strong>.
+          </li>
+          <li>
+            <strong>Automatic discovery &amp; local-first priority:</strong> No manual Device IDs are needed — Vattar
+            automatically finds all 3-phase Shelly meters on your account. On home Wi-Fi it always prefers fast local
+            LAN (<code>Wi-Fi</code> badge) and seamlessly falls back to <code>Cloud</code> when away.
+          </li>
+        </ol>
+        <p class="guide-note">
+          <strong>Privacy:</strong> Your key is stored exclusively on your device (cloud backup disabled) and sent
+          directly over HTTPS to your own <code>*.shelly.cloud</code> server. Tap <strong>Clear</strong> in Settings at
+          any time to disable remote access.
+        </p>
+      </div>
     </section>
   </main>
 
