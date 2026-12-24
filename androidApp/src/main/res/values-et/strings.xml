@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Vattar</string>
+    <string name="nav_home">Ülevaade</string>
+    <string name="nav_settings">Seaded</string>
+    <string name="action_refresh">Värskenda</string>
+    <string name="action_scan_again">Otsi Wi-Fi-st uuesti</string>
+    <string name="action_add_manual_ip">Lisa loendur IP järgi</string>
+    <string name="action_send_last_month_invoice">Saada eelmise kuu arve (%1$s)</string>
+    <string name="action_send_meter_invoice">Saada arve</string>
+    <string name="action_send_combined_invoice">Saada koondarve (%1$d loendurit)</string>
+    <string name="action_save">Salvesta</string>
+    <string name="action_cancel">Tühista</string>
+
+    <string name="status_scanning">Otsin kodusest Wi-Fi-st energiaarvesteid…</string>
+    <string name="status_loading_data">Loen arvesti andmeid ja börsihindu…</string>
+    <string name="status_generating_pdf">Koostan PDF-arvet…</string>
+    <string name="empty_no_meters_title">Selles Wi-Fi võrgus arvesteid ei leitud</string>
+    <string name="empty_no_meters_body">Ühendu koduse Wi-Fi-ga, kus Shelly Pro 3EM asub, või lisa arvesti IP-aadress käsitsi.</string>
+
+    <string name="card_this_month">Jooksev kuu (%1$s)</string>
+    <string name="card_combined_total">Kõik loendurid kokku (%1$s)</string>
+    <string name="label_live_power">Hetkel: %1$s W</string>
+    <string name="label_day_night_kwh">Päev %1$s kWh · Öö %2$s kWh</string>
+    <string name="label_avg_spot">Keskm. börs %1$s s/kWh</string>
+    <string name="label_select_to_combine">Lisa koondarvele</string>
+    <string name="share_invoice_chooser">Jaga elektriarvet</string>
+
+    <!-- Settings -->
+    <string name="settings_pricing_section">Piirkond ja hinnastamine</string>
+    <string name="settings_bidding_zone">Hinnapiirkond / riik</string>
+    <string name="settings_grid_tariff">Võrgupakett</string>
+    <string name="settings_supplier_margin">Elektrimüüja marginaal (s/kWh, km-ta)</string>
+    <string name="settings_fixed_fee_label">Valikulise kuutasu nimetus</string>
+    <string name="settings_fixed_fee_amount">Kuutasu summa (€, km-ta)</string>
+    <string name="settings_invoice_header_section">Arve päiseinfo (valikuline)</string>
+    <string name="settings_sender_name">Saatja nimi</string>
+    <string name="settings_sender_iban">Pangakonto (IBAN)</string>
+    <string name="settings_recipient_name">Saaja nimi</string>
+    <string name="settings_payment_terms">Maksetähtaeg (päeva)</string>
+    <string name="settings_manual_ip_hint">Loenduri IP-aadress (nt 192.168.1.50)</string>
+
+    <!-- PDF Invoice -->
+    <string name="pdf_title">ELEKTRIARVE</string>
+    <string name="pdf_period">Arveldusperiood</string>
+    <string name="pdf_issue_date">Kuupäev</string>
+    <string name="pdf_due_date">Maksetähtaeg</string>
+    <string name="pdf_from">Saatja</string>
+    <string name="pdf_to">Saaja</string>
+    <string name="pdf_iban">IBAN</string>
+    <string name="pdf_meters">Loendur(id)</string>
+    <string name="pdf_tariff">Tariif / Piirkond</string>
+    <string name="pdf_col_description">Kirjeldus</string>
+    <string name="pdf_col_quantity">Kogus</string>
+    <string name="pdf_col_amount">Summa (€)</string>
+    <string name="pdf_row_spot_energy">Börsielekter (kaalutud keskm. %1$s s/kWh)</string>
+    <string name="pdf_row_margin">Müüja marginaal (%1$s s/kWh)</string>
+    <string name="pdf_row_grid_day">Võrguteenus — Päev</string>
+    <string name="pdf_row_grid_night">Võrguteenus — Öö / NV / Riigipüha</string>
+    <string name="pdf_row_state_levies">Riiklikud tasud ja aktsiis</string>
+    <string name="pdf_row_ad_valorem">Protsentuaalne energiamaks</string>
+    <string name="pdf_row_subtotal">Vahesumma (km-ta)</string>
+    <string name="pdf_row_vat">Käibemaks (%1$s%%)</string>
+    <string name="pdf_row_total">TASUMISELE (km-ga)</string>
+    <string name="pdf_breakdown_title">Jaotus loendurite kaupa</string>
+    <string name="pdf_footer">Koostatud lokaalselt rakendusega Vattar (avatud lähtekoodiga, pilvevaba alamarvestus)</string>
+</resources>

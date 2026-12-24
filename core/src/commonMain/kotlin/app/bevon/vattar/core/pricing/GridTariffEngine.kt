@@ -1,0 +1,231 @@
+package app.bevon.vattar.core.pricing
+
+import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.Instant
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.offsetAt
+import kotlinx.datetime.toInstant
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import kotlin.math.min
+import kotlin.math.round
+
+@Serializable
+data class GridTariffCatalog(
+    val schemaVersion: String = "1.1.0",
+    val lastUpdated: String = "",
+    val adValoremTaxRates: Map<String, Double> = emptyMap(),
+    val exciseSchedules: Map<String, List<ExciseScheduleEntry>> = emptyMap(),
+    val vatSchedules: Map<String, List<VatScheduleEntry>> = emptyMap(),
+    val zonePresets: Map<String, List<GridTariffPreset>> = emptyMap()
+) {
+    fun presetsForZone(zoneCode: String): List<GridTariffPreset> =
+        zonePresets[zoneCode.uppercase()] ?: emptyList()
+
+    fun findPreset(zoneCode: String, presetId: String?): GridTariffPreset? {
+        val presets = presetsForZone(zoneCode)
+        if (presets.isEmpty()) return null
+        if (presetId.isNullOrBlank()) return presets.first()
+        return presets.firstOrNull { it.id == presetId } ?: presets.first()
+    }
+
+    fun resolveExciseEurPerKwh(zoneCode: String, date: LocalDate): Double {
+        val entries = exciseSchedules[zoneCode.uppercase()].orEmpty()
+        val matching = entries
+            .mapNotNull { entry ->
+                parseIsoDateOrNull(entry.effectiveFrom)?.let { eff -> eff to entry.exciseAndTaxEurPerKwh }
+            }
+            .sortedByDescending { it.first }
+        return matching.firstOrNull { it.first <= date }?.second
+            ?: matching.lastOrNull()?.second
+            ?: 0.0
+    }
+
+    fun resolveVatRate(zoneCode: String, date: LocalDate): Double {
+        val entries = vatSchedules[zoneCode.uppercase()].orEmpty()
+        val matching = entries
+            .mapNotNull { entry ->
+                parseIsoDateOrNull(entry.effectiveFrom)?.let { eff -> eff to entry.vatRate }
+            }
+            .sortedByDescending { it.first }
+        return matching.firstOrNull { it.first <= date }?.second
+            ?: matching.lastOrNull()?.second
+            ?: EuropeanBiddingZones.findByCode(zoneCode).defaultVatRate
+    }
+
+    fun resolveAdValoremTaxRate(zoneCode: String): Double =
+        adValoremTaxRates[zoneCode.uppercase()] ?: 0.0
+
+    companion object {
+        private val json = Json { ignoreUnknownKeys = true; isLenient = true }
+
+        fun fromJson(rawJson: String): GridTariffCatalog =
+            json.decodeFromString(serializer(), rawJson)
+
+        internal fun parseIsoDateOrNull(value: String): LocalDate? {
+            return try {
+                LocalDate.parse(value.take(10))
+            } catch (_: Exception) {
+                null
+            }
+        }
+    }
+}
+
+@Serializable
+data class ExciseScheduleEntry(
+    val effectiveFrom: String,
+    val exciseAndTaxEurPerKwh: Double,
+    val notes: String? = null
+)
+
+@Serializable
+data class VatScheduleEntry(
+    val effectiveFrom: String,
+    val vatRate: Double,
+    val notes: String? = null
+)
+
+@Serializable
+data class GridTariffPreset(
+    val id: String,
+    val name: String,
+    val dayFeeCents: Double = 0.0,
+    val nightFeeCents: Double = dayFeeCents,
+    val nightStartHour: Int = 22,
+    val nightEndHour: Int = 7,
+    val weekendIsNight: Boolean = false,
+    val holidaysAreNight: Boolean = false,
+    val scheduleRules: List<TariffScheduleRule> = emptyList()
+)
+
+@Serializable
+data class TariffScheduleRule(
+    val months: List<Int> = emptyList(),
+    val dayTypes: List<String> = emptyList(),
+    val daysOfWeek: List<Int> = emptyList(),
+    val dst: String? = null,
+    val hours: List<List<Int>> = emptyList(),
+    val feeCents: Double,
+    val tier: String? = null
+)
+
+/**
+ * Declarative European grid tariff evaluator.
+ * Evaluates optional priority-ordered [TariffScheduleRule] entries first,
+ * then falls back to day/night/weekend/holiday tariff windows.
+ */
+object GridTariffEngine {
+
+    fun isWeekend(date: LocalDate): Boolean =
+        date.dayOfWeek == DayOfWeek.SATURDAY || date.dayOfWeek == DayOfWeek.SUNDAY
+
+    /**
+     * Converts [DayOfWeek] to 0 = Sunday .. 6 = Saturday to match `gridTariffs.json` rules.
+     */
+    fun toJsDayOfWeek(dayOfWeek: DayOfWeek): Int = when (dayOfWeek) {
+        DayOfWeek.SUNDAY -> 0
+        DayOfWeek.MONDAY -> 1
+        DayOfWeek.TUESDAY -> 2
+        DayOfWeek.WEDNESDAY -> 3
+        DayOfWeek.THURSDAY -> 4
+        DayOfWeek.FRIDAY -> 5
+        DayOfWeek.SATURDAY -> 6
+    }
+
+    fun isDateInDst(date: LocalDate, timeZone: TimeZone): Boolean {
+        val targetOffset = timeZone.offsetAt(LocalDateTime(date.year, date.monthNumber, date.dayOfMonth, 12, 0).toInstant(timeZone)).totalSeconds
+        val janOffset = timeZone.offsetAt(LocalDateTime(date.year, 1, 15, 12, 0).toInstant(timeZone)).totalSeconds
+        val julOffset = timeZone.offsetAt(LocalDateTime(date.year, 7, 15, 12, 0).toInstant(timeZone)).totalSeconds
+        val stdOffset = min(janOffset, julOffset)
+        return targetOffset > stdOffset
+    }
+
+    fun isHourInHalfOpenInterval(hour: Int, startHour: Int, endHour: Int): Boolean {
+        if (hour !in 0..23) return false
+        if (startHour == 0 && endHour == 24) return true
+        val start = ((startHour % 24) + 24) % 24
+        val end = ((endHour % 24) + 24) % 24
+        if (start == end) return false
+        return if (start > end) {
+            hour >= start || hour < end
+        } else {
+            hour in start until end
+        }
+    }
+
+    fun isNightPeriod(
+        preset: GridTariffPreset,
+        localHour: Int,
+        isWeekend: Boolean,
+        isPublicHoliday: Boolean
+    ): Boolean {
+        if (isPublicHoliday && preset.holidaysAreNight) return true
+        if (isWeekend && preset.weekendIsNight) return true
+        return isHourInHalfOpenInterval(localHour, preset.nightStartHour, preset.nightEndHour)
+    }
+
+    fun computeHourlyGridFeeCents(
+        preset: GridTariffPreset,
+        date: LocalDate,
+        localHour: Int,
+        isWeekend: Boolean,
+        isPublicHoliday: Boolean,
+        isDst: Boolean
+    ): Double {
+        val dayType = when {
+            isPublicHoliday -> "holiday"
+            isWeekend -> "weekend"
+            else -> "weekday"
+        }
+        val jsDow = toJsDayOfWeek(date.dayOfWeek)
+
+        for (rule in preset.scheduleRules) {
+            if (matchesRule(rule, date.monthNumber, dayType, localHour, jsDow, isDst)) {
+                return roundFeeCents(rule.feeCents)
+            }
+        }
+
+        val isNight = isNightPeriod(preset, localHour, isWeekend, isPublicHoliday)
+        return roundFeeCents(if (isNight) preset.nightFeeCents else preset.dayFeeCents)
+    }
+
+    fun computeDailyGridFeeCents(
+        preset: GridTariffPreset,
+        date: LocalDate,
+        isWeekend: Boolean,
+        isPublicHoliday: Boolean,
+        timeZone: TimeZone? = null
+    ): List<Double> {
+        val isDst = timeZone?.let { isDateInDst(date, it) } ?: false
+        return (0..23).map { hour ->
+            computeHourlyGridFeeCents(preset, date, hour, isWeekend, isPublicHoliday, isDst)
+        }
+    }
+
+    private fun matchesRule(
+        rule: TariffScheduleRule,
+        month: Int,
+        dayType: String,
+        hour: Int,
+        jsDayOfWeek: Int,
+        isDst: Boolean
+    ): Boolean {
+        if (rule.dst == "summer" && !isDst) return false
+        if (rule.dst == "winter" && isDst) return false
+        if (rule.months.isNotEmpty() && month !in rule.months) return false
+        if (rule.daysOfWeek.isNotEmpty() && jsDayOfWeek !in rule.daysOfWeek) return false
+        if (rule.dayTypes.isNotEmpty() && "all" !in rule.dayTypes && dayType !in rule.dayTypes) return false
+        if (rule.hours.isNotEmpty()) {
+            val matchedHour = rule.hours.any { interval ->
+                interval.size >= 2 && isHourInHalfOpenInterval(hour, interval[0], interval[1])
+            }
+            if (!matchedHour) return false
+        }
+        return true
+    }
+
+    private fun roundFeeCents(value: Double): Double = round(value * 1000.0) / 1000.0
+}

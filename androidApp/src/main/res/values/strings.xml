@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Vattar</string>
+    <string name="nav_home">Overview</string>
+    <string name="nav_settings">Settings</string>
+    <string name="action_refresh">Refresh</string>
+    <string name="action_scan_again">Scan Wi-Fi again</string>
+    <string name="action_add_manual_ip">Add meter by IP</string>
+    <string name="action_send_last_month_invoice">Send previous month invoice (%1$s)</string>
+    <string name="action_send_meter_invoice">Send invoice</string>
+    <string name="action_send_combined_invoice">Send combined invoice (%1$d meters)</string>
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+
+    <string name="status_scanning">Searching home Wi-Fi for energy meters…</string>
+    <string name="status_loading_data">Reading meter data &amp; spot prices…</string>
+    <string name="status_generating_pdf">Generating PDF invoice…</string>
+    <string name="empty_no_meters_title">No energy meters found on this Wi-Fi</string>
+    <string name="empty_no_meters_body">Connect to your home Wi-Fi where your Shelly Pro 3EM is located, or add its IP address manually.</string>
+
+    <string name="card_this_month">This month (%1$s)</string>
+    <string name="card_combined_total">All meters combined (%1$s)</string>
+    <string name="label_live_power">Live: %1$s W</string>
+    <string name="label_day_night_kwh">Day %1$s kWh · Night %2$s kWh</string>
+    <string name="label_avg_spot">Avg spot %1$s c/kWh</string>
+    <string name="label_select_to_combine">Include in combined invoice</string>
+    <string name="share_invoice_chooser">Share electricity invoice</string>
+
+    <!-- Settings -->
+    <string name="settings_pricing_section">Region &amp; Pricing</string>
+    <string name="settings_bidding_zone">Bidding zone / country</string>
+    <string name="settings_grid_tariff">Grid tariff package</string>
+    <string name="settings_supplier_margin">Supplier margin (c/kWh, excl. VAT)</string>
+    <string name="settings_fixed_fee_label">Optional monthly fixed fee label</string>
+    <string name="settings_fixed_fee_amount">Monthly fixed fee (€, excl. VAT)</string>
+    <string name="settings_invoice_header_section">Invoice Header (Optional)</string>
+    <string name="settings_sender_name">Sender name</string>
+    <string name="settings_sender_iban">Bank account (IBAN)</string>
+    <string name="settings_recipient_name">Default recipient name</string>
+    <string name="settings_payment_terms">Payment terms (days)</string>
+    <string name="settings_manual_ip_hint">Meter IP address (e.g. 192.168.1.50)</string>
+
+    <!-- PDF Invoice -->
+    <string name="pdf_title">ELECTRICITY INVOICE</string>
+    <string name="pdf_period">Billing period</string>
+    <string name="pdf_issue_date">Issue date</string>
+    <string name="pdf_due_date">Due date</string>
+    <string name="pdf_from">From</string>
+    <string name="pdf_to">To</string>
+    <string name="pdf_iban">IBAN</string>
+    <string name="pdf_meters">Meter(s)</string>
+    <string name="pdf_tariff">Tariff / Zone</string>
+    <string name="pdf_col_description">Description</string>
+    <string name="pdf_col_quantity">Quantity</string>
+    <string name="pdf_col_amount">Amount (€)</string>
+    <string name="pdf_row_spot_energy">Electricity (spot weighted avg %1$s c/kWh)</string>
+    <string name="pdf_row_margin">Supplier margin (%1$s c/kWh)</string>
+    <string name="pdf_row_grid_day">Grid distribution — Day</string>
+    <string name="pdf_row_grid_night">Grid distribution — Night / Weekend / Holiday</string>
+    <string name="pdf_row_state_levies">State levies &amp; excise</string>
+    <string name="pdf_row_ad_valorem">Ad valorem energy tax</string>
+    <string name="pdf_row_subtotal">Subtotal (excl. VAT)</string>
+    <string name="pdf_row_vat">VAT (%1$s%%)</string>
+    <string name="pdf_row_total">TOTAL DUE (incl. VAT)</string>
+    <string name="pdf_breakdown_title">Per-Meter Breakdown</string>
+    <string name="pdf_footer">Generated locally with Vattar (open-source, cloud-free sub-metering)</string>
+</resources>

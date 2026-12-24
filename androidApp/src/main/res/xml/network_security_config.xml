@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Local energy meters (such as Shelly Pro 3EM) expose their JSON-RPC API over
+  local LAN HTTP. HTTPS is still used for all public spot-price APIs.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>
