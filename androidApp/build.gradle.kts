@@ -7,12 +7,12 @@ plugins {
 
 android {
     namespace = "app.bevon.vattar"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "app.bevon.vattar"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         versionCode = (project.findProperty("vattarVersionCode") as String?)?.toIntOrNull() ?: 1
         versionName = (project.findProperty("vattarVersionName") as String?) ?: "0.1.0"
     }
