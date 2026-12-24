@@ -19,6 +19,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Bolt
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Share
@@ -72,6 +73,7 @@ fun VattarApp(viewModel: VattarViewModel) {
     val state by viewModel.uiState.collectAsState()
     var selectedTab by remember { mutableIntStateOf(0) }
     var showAddIpDialog by remember { mutableStateOf(false) }
+    var editingMeter by remember { mutableStateOf<app.bevon.vattar.core.meter.DiscoveredMeter?>(null) }
 
     MaterialTheme {
         Scaffold(
@@ -116,6 +118,7 @@ fun VattarApp(viewModel: VattarViewModel) {
                         onScanAgain = { viewModel.discoverAndRefresh() },
                         onAddManualIp = { showAddIpDialog = true },
                         onToggleSelection = { viewModel.toggleMeterSelection(it) },
+                        onEditMeter = { meter -> editingMeter = meter },
                         onSendSingleInvoice = { meter -> viewModel.generatePreviousMonthInvoice(listOf(meter)) },
                         onSendCombinedInvoice = {
                             val selected = state.meters
@@ -167,6 +170,18 @@ fun VattarApp(viewModel: VattarViewModel) {
                 }
             )
         }
+
+        editingMeter?.let { meter ->
+            EditMeterDialog(
+                initialName = state.settings?.meterCustomNames?.get(meter.id) ?: meter.name,
+                initialRecipient = state.settings?.meterRecipients?.get(meter.id) ?: "",
+                onDismiss = { editingMeter = null },
+                onConfirm = { newName, newRecipient ->
+                    editingMeter = null
+                    viewModel.updateMeterMetadata(meter.id, newName, newRecipient)
+                }
+            )
+        }
     }
 }
 
@@ -176,6 +191,7 @@ private fun OverviewScreen(
     onScanAgain: () -> Unit,
     onAddManualIp: () -> Unit,
     onToggleSelection: (String) -> Unit,
+    onEditMeter: (app.bevon.vattar.core.meter.DiscoveredMeter) -> Unit,
     onSendSingleInvoice: (app.bevon.vattar.core.meter.DiscoveredMeter) -> Unit,
     onSendCombinedInvoice: () -> Unit
 ) {
@@ -271,6 +287,7 @@ private fun OverviewScreen(
                 isSelected = cardState.meter.id in state.selectedMeterIds,
                 previousMonthLabel = state.previousMonthLabel,
                 onToggleSelection = { onToggleSelection(cardState.meter.id) },
+                onEditMeter = { onEditMeter(cardState.meter) },
                 onSendInvoice = { onSendSingleInvoice(cardState.meter) }
             )
         }
@@ -326,6 +343,7 @@ private fun MeterSummaryCard(
     isSelected: Boolean,
     previousMonthLabel: String,
     onToggleSelection: () -> Unit,
+    onEditMeter: () -> Unit,
     onSendInvoice: () -> Unit
 ) {
     Card(modifier = Modifier.fillMaxWidth()) {
@@ -344,10 +362,17 @@ private fun MeterSummaryCard(
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )
+                    val shortId = cardState.meter.id.takeLast(6)
                     Text(
-                        text = "${cardState.meter.model} · ${cardState.meter.host}",
+                        text = "${cardState.meter.model} · #$shortId · ${cardState.meter.host}",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                IconButton(onClick = onEditMeter) {
+                    Icon(
+                        imageVector = Icons.Default.Edit,
+                        contentDescription = stringResource(R.string.action_edit_meter)
                     )
                 }
                 if (isMultiMeter) {
@@ -614,6 +639,49 @@ private fun ManualIpDialog(
         },
         confirmButton = {
             TextButton(onClick = { onConfirm(ip) }) {
+                Text(stringResource(R.string.action_save))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.action_cancel))
+            }
+        }
+    )
+}
+
+@Composable
+private fun EditMeterDialog(
+    initialName: String,
+    initialRecipient: String,
+    onDismiss: () -> Unit,
+    onConfirm: (String, String) -> Unit
+) {
+    var name by remember { mutableStateOf(initialName) }
+    var recipient by remember { mutableStateOf(initialRecipient) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.dialog_edit_meter_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it },
+                    label = { Text(stringResource(R.string.dialog_meter_name_label)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
+                    value = recipient,
+                    onValueChange = { recipient = it },
+                    label = { Text(stringResource(R.string.dialog_meter_recipient_label)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onConfirm(name, recipient) }) {
                 Text(stringResource(R.string.action_save))
             }
         },

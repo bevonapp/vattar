@@ -14,6 +14,8 @@ import app.bevon.vattar.core.pricing.EuropeanBiddingZones
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.datetime.TimeZone
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 
 private val Context.vattarDataStore by preferencesDataStore(name = "vattar_settings")
 
@@ -24,7 +26,9 @@ data class AppSettings(
     val fixedFeeLabel: String,
     val fixedFeeAmountEur: Double,
     val headerInfo: InvoiceHeaderInfo,
-    val knownMeterHosts: Set<String>
+    val knownMeterHosts: Set<String>,
+    val meterCustomNames: Map<String, String> = emptyMap(),
+    val meterRecipients: Map<String, String> = emptyMap()
 ) {
     fun toBillingConfig(): BillingConfig {
         val fixedFees = if (fixedFeeAmountEur > 0.0) {
@@ -68,8 +72,33 @@ class SettingsRepository(private val context: Context) {
                 recipientName = prefs[KEY_RECIPIENT_NAME] ?: "",
                 paymentTermsDays = prefs[KEY_PAYMENT_TERMS] ?: 14
             ),
-            knownMeterHosts = prefs[KEY_KNOWN_HOSTS] ?: emptySet()
+            knownMeterHosts = prefs[KEY_KNOWN_HOSTS] ?: emptySet(),
+            meterCustomNames = decodeStringMap(prefs[KEY_METER_CUSTOM_NAMES]),
+            meterRecipients = decodeStringMap(prefs[KEY_METER_RECIPIENTS])
         )
+    }
+
+    suspend fun saveMeterMetadata(meterId: String, customName: String, recipientName: String) {
+        context.vattarDataStore.edit { prefs ->
+            val names = decodeStringMap(prefs[KEY_METER_CUSTOM_NAMES]).toMutableMap()
+            val cleanName = customName.trim()
+            if (cleanName.isBlank()) names.remove(meterId) else names[meterId] = cleanName
+            prefs[KEY_METER_CUSTOM_NAMES] = json.encodeToString(names)
+
+            val recipients = decodeStringMap(prefs[KEY_METER_RECIPIENTS]).toMutableMap()
+            val cleanRecipient = recipientName.trim()
+            if (cleanRecipient.isBlank()) recipients.remove(meterId) else recipients[meterId] = cleanRecipient
+            prefs[KEY_METER_RECIPIENTS] = json.encodeToString(recipients)
+        }
+    }
+
+    private fun decodeStringMap(raw: String?): Map<String, String> {
+        if (raw.isNullOrBlank()) return emptyMap()
+        return try {
+            json.decodeFromString<Map<String, String>>(raw)
+        } catch (_: Exception) {
+            emptyMap()
+        }
     }
 
     suspend fun savePricingAndHeader(
@@ -106,6 +135,7 @@ class SettingsRepository(private val context: Context) {
     }
 
     companion object {
+        private val json = Json { ignoreUnknownKeys = true }
         private val KEY_BIDDING_ZONE = stringPreferencesKey("bidding_zone")
         private val KEY_TARIFF_PRESET = stringPreferencesKey("tariff_preset")
         private val KEY_MARGIN_CENTS = doublePreferencesKey("margin_cents")
@@ -116,5 +146,7 @@ class SettingsRepository(private val context: Context) {
         private val KEY_RECIPIENT_NAME = stringPreferencesKey("recipient_name")
         private val KEY_PAYMENT_TERMS = intPreferencesKey("payment_terms_days")
         private val KEY_KNOWN_HOSTS = stringSetPreferencesKey("known_meter_hosts")
+        private val KEY_METER_CUSTOM_NAMES = stringPreferencesKey("meter_custom_names_json")
+        private val KEY_METER_RECIPIENTS = stringPreferencesKey("meter_recipients_json")
     }
 }

@@ -91,15 +91,36 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
             settingsRepo.settingsFlow.collect { settings ->
                 val zoneInfo = EuropeanBiddingZones.findByCode(settings.biddingZone)
                 val prevPeriod = BillingPeriod.previousCalendarMonth(timeZone = TimeZone.of(zoneInfo.timezone))
-                _uiState.update {
-                    it.copy(
+                _uiState.update { state ->
+                    state.copy(
                         settings = settings,
-                        previousMonthLabel = prevPeriod.label
+                        previousMonthLabel = prevPeriod.label,
+                        meters = state.meters.map { card ->
+                            val custom = settings.meterCustomNames[card.meter.id]
+                            if (!custom.isNullOrBlank()) {
+                                card.copy(meter = card.meter.copy(name = custom))
+                            } else {
+                                card
+                            }
+                        }
                     )
                 }
             }
         }
         discoverAndRefresh()
+    }
+
+    fun updateMeterMetadata(meterId: String, customName: String, recipientName: String) {
+        viewModelScope.launch {
+            settingsRepo.saveMeterMetadata(meterId, customName, recipientName)
+        }
+    }
+
+    private fun applyCustomNames(meters: List<DiscoveredMeter>, settings: AppSettings): List<DiscoveredMeter> {
+        return meters.map { meter ->
+            val custom = settings.meterCustomNames[meter.id]
+            if (!custom.isNullOrBlank()) meter.copy(name = custom) else meter
+        }.sortedBy { it.name.lowercase() }
     }
 
     fun discoverAndRefresh() {
@@ -118,17 +139,19 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
                 settingsRepo.rememberMeterHosts(discovered.map { it.host }.toSet())
             }
 
+            val namedMeters = applyCustomNames(discovered, settings)
+
             _uiState.update { state ->
-                val retainedSelection = state.selectedMeterIds.intersect(discovered.map { it.id }.toSet())
+                val retainedSelection = state.selectedMeterIds.intersect(namedMeters.map { it.id }.toSet())
                 state.copy(
                     isScanning = false,
-                    meters = discovered.map { MeterCardState(meter = it) },
-                    selectedMeterIds = retainedSelection.ifEmpty { discovered.map { it.id }.toSet() }
+                    meters = namedMeters.map { MeterCardState(meter = it) },
+                    selectedMeterIds = retainedSelection.ifEmpty { namedMeters.map { it.id }.toSet() }
                 )
             }
 
-            if (discovered.isNotEmpty()) {
-                refreshMonthToDateData(discovered, settings)
+            if (namedMeters.isNotEmpty()) {
+                refreshMonthToDateData(namedMeters, settings)
             }
         }
     }
@@ -213,11 +236,22 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
                     tariffCatalog = tariffCatalog
                 )
 
+                val effectiveHeader = if (metersToBill.size == 1) {
+                    val overrideRecipient = settings.meterRecipients[metersToBill.first().id]
+                    if (!overrideRecipient.isNullOrBlank()) {
+                        settings.headerInfo.copy(recipientName = overrideRecipient)
+                    } else {
+                        settings.headerInfo
+                    }
+                } else {
+                    settings.headerInfo
+                }
+
                 val uri = withContext(Dispatchers.IO) {
                     InvoicePdfGenerator.generateAndGetShareUri(
                         context = getApplication(),
                         invoice = invoice,
-                        header = settings.headerInfo
+                        header = effectiveHeader
                     )
                 }
 

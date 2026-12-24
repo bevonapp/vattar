@@ -11,6 +11,10 @@
     <string name="action_send_combined_invoice">Send combined invoice (%1$d meters)</string>
     <string name="action_save">Save</string>
     <string name="action_cancel">Cancel</string>
+    <string name="action_edit_meter">Rename meter</string>
+    <string name="dialog_edit_meter_title">Edit meter</string>
+    <string name="dialog_meter_name_label">Meter name (e.g. Guesthouse, Sauna)</string>
+    <string name="dialog_meter_recipient_label">Invoice recipient for this meter (optional)</string>
 
     <string name="status_scanning">Searching home Wi-Fi for energy meters…</string>
     <string name="status_loading_data">Reading meter data &amp; spot prices…</string>

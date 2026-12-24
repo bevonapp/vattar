@@ -11,6 +11,10 @@
     <string name="action_send_combined_invoice">Saada koondarve (%1$d loendurit)</string>
     <string name="action_save">Salvesta</string>
     <string name="action_cancel">Tühista</string>
+    <string name="action_edit_meter">Nimeta loendur ümber</string>
+    <string name="dialog_edit_meter_title">Muuda loendurit</string>
+    <string name="dialog_meter_name_label">Loenduri nimi (nt Kõrvalmaja, Saun)</string>
+    <string name="dialog_meter_recipient_label">Arve saaja sellele loendurile (valikuline)</string>
 
     <string name="status_scanning">Otsin kodusest Wi-Fi-st energiaarvesteid…</string>
     <string name="status_loading_data">Loen arvesti andmeid ja börsihindu…</string>
