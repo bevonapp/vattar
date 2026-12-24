@@ -1,6 +1,7 @@
 package app.bevon.vattar.data
 
 import android.content.Context
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.doublePreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
@@ -10,6 +11,7 @@ import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import app.bevon.vattar.R
 import app.bevon.vattar.core.billing.BillingConfig
+import app.bevon.vattar.core.billing.EnergyPricingMode
 import app.bevon.vattar.core.billing.FixedFeeItem
 import app.bevon.vattar.core.billing.InvoiceHeaderInfo
 import app.bevon.vattar.core.pricing.EuropeanBiddingZones
@@ -26,6 +28,15 @@ private val Context.vattarDataStore by preferencesDataStore(name = "vattar_setti
 data class AppSettings(
     val biddingZone: String,
     val tariffPresetId: String?,
+    val useCustomGridFees: Boolean = false,
+    val customDayGridFeeCents: Double = 0.0,
+    val customNightGridFeeCents: Double = 0.0,
+    val energyPricingMode: EnergyPricingMode = EnergyPricingMode.SPOT,
+    val fixedEnergyFlatCentsPerKwh: Double = 0.0,
+    val fixedEnergyDayCentsPerKwh: Double = 0.0,
+    val fixedEnergyNightCentsPerKwh: Double = 0.0,
+    val fixedEnergyNightStartHour: Int = 22,
+    val fixedEnergyNightEndHour: Int = 7,
     val supplierMarginCentsPerKwh: Double,
     val fixedFeeLabel: String,
     val fixedFeeAmountEur: Double,
@@ -53,6 +64,14 @@ data class AppSettings(
         return BillingConfig(
             biddingZone = biddingZone,
             tariffPresetId = tariffPresetId,
+            customDayGridFeeCents = if (useCustomGridFees) customDayGridFeeCents else null,
+            customNightGridFeeCents = if (useCustomGridFees) customNightGridFeeCents else null,
+            energyPricingMode = energyPricingMode,
+            fixedEnergyFlatCentsPerKwh = fixedEnergyFlatCentsPerKwh,
+            fixedEnergyDayCentsPerKwh = fixedEnergyDayCentsPerKwh,
+            fixedEnergyNightCentsPerKwh = fixedEnergyNightCentsPerKwh,
+            fixedEnergyNightStartHour = fixedEnergyNightStartHour,
+            fixedEnergyNightEndHour = fixedEnergyNightEndHour,
             supplierMarginEurPerKwh = safeMargin,
             fixedMonthlyFees = fixedFees
         )
@@ -73,9 +92,20 @@ class SettingsRepository(private val context: Context) {
             if (e is IOException) emit(emptyPreferences()) else throw e
         }
         .map { prefs ->
+            val modeName = prefs[KEY_ENERGY_PRICING_MODE]
+            val mode = EnergyPricingMode.entries.firstOrNull { it.name == modeName } ?: EnergyPricingMode.SPOT
             AppSettings(
                 biddingZone = prefs[KEY_BIDDING_ZONE] ?: defaultZone,
                 tariffPresetId = prefs[KEY_TARIFF_PRESET],
+                useCustomGridFees = prefs[KEY_USE_CUSTOM_GRID] ?: false,
+                customDayGridFeeCents = prefs[KEY_CUSTOM_GRID_DAY]?.takeIf { it.isFinite() && it >= 0.0 } ?: 0.0,
+                customNightGridFeeCents = prefs[KEY_CUSTOM_GRID_NIGHT]?.takeIf { it.isFinite() && it >= 0.0 } ?: 0.0,
+                energyPricingMode = mode,
+                fixedEnergyFlatCentsPerKwh = prefs[KEY_FIXED_ENERGY_FLAT]?.takeIf { it.isFinite() && it >= 0.0 } ?: 0.0,
+                fixedEnergyDayCentsPerKwh = prefs[KEY_FIXED_ENERGY_DAY]?.takeIf { it.isFinite() && it >= 0.0 } ?: 0.0,
+                fixedEnergyNightCentsPerKwh = prefs[KEY_FIXED_ENERGY_NIGHT]?.takeIf { it.isFinite() && it >= 0.0 } ?: 0.0,
+                fixedEnergyNightStartHour = (prefs[KEY_FIXED_NIGHT_START] ?: 22).coerceIn(0, 23),
+                fixedEnergyNightEndHour = (prefs[KEY_FIXED_NIGHT_END] ?: 7).coerceIn(0, 23),
                 supplierMarginCentsPerKwh = prefs[KEY_MARGIN_CENTS]?.takeIf { it.isFinite() && it >= 0.0 } ?: 0.0,
                 fixedFeeLabel = prefs[KEY_FIXED_FEE_LABEL] ?: "",
                 fixedFeeAmountEur = prefs[KEY_FIXED_FEE_AMOUNT]?.takeIf { it.isFinite() && it >= 0.0 } ?: 0.0,
@@ -110,21 +140,21 @@ class SettingsRepository(private val context: Context) {
     suspend fun savePricingAndHeader(
         biddingZone: String,
         tariffPresetId: String?,
+        useCustomGridFees: Boolean,
+        customDayGridFeeCents: Double,
+        customNightGridFeeCents: Double,
+        energyPricingMode: EnergyPricingMode,
+        fixedEnergyFlatCentsPerKwh: Double,
+        fixedEnergyDayCentsPerKwh: Double,
+        fixedEnergyNightCentsPerKwh: Double,
+        fixedEnergyNightStartHour: Int,
+        fixedEnergyNightEndHour: Int,
         supplierMarginCentsPerKwh: Double,
         fixedFeeLabel: String,
         fixedFeeAmountEur: Double,
         headerInfo: InvoiceHeaderInfo
     ) {
-        val safeMargin = if (supplierMarginCentsPerKwh.isFinite() && supplierMarginCentsPerKwh >= 0.0) {
-            supplierMarginCentsPerKwh
-        } else {
-            0.0
-        }
-        val safeFixed = if (fixedFeeAmountEur.isFinite() && fixedFeeAmountEur >= 0.0) {
-            fixedFeeAmountEur
-        } else {
-            0.0
-        }
+        fun cleanPos(v: Double) = if (v.isFinite() && v >= 0.0) v else 0.0
         context.vattarDataStore.edit { prefs ->
             prefs[KEY_BIDDING_ZONE] = biddingZone
             if (tariffPresetId.isNullOrBlank()) {
@@ -132,9 +162,18 @@ class SettingsRepository(private val context: Context) {
             } else {
                 prefs[KEY_TARIFF_PRESET] = tariffPresetId
             }
-            prefs[KEY_MARGIN_CENTS] = safeMargin
+            prefs[KEY_USE_CUSTOM_GRID] = useCustomGridFees
+            prefs[KEY_CUSTOM_GRID_DAY] = cleanPos(customDayGridFeeCents)
+            prefs[KEY_CUSTOM_GRID_NIGHT] = cleanPos(customNightGridFeeCents)
+            prefs[KEY_ENERGY_PRICING_MODE] = energyPricingMode.name
+            prefs[KEY_FIXED_ENERGY_FLAT] = cleanPos(fixedEnergyFlatCentsPerKwh)
+            prefs[KEY_FIXED_ENERGY_DAY] = cleanPos(fixedEnergyDayCentsPerKwh)
+            prefs[KEY_FIXED_ENERGY_NIGHT] = cleanPos(fixedEnergyNightCentsPerKwh)
+            prefs[KEY_FIXED_NIGHT_START] = fixedEnergyNightStartHour.coerceIn(0, 23)
+            prefs[KEY_FIXED_NIGHT_END] = fixedEnergyNightEndHour.coerceIn(0, 23)
+            prefs[KEY_MARGIN_CENTS] = cleanPos(supplierMarginCentsPerKwh)
             prefs[KEY_FIXED_FEE_LABEL] = sanitizeText(fixedFeeLabel)
-            prefs[KEY_FIXED_FEE_AMOUNT] = safeFixed
+            prefs[KEY_FIXED_FEE_AMOUNT] = cleanPos(fixedFeeAmountEur)
             prefs[KEY_SENDER_NAME] = sanitizeText(headerInfo.senderName)
             prefs[KEY_SENDER_IBAN] = sanitizeText(headerInfo.senderIban)
             prefs[KEY_RECIPIENT_NAME] = sanitizeText(headerInfo.recipientName)
@@ -173,6 +212,15 @@ class SettingsRepository(private val context: Context) {
         private val json = Json { ignoreUnknownKeys = true }
         private val KEY_BIDDING_ZONE = stringPreferencesKey("bidding_zone")
         private val KEY_TARIFF_PRESET = stringPreferencesKey("tariff_preset")
+        private val KEY_USE_CUSTOM_GRID = booleanPreferencesKey("use_custom_grid_fees")
+        private val KEY_CUSTOM_GRID_DAY = doublePreferencesKey("custom_grid_day_cents")
+        private val KEY_CUSTOM_GRID_NIGHT = doublePreferencesKey("custom_grid_night_cents")
+        private val KEY_ENERGY_PRICING_MODE = stringPreferencesKey("energy_pricing_mode")
+        private val KEY_FIXED_ENERGY_FLAT = doublePreferencesKey("fixed_energy_flat_cents")
+        private val KEY_FIXED_ENERGY_DAY = doublePreferencesKey("fixed_energy_day_cents")
+        private val KEY_FIXED_ENERGY_NIGHT = doublePreferencesKey("fixed_energy_night_cents")
+        private val KEY_FIXED_NIGHT_START = intPreferencesKey("fixed_energy_night_start")
+        private val KEY_FIXED_NIGHT_END = intPreferencesKey("fixed_energy_night_end")
         private val KEY_MARGIN_CENTS = doublePreferencesKey("margin_cents")
         private val KEY_FIXED_FEE_LABEL = stringPreferencesKey("fixed_fee_label")
         private val KEY_FIXED_FEE_AMOUNT = doublePreferencesKey("fixed_fee_amount")

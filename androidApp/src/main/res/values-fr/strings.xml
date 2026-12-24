@@ -74,4 +74,17 @@
         <item quantity="one">Envoyer la facture combinée (%1$d compteur)</item>
         <item quantity="other">Envoyer la facture combinée (%1$d compteurs)</item>
     </plurals>
+    <string name="settings_energy_pricing_mode">Tarification de l\'électricité</string>
+    <string name="settings_energy_mode_spot">Prix spot (bourse)</string>
+    <string name="settings_energy_mode_fixed_flat">Prix fixe (24h/24)</string>
+    <string name="settings_energy_mode_fixed_day_night">Prix fixe (Heures pleines / creuses)</string>
+    <string name="settings_fixed_energy_flat">Prix fixe de l\'énergie (c/kWh, HT)</string>
+    <string name="settings_fixed_energy_day">Prix Heures pleines (c/kWh, HT)</string>
+    <string name="settings_fixed_energy_night">Prix Heures creuses (c/kWh, HT)</string>
+    <string name="settings_night_start_hour">Début heures creuses (0–23)</string>
+    <string name="settings_night_end_hour">Fin heures creuses (0–23)</string>
+    <string name="settings_grid_custom_option">Tarifs réseau personnalisés</string>
+    <string name="settings_custom_grid_day">Tarif réseau jour (c/kWh, HT)</string>
+    <string name="settings_custom_grid_night">Tarif réseau nuit (c/kWh, HT)</string>
+    <string name="pdf_row_fixed_energy">Électricité fixe (moy. %1$s c/kWh)</string>
 </resources>

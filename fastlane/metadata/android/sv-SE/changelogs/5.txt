@@ -1,0 +1,1 @@
+v0.3.0: Added fixed electricity pricing (flat 24/7 or day/night with custom hours, works 100% offline) and custom day/night grid fee overrides in Settings.

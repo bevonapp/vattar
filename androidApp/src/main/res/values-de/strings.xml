@@ -74,4 +74,17 @@
         <item quantity="one">Sammelrechnung senden (%1$d Zähler)</item>
         <item quantity="other">Sammelrechnung senden (%1$d Zähler)</item>
     </plurals>
+    <string name="settings_energy_pricing_mode">Strompreismodell</string>
+    <string name="settings_energy_mode_spot">Börsenpreis (Spot)</string>
+    <string name="settings_energy_mode_fixed_flat">Festpreis (24/7)</string>
+    <string name="settings_energy_mode_fixed_day_night">Festpreis (Tag / Nacht)</string>
+    <string name="settings_fixed_energy_flat">Fester Strompreis (ct/kWh, netto)</string>
+    <string name="settings_fixed_energy_day">Tag-Strompreis (ct/kWh, netto)</string>
+    <string name="settings_fixed_energy_night">Nacht- / Wochenendpreis (ct/kWh, netto)</string>
+    <string name="settings_night_start_hour">Nachtbeginn (0–23)</string>
+    <string name="settings_night_end_hour">Nachtende (0–23)</string>
+    <string name="settings_grid_custom_option">Benutzerdefinierte Netzentgelte</string>
+    <string name="settings_custom_grid_day">Netzentgelt Tag (ct/kWh, netto)</string>
+    <string name="settings_custom_grid_night">Netzentgelt Nacht (ct/kWh, netto)</string>
+    <string name="pdf_row_fixed_energy">Festpreisstrom (Ø %1$s ct/kWh)</string>
 </resources>

@@ -74,4 +74,17 @@
         <item quantity="one">Lähetä yhdistetty lasku (%1$d mittari)</item>
         <item quantity="other">Lähetä yhdistetty lasku (%1$d mittaria)</item>
     </plurals>
+    <string name="settings_energy_pricing_mode">Sähkön hinnoittelu</string>
+    <string name="settings_energy_mode_spot">Pörssisähkö (automaattinen)</string>
+    <string name="settings_energy_mode_fixed_flat">Kiinteä hinta (24/7)</string>
+    <string name="settings_energy_mode_fixed_day_night">Kiinteä hinta (päivä / yö)</string>
+    <string name="settings_fixed_energy_flat">Kiinteä energiahinta (snt/kWh, ALV 0 %)</string>
+    <string name="settings_fixed_energy_day">Päiväenergian hinta (snt/kWh, ALV 0 %)</string>
+    <string name="settings_fixed_energy_night">Yö- / viikonloppuhinta (snt/kWh, ALV 0 %)</string>
+    <string name="settings_night_start_hour">Yöajan alku (0–23)</string>
+    <string name="settings_night_end_hour">Yöajan loppu (0–23)</string>
+    <string name="settings_grid_custom_option">Omat siirtohinnat</string>
+    <string name="settings_custom_grid_day">Oma päiväsiirtomaksu (snt/kWh, ALV 0 %)</string>
+    <string name="settings_custom_grid_night">Oma yösiirtomaksu (snt/kWh, ALV 0 %)</string>
+    <string name="pdf_row_fixed_energy">Kiinteä sähkö (ka. %1$s snt/kWh)</string>
 </resources>

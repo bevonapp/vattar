@@ -11,6 +11,7 @@ import android.text.TextPaint
 import android.text.TextUtils
 import androidx.core.content.FileProvider
 import app.bevon.vattar.R
+import app.bevon.vattar.core.billing.EnergyPricingMode
 import app.bevon.vattar.core.billing.InvoiceHeaderInfo
 import app.bevon.vattar.core.billing.InvoiceSummary
 import app.bevon.vattar.core.pricing.EuropeanBiddingZones
@@ -197,9 +198,14 @@ object InvoicePdfGenerator {
             canvas.drawLine(MARGIN, y, rightX, y, linePaint)
             y += 18f
 
-            val avgSpotCents = formatNum(invoice.weightedAvgSpotEurPerKwh * 100.0, 2)
+            val avgEnergyCents = formatNum(invoice.weightedAvgSpotEurPerKwh * 100.0, 2)
+            val energyRowLabel = if (invoice.energyPricingMode == EnergyPricingMode.SPOT) {
+                context.getString(R.string.pdf_row_spot_energy, avgEnergyCents)
+            } else {
+                context.getString(R.string.pdf_row_fixed_energy, avgEnergyCents)
+            }
             drawRow(
-                context.getString(R.string.pdf_row_spot_energy, avgSpotCents),
+                energyRowLabel,
                 "${formatNum(invoice.totalKwh, 2)} kWh",
                 invoice.spotEnergyCostEur
             )

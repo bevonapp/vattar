@@ -6,6 +6,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import app.bevon.vattar.R
 import app.bevon.vattar.core.billing.BillingPeriod
+import app.bevon.vattar.core.billing.EnergyPricingMode
 import app.bevon.vattar.core.billing.InvoiceCalculator
 import app.bevon.vattar.core.billing.InvoiceHeaderInfo
 import app.bevon.vattar.core.billing.InvoiceSummary
@@ -251,11 +252,15 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
             try {
                 val (seriesList, spotPrices) = coroutineScope {
                     val spotDeferred = async {
-                        spotPriceClient.fetchHistoricalPrices(
-                            biddingZone = zoneInfo.code,
-                            fromEpochSeconds = period.startEpochSeconds,
-                            toEpochSeconds = period.endEpochSeconds
-                        )
+                        if (settings.energyPricingMode == EnergyPricingMode.SPOT) {
+                            spotPriceClient.fetchHistoricalPrices(
+                                biddingZone = zoneInfo.code,
+                                fromEpochSeconds = period.startEpochSeconds,
+                                toEpochSeconds = period.endEpochSeconds
+                            )
+                        } else {
+                            emptyList()
+                        }
                     }
                     val meterDeferreds = metersToBill.map { meter ->
                         async {
@@ -347,6 +352,15 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
     fun saveSettings(
         biddingZone: String,
         tariffPresetId: String?,
+        useCustomGridFees: Boolean,
+        customDayGridFeeCents: Double,
+        customNightGridFeeCents: Double,
+        energyPricingMode: EnergyPricingMode,
+        fixedEnergyFlatCentsPerKwh: Double,
+        fixedEnergyDayCentsPerKwh: Double,
+        fixedEnergyNightCentsPerKwh: Double,
+        fixedEnergyNightStartHour: Int,
+        fixedEnergyNightEndHour: Int,
         supplierMarginCents: Double,
         fixedFeeLabel: String,
         fixedFeeAmountEur: Double,
@@ -357,6 +371,15 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
             settingsRepo.savePricingAndHeader(
                 biddingZone = biddingZone,
                 tariffPresetId = tariffPresetId,
+                useCustomGridFees = useCustomGridFees,
+                customDayGridFeeCents = customDayGridFeeCents,
+                customNightGridFeeCents = customNightGridFeeCents,
+                energyPricingMode = energyPricingMode,
+                fixedEnergyFlatCentsPerKwh = fixedEnergyFlatCentsPerKwh,
+                fixedEnergyDayCentsPerKwh = fixedEnergyDayCentsPerKwh,
+                fixedEnergyNightCentsPerKwh = fixedEnergyNightCentsPerKwh,
+                fixedEnergyNightStartHour = fixedEnergyNightStartHour,
+                fixedEnergyNightEndHour = fixedEnergyNightEndHour,
                 supplierMarginCentsPerKwh = supplierMarginCents,
                 fixedFeeLabel = fixedFeeLabel,
                 fixedFeeAmountEur = fixedFeeAmountEur,
@@ -382,11 +405,15 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
         try {
             val (spotPrices, perMeterData) = coroutineScope {
                 val spotDeferred = async {
-                    spotPriceClient.fetchHistoricalPrices(
-                        biddingZone = zoneInfo.code,
-                        fromEpochSeconds = period.startEpochSeconds,
-                        toEpochSeconds = period.endEpochSeconds
-                    )
+                    if (settings.energyPricingMode == EnergyPricingMode.SPOT) {
+                        spotPriceClient.fetchHistoricalPrices(
+                            biddingZone = zoneInfo.code,
+                            fromEpochSeconds = period.startEpochSeconds,
+                            toEpochSeconds = period.endEpochSeconds
+                        )
+                    } else {
+                        emptyList()
+                    }
                 }
                 val meterDeferreds = meterPairs.map { (meter, rawName) ->
                     async {

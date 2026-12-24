@@ -202,4 +202,59 @@ class InvoiceCalculatorTest {
         )
         assertEquals(0.40, invoice.gridFeeDayEur, 1e-6)
     }
+
+    @Test
+    fun supportsFixedFlatAndFixedDayNightEnergyTariffsWithoutSpotPrices() {
+        val daySlot = LocalDateTime(2026, 11, 11, 12, 0).toInstant(tallinn).epochSeconds
+        val nightSlot = LocalDateTime(2026, 11, 11, 23, 0).toInstant(tallinn).epochSeconds
+        val periodStart = LocalDateTime(2026, 11, 1, 0, 0).toInstant(tallinn).epochSeconds
+        val periodEnd = LocalDateTime(2026, 12, 1, 0, 0).toInstant(tallinn).epochSeconds
+        val meter = DiscoveredMeter("m1", "Home", "192.168.1.50")
+        val series = listOf(
+            MeterReadingSeries(
+                meter,
+                listOf(
+                    EnergyInterval(daySlot, 3600, 4000.0),  // 4 kWh day
+                    EnergyInterval(nightSlot, 3600, 6000.0) // 6 kWh night
+                )
+            )
+        )
+
+        // 1. Flat fixed tariff: 12.0 c/kWh -> 10 kWh = 1.20 EUR, 0 missing spot intervals
+        val flatInvoice = InvoiceCalculator.calculate(
+            period = BillingPeriod("2026-11", periodStart, periodEnd, isPartialMonth = false),
+            meterSeries = series,
+            spotPrices = emptyList(),
+            config = BillingConfig(
+                biddingZone = "EE",
+                tariffPresetId = "EE_VORK4",
+                energyPricingMode = EnergyPricingMode.FIXED_FLAT,
+                fixedEnergyFlatCentsPerKwh = 12.0
+            ),
+            tariffCatalog = catalog
+        )
+        assertEquals(0, flatInvoice.missingSpotIntervals)
+        assertEquals(1.20, flatInvoice.spotEnergyCostEur, 1e-6)
+        assertEquals(0.12, flatInvoice.weightedAvgSpotEurPerKwh, 1e-6)
+
+        // 2. Day/Night fixed tariff: 15.0 c/kWh day, 8.0 c/kWh night -> 4*0.15 + 6*0.08 = 1.08 EUR
+        val dnInvoice = InvoiceCalculator.calculate(
+            period = BillingPeriod("2026-11", periodStart, periodEnd, isPartialMonth = false),
+            meterSeries = series,
+            spotPrices = emptyList(),
+            config = BillingConfig(
+                biddingZone = "EE",
+                tariffPresetId = "EE_VORK4",
+                energyPricingMode = EnergyPricingMode.FIXED_DAY_NIGHT,
+                fixedEnergyDayCentsPerKwh = 15.0,
+                fixedEnergyNightCentsPerKwh = 8.0,
+                fixedEnergyNightStartHour = 22,
+                fixedEnergyNightEndHour = 7
+            ),
+            tariffCatalog = catalog
+        )
+        assertEquals(0, dnInvoice.missingSpotIntervals)
+        assertEquals(1.08, dnInvoice.spotEnergyCostEur, 1e-6)
+        assertEquals(0.108, dnInvoice.weightedAvgSpotEurPerKwh, 1e-6)
+    }
 }

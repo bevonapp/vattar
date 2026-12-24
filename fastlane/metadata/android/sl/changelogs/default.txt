@@ -1,1 +1,1 @@
-v0.2.0: In-app invoice preview before PDF sharing, 38 European bidding zones, multi-page PDF support, improved multi-meter Wi-Fi discovery, and exact cent-level VAT reconciliation.
+v0.3.0: Added fixed electricity pricing (flat 24/7 or day/night with custom hours, works 100% offline) and custom day/night grid fee overrides in Settings.

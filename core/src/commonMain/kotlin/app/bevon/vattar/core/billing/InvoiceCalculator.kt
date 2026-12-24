@@ -37,11 +37,26 @@ data class InvoiceHeaderInfo(
 )
 
 @Serializable
+enum class EnergyPricingMode {
+    SPOT,
+    FIXED_FLAT,
+    FIXED_DAY_NIGHT
+}
+
+@Serializable
 data class BillingConfig(
     val biddingZone: String = "EE",
     val tariffPresetId: String? = null,
     val customDayGridFeeCents: Double? = null,
     val customNightGridFeeCents: Double? = null,
+    val energyPricingMode: EnergyPricingMode = EnergyPricingMode.SPOT,
+    val fixedEnergyFlatCentsPerKwh: Double = 0.0,
+    val fixedEnergyDayCentsPerKwh: Double = 0.0,
+    val fixedEnergyNightCentsPerKwh: Double = 0.0,
+    val fixedEnergyNightStartHour: Int = 22,
+    val fixedEnergyNightEndHour: Int = 7,
+    val fixedEnergyWeekendIsNight: Boolean = true,
+    val fixedEnergyHolidaysAreNight: Boolean = true,
     val supplierMarginEurPerKwh: Double = 0.0,
     val fixedMonthlyFees: List<FixedFeeItem> = emptyList(),
     val customExciseEurPerKwh: Double? = null,
@@ -110,6 +125,7 @@ data class InvoiceSummary(
     val period: BillingPeriod,
     val biddingZone: String,
     val tariffName: String,
+    val energyPricingMode: EnergyPricingMode = EnergyPricingMode.SPOT,
     val meters: List<DiscoveredMeter>,
     val totalKwh: Double,
     val dayKwh: Double,
@@ -171,9 +187,21 @@ object InvoiceCalculator {
 
         val hasCustomGridOverride = config.customDayGridFeeCents != null || config.customNightGridFeeCents != null
         val effectivePreset = basePreset.copy(
+            name = if (hasCustomGridOverride) "Custom Grid Tariff" else basePreset.name,
             dayFeeCents = config.customDayGridFeeCents ?: basePreset.dayFeeCents,
             nightFeeCents = config.customNightGridFeeCents ?: basePreset.nightFeeCents,
             scheduleRules = if (hasCustomGridOverride) emptyList() else basePreset.scheduleRules
+        )
+
+        val fixedEnergyPreset = GridTariffPreset(
+            id = "FIXED_ENERGY",
+            name = "Fixed Energy",
+            dayFeeCents = config.fixedEnergyDayCentsPerKwh,
+            nightFeeCents = config.fixedEnergyNightCentsPerKwh,
+            nightStartHour = config.fixedEnergyNightStartHour,
+            nightEndHour = config.fixedEnergyNightEndHour,
+            weekendIsNight = config.fixedEnergyWeekendIsNight,
+            holidaysAreNight = config.fixedEnergyHolidaysAreNight
         )
 
         val spotLookup = SpotPriceLookup(spotPrices)
@@ -181,7 +209,11 @@ object InvoiceCalculator {
             .toLocalDateTime(timeZone).date
         val vatRate = config.customVatRate ?: tariffCatalog.resolveVatRate(zoneInfo.code, periodReferenceDate)
         val adValoremRate = tariffCatalog.resolveAdValoremTaxRate(zoneInfo.code)
-        val safeMargin = if (config.supplierMarginEurPerKwh.isFinite()) config.supplierMarginEurPerKwh else 0.0
+        val safeMargin = if (config.energyPricingMode == EnergyPricingMode.SPOT && config.supplierMarginEurPerKwh.isFinite()) {
+            config.supplierMarginEurPerKwh
+        } else {
+            0.0
+        }
 
         var missingSpotCount = 0
         var totalPricedKwh = 0.0
@@ -211,23 +243,6 @@ object InvoiceCalculator {
                 val kwh = interval.activeEnergyKwh
                 if (!kwh.isFinite() || kwh <= 0.0) continue
 
-                val spotResult = spotLookup.overlapWeightedPrice(
-                    startEpochSeconds = interval.startEpochSeconds,
-                    durationSeconds = interval.durationSeconds.coerceAtLeast(1)
-                )
-                val effectiveSpot = if (spotResult != null && spotResult.isFullyCovered && spotResult.eurPerKwh.isFinite()) {
-                    totalPricedKwh += kwh
-                    spotResult.eurPerKwh
-                } else {
-                    missingSpotCount++
-                    totalUnpricedKwh += kwh
-                    if (spotResult != null && spotResult.eurPerKwh.isFinite()) {
-                        spotResult.eurPerKwh
-                    } else {
-                        0.0
-                    }
-                }
-
                 val instant = Instant.fromEpochSeconds(interval.startEpochSeconds)
                 val localDt: LocalDateTime = instant.toLocalDateTime(timeZone)
                 val date = localDt.date
@@ -238,6 +253,42 @@ object InvoiceCalculator {
                         exciseEurPerKwh = config.customExciseEurPerKwh
                             ?: tariffCatalog.resolveExciseEurPerKwh(zoneInfo.code, date)
                     )
+                }
+
+                val effectiveSpot = when (config.energyPricingMode) {
+                    EnergyPricingMode.FIXED_FLAT -> {
+                        totalPricedKwh += kwh
+                        (if (config.fixedEnergyFlatCentsPerKwh.isFinite()) config.fixedEnergyFlatCentsPerKwh else 0.0) / 100.0
+                    }
+                    EnergyPricingMode.FIXED_DAY_NIGHT -> {
+                        totalPricedKwh += kwh
+                        val isNightEnergy = GridTariffEngine.isNightPeriod(
+                            preset = fixedEnergyPreset,
+                            localHour = localDt.hour,
+                            isWeekend = meta.isWeekend,
+                            isPublicHoliday = meta.isPublicHoliday
+                        )
+                        val cents = if (isNightEnergy) config.fixedEnergyNightCentsPerKwh else config.fixedEnergyDayCentsPerKwh
+                        (if (cents.isFinite()) cents else 0.0) / 100.0
+                    }
+                    EnergyPricingMode.SPOT -> {
+                        val spotResult = spotLookup.overlapWeightedPrice(
+                            startEpochSeconds = interval.startEpochSeconds,
+                            durationSeconds = interval.durationSeconds.coerceAtLeast(1)
+                        )
+                        if (spotResult != null && spotResult.isFullyCovered && spotResult.eurPerKwh.isFinite()) {
+                            totalPricedKwh += kwh
+                            spotResult.eurPerKwh
+                        } else {
+                            missingSpotCount++
+                            totalUnpricedKwh += kwh
+                            if (spotResult != null && spotResult.eurPerKwh.isFinite()) {
+                                spotResult.eurPerKwh
+                            } else {
+                                0.0
+                            }
+                        }
+                    }
                 }
 
                 val isDst = GridTariffEngine.isInstantInDst(instant, date.year, timeZone)
@@ -331,6 +382,7 @@ object InvoiceCalculator {
             period = period,
             biddingZone = zoneInfo.code,
             tariffName = effectivePreset.name,
+            energyPricingMode = config.energyPricingMode,
             meters = meterSeries.map { it.meter },
             totalKwh = totalKwh,
             dayKwh = totalDayKwh,

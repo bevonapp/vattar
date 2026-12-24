@@ -76,6 +76,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import app.bevon.vattar.R
+import app.bevon.vattar.core.billing.EnergyPricingMode
 import app.bevon.vattar.core.billing.InvoiceHeaderInfo
 import app.bevon.vattar.core.billing.InvoiceSummary
 import app.bevon.vattar.core.meter.DiscoveredMeter
@@ -168,8 +169,24 @@ fun VattarApp(viewModel: VattarViewModel) {
                         SettingsScreen(
                             settings = settings,
                             catalog = viewModel.tariffCatalog,
-                            onSave = { zone, presetId, margin, feeLabel, feeAmount, header ->
-                                viewModel.saveSettings(zone, presetId, margin, feeLabel, feeAmount, header)
+                            onSave = { zone, presetId, useCustomGrid, customGridDay, customGridNight, mode, fixedFlat, fixedDay, fixedNight, nightStart, nightEnd, margin, feeLabel, feeAmount, header ->
+                                viewModel.saveSettings(
+                                    biddingZone = zone,
+                                    tariffPresetId = presetId,
+                                    useCustomGridFees = useCustomGrid,
+                                    customDayGridFeeCents = customGridDay,
+                                    customNightGridFeeCents = customGridNight,
+                                    energyPricingMode = mode,
+                                    fixedEnergyFlatCentsPerKwh = fixedFlat,
+                                    fixedEnergyDayCentsPerKwh = fixedDay,
+                                    fixedEnergyNightCentsPerKwh = fixedNight,
+                                    fixedEnergyNightStartHour = nightStart,
+                                    fixedEnergyNightEndHour = nightEnd,
+                                    supplierMarginCents = margin,
+                                    fixedFeeLabel = feeLabel,
+                                    fixedFeeAmountEur = feeAmount,
+                                    headerInfo = header
+                                )
                                 selectedTab = 0
                             }
                         )
@@ -303,9 +320,13 @@ private fun InvoicePreviewScreen(
 
                     HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
 
-                    val avgSpotCents = formatNum(invoice.weightedAvgSpotEurPerKwh * 100.0, 2)
+                    val avgEnergyCents = formatNum(invoice.weightedAvgSpotEurPerKwh * 100.0, 2)
                     PreviewLineRow(
-                        label = stringResource(R.string.pdf_row_spot_energy, avgSpotCents),
+                        label = if (invoice.energyPricingMode == EnergyPricingMode.SPOT) {
+                            stringResource(R.string.pdf_row_spot_energy, avgEnergyCents)
+                        } else {
+                            stringResource(R.string.pdf_row_fixed_energy, avgEnergyCents)
+                        },
                         qty = "${formatNum(invoice.totalKwh, 2)} kWh",
                         amount = "${formatEur(invoice.spotEnergyCostEur)} €"
                     )
@@ -727,12 +748,37 @@ private fun MeterSummaryCard(
 private fun SettingsScreen(
     settings: AppSettings,
     catalog: GridTariffCatalog,
-    onSave: (String, String?, Double, String, Double, InvoiceHeaderInfo) -> Unit
+    onSave: (
+        zone: String,
+        presetId: String?,
+        useCustomGrid: Boolean,
+        customGridDay: Double,
+        customGridNight: Double,
+        mode: EnergyPricingMode,
+        fixedFlat: Double,
+        fixedDay: Double,
+        fixedNight: Double,
+        nightStart: Int,
+        nightEnd: Int,
+        margin: Double,
+        feeLabel: String,
+        feeAmount: Double,
+        header: InvoiceHeaderInfo
+    ) -> Unit
 ) {
     // Key strictly on pricing/header fields so background meter discovery (knownMeterHosts) never wipes typing!
     val settingsKey = remember(
         settings.biddingZone,
         settings.tariffPresetId,
+        settings.useCustomGridFees,
+        settings.customDayGridFeeCents,
+        settings.customNightGridFeeCents,
+        settings.energyPricingMode,
+        settings.fixedEnergyFlatCentsPerKwh,
+        settings.fixedEnergyDayCentsPerKwh,
+        settings.fixedEnergyNightCentsPerKwh,
+        settings.fixedEnergyNightStartHour,
+        settings.fixedEnergyNightEndHour,
         settings.supplierMarginCentsPerKwh,
         settings.fixedFeeLabel,
         settings.fixedFeeAmountEur,
@@ -741,12 +787,24 @@ private fun SettingsScreen(
 
     var zoneCode by rememberSaveable(settingsKey) { mutableStateOf(settings.biddingZone) }
     val presets = remember(zoneCode) { catalog.presetsForZone(zoneCode) }
+    var useCustomGrid by rememberSaveable(settingsKey) { mutableStateOf(settings.useCustomGridFees) }
     var presetId by rememberSaveable(settingsKey, zoneCode) {
         mutableStateOf(
             presets.firstOrNull { it.id == settings.tariffPresetId }?.id
                 ?: presets.firstOrNull()?.id
         )
     }
+    var customGridDayText by rememberSaveable(settingsKey) { mutableStateOf(formatNum(settings.customDayGridFeeCents, 2)) }
+    var customGridNightText by rememberSaveable(settingsKey) { mutableStateOf(formatNum(settings.customNightGridFeeCents, 2)) }
+
+    var energyModeName by rememberSaveable(settingsKey) { mutableStateOf(settings.energyPricingMode.name) }
+    val energyMode = EnergyPricingMode.entries.firstOrNull { it.name == energyModeName } ?: EnergyPricingMode.SPOT
+    var fixedFlatText by rememberSaveable(settingsKey) { mutableStateOf(formatNum(settings.fixedEnergyFlatCentsPerKwh, 2)) }
+    var fixedDayText by rememberSaveable(settingsKey) { mutableStateOf(formatNum(settings.fixedEnergyDayCentsPerKwh, 2)) }
+    var fixedNightText by rememberSaveable(settingsKey) { mutableStateOf(formatNum(settings.fixedEnergyNightCentsPerKwh, 2)) }
+    var nightStartText by rememberSaveable(settingsKey) { mutableStateOf(settings.fixedEnergyNightStartHour.toString()) }
+    var nightEndText by rememberSaveable(settingsKey) { mutableStateOf(settings.fixedEnergyNightEndHour.toString()) }
+
     var marginText by rememberSaveable(settingsKey) { mutableStateOf(formatNum(settings.supplierMarginCentsPerKwh, 2)) }
     var fixedLabel by rememberSaveable(settingsKey) { mutableStateOf(settings.fixedFeeLabel) }
     var fixedAmountText by rememberSaveable(settingsKey) {
@@ -759,6 +817,7 @@ private fun SettingsScreen(
 
     var zoneExpanded by remember { mutableStateOf(false) }
     var presetExpanded by remember { mutableStateOf(false) }
+    var modeExpanded by remember { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
@@ -797,39 +856,151 @@ private fun SettingsScreen(
             }
         }
 
-        if (presets.isNotEmpty()) {
-            ExposedDropdownMenuBox(expanded = presetExpanded, onExpandedChange = { presetExpanded = !presetExpanded }) {
-                val activeName = presets.firstOrNull { it.id == presetId }?.name ?: presets.first().name
-                OutlinedTextField(
-                    value = activeName,
-                    onValueChange = {},
-                    readOnly = true,
-                    label = { Text(stringResource(R.string.settings_grid_tariff)) },
-                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = presetExpanded) },
-                    modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryNotEditable).fillMaxWidth()
+        // Electricity pricing mode: Spot vs Fixed Flat vs Fixed Day/Night
+        val activeModeLabel = when (energyMode) {
+            EnergyPricingMode.SPOT -> stringResource(R.string.settings_energy_mode_spot)
+            EnergyPricingMode.FIXED_FLAT -> stringResource(R.string.settings_energy_mode_fixed_flat)
+            EnergyPricingMode.FIXED_DAY_NIGHT -> stringResource(R.string.settings_energy_mode_fixed_day_night)
+        }
+        ExposedDropdownMenuBox(expanded = modeExpanded, onExpandedChange = { modeExpanded = !modeExpanded }) {
+            OutlinedTextField(
+                value = activeModeLabel,
+                onValueChange = {},
+                readOnly = true,
+                label = { Text(stringResource(R.string.settings_energy_pricing_mode)) },
+                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = modeExpanded) },
+                modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryNotEditable).fillMaxWidth()
+            )
+            ExposedDropdownMenu(expanded = modeExpanded, onDismissRequest = { modeExpanded = false }) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.settings_energy_mode_spot)) },
+                    onClick = { energyModeName = EnergyPricingMode.SPOT.name; modeExpanded = false }
                 )
-                ExposedDropdownMenu(expanded = presetExpanded, onDismissRequest = { presetExpanded = false }) {
-                    presets.forEach { preset ->
-                        DropdownMenuItem(
-                            text = { Text(preset.name) },
-                            onClick = {
-                                presetId = preset.id
-                                presetExpanded = false
-                            }
-                        )
-                    }
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.settings_energy_mode_fixed_flat)) },
+                    onClick = { energyModeName = EnergyPricingMode.FIXED_FLAT.name; modeExpanded = false }
+                )
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.settings_energy_mode_fixed_day_night)) },
+                    onClick = { energyModeName = EnergyPricingMode.FIXED_DAY_NIGHT.name; modeExpanded = false }
+                )
+            }
+        }
+
+        when (energyMode) {
+            EnergyPricingMode.SPOT -> {
+                OutlinedTextField(
+                    value = marginText,
+                    onValueChange = { marginText = it },
+                    label = { Text(stringResource(R.string.settings_supplier_margin)) },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+            EnergyPricingMode.FIXED_FLAT -> {
+                OutlinedTextField(
+                    value = fixedFlatText,
+                    onValueChange = { fixedFlatText = it },
+                    label = { Text(stringResource(R.string.settings_fixed_energy_flat)) },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+            EnergyPricingMode.FIXED_DAY_NIGHT -> {
+                OutlinedTextField(
+                    value = fixedDayText,
+                    onValueChange = { fixedDayText = it },
+                    label = { Text(stringResource(R.string.settings_fixed_energy_day)) },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
+                    value = fixedNightText,
+                    onValueChange = { fixedNightText = it },
+                    label = { Text(stringResource(R.string.settings_fixed_energy_night)) },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    OutlinedTextField(
+                        value = nightStartText,
+                        onValueChange = { nightStartText = it },
+                        label = { Text(stringResource(R.string.settings_night_start_hour)) },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        singleLine = true,
+                        modifier = Modifier.weight(1f)
+                    )
+                    OutlinedTextField(
+                        value = nightEndText,
+                        onValueChange = { nightEndText = it },
+                        label = { Text(stringResource(R.string.settings_night_end_hour)) },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        singleLine = true,
+                        modifier = Modifier.weight(1f)
+                    )
                 }
             }
         }
 
-        OutlinedTextField(
-            value = marginText,
-            onValueChange = { marginText = it },
-            label = { Text(stringResource(R.string.settings_supplier_margin)) },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth()
-        )
+        // Grid tariff package (country presets + Custom Grid Fees)
+        val customGridOptionLabel = stringResource(R.string.settings_grid_custom_option)
+        ExposedDropdownMenuBox(expanded = presetExpanded, onExpandedChange = { presetExpanded = !presetExpanded }) {
+            val activeName = if (useCustomGrid) {
+                customGridOptionLabel
+            } else {
+                presets.firstOrNull { it.id == presetId }?.name ?: presets.firstOrNull()?.name ?: customGridOptionLabel
+            }
+            OutlinedTextField(
+                value = activeName,
+                onValueChange = {},
+                readOnly = true,
+                label = { Text(stringResource(R.string.settings_grid_tariff)) },
+                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = presetExpanded) },
+                modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryNotEditable).fillMaxWidth()
+            )
+            ExposedDropdownMenu(expanded = presetExpanded, onDismissRequest = { presetExpanded = false }) {
+                presets.forEach { preset ->
+                    DropdownMenuItem(
+                        text = { Text(preset.name) },
+                        onClick = {
+                            useCustomGrid = false
+                            presetId = preset.id
+                            presetExpanded = false
+                        }
+                    )
+                }
+                DropdownMenuItem(
+                    text = { Text(customGridOptionLabel) },
+                    onClick = {
+                        useCustomGrid = true
+                        presetExpanded = false
+                    }
+                )
+            }
+        }
+
+        if (useCustomGrid) {
+            OutlinedTextField(
+                value = customGridDayText,
+                onValueChange = { customGridDayText = it },
+                label = { Text(stringResource(R.string.settings_custom_grid_day)) },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+            OutlinedTextField(
+                value = customGridNightText,
+                onValueChange = { customGridNightText = it },
+                label = { Text(stringResource(R.string.settings_custom_grid_night)) },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
 
         OutlinedTextField(
             value = fixedLabel,
@@ -888,15 +1059,25 @@ private fun SettingsScreen(
 
         Button(
             onClick = {
-                val margin = (marginText.replace(',', '.').toDoubleOrNull() ?: 0.0).coerceAtLeast(0.0)
-                val fixedAmt = (fixedAmountText.replace(',', '.').toDoubleOrNull() ?: 0.0).coerceAtLeast(0.0)
+                fun parseDec(s: String) = (s.replace(',', '.').toDoubleOrNull() ?: 0.0).coerceAtLeast(0.0)
                 val days = (paymentTermsText.toIntOrNull() ?: 14).coerceIn(1, 90)
+                val nStart = (nightStartText.toIntOrNull() ?: 22).coerceIn(0, 23)
+                val nEnd = (nightEndText.toIntOrNull() ?: 7).coerceIn(0, 23)
                 onSave(
                     zoneCode,
                     presetId,
-                    margin,
+                    useCustomGrid,
+                    parseDec(customGridDayText),
+                    parseDec(customGridNightText),
+                    energyMode,
+                    parseDec(fixedFlatText),
+                    parseDec(fixedDayText),
+                    parseDec(fixedNightText),
+                    nStart,
+                    nEnd,
+                    parseDec(marginText),
                     fixedLabel,
-                    fixedAmt,
+                    parseDec(fixedAmountText),
                     InvoiceHeaderInfo(
                         senderName = senderName,
                         senderIban = senderIban,
