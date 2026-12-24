@@ -97,8 +97,19 @@ jobs:
             release-dist/vattar-${{ steps.ver.outputs.name }}.aab
           generate_release_notes: true
 
+      - name: Check Play Store credentials
+        id: play_check
+        env:
+          PLAY_KEY: ${{ secrets.PLAY_STORE_JSON_KEY }}
+        run: |
+          if [ -n "$PLAY_KEY" ]; then
+            echo "has_key=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_key=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Upload AAB to Google Play (internal track)
-        if: ${{ inputs.upload_to_play_store == true && secrets.PLAY_STORE_JSON_KEY != '' }}
+        if: ${{ inputs.upload_to_play_store == true && steps.play_check.outputs.has_key == 'true' }}
         uses: r0adkll/upload-google-play@v1
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_STORE_JSON_KEY }}
