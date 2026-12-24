@@ -22,7 +22,7 @@ Vattar ships with 24 European languages in both the Android app (`androidApp/src
 
 ## 2. Google Play Store
 1. Create a new app in Google Play Console with package name `app.bevon.vattar`.
-2. Set the Privacy Policy URL to `https://github.com/bevonapp/vattar/blob/main/PRIVACY.md` (Data Safety: no user data collected or shared).
+2. Set the Privacy Policy URL to `https://bevonapp.github.io/vattar/privacy.html` (Data Safety: no user data collected or shared).
 3. Upload the first signed `.aab` (from GitHub Release or Actions artifact) manually to the **Internal testing** track.
 4. Store metadata for all 24 European languages is ready in `fastlane/metadata/android/`.
 5. For automatic future uploads, add the `PLAY_STORE_JSON_KEY` secret to GitHub Actions and trigger `release.yml` with `upload_to_play_store = true`.

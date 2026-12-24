@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Vattar — Open-Source Electricity Sub-Metering &amp; Monthly PDF Billing</title>
+  <meta name="description" content="Cloud-free, open-source mobile app for local Shelly Pro 3EM sub-metering and transparent monthly PDF electricity invoices with European spot prices and grid tariffs.">
+  <link rel="icon" type="image/png" href="assets/icon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="container nav-bar">
+      <a class="brand" href="./">
+        <img src="assets/icon.png" alt="" width="36" height="36">
+        <span>Vattar</span>
+      </a>
+      <nav aria-label="Primary">
+        <ul>
+          <li><a href="https://github.com/bevonapp/vattar">GitHub</a></li>
+          <li><a href="https://github.com/bevonapp/vattar/releases">Releases</a></li>
+          <li><a href="privacy.html">Privacy</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <img
+        class="hero-banner"
+        src="assets/featureGraphic.png"
+        alt="Vattar — Local Electricity Sub-Metering and PDF Billing"
+        width="1024"
+        height="500"
+        fetchpriority="high"
+      >
+      <h1>Transparent Electricity Sub-Metering, Without the Cloud</h1>
+      <p>
+        Vattar connects directly to your local Shelly Pro 3EM energy meters over home Wi-Fi, combines interval
+        consumption with European electricity spot prices and grid tariffs, and creates ready-to-share monthly PDF bills.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/bevonapp/vattar/releases">Download APK on GitHub</a>
+        <a class="btn btn-secondary" href="https://github.com/bevonapp/vattar">View Source Code (MIT)</a>
+      </div>
+    </section>
+
+    <section class="grid" aria-label="Key Features">
+      <article class="card">
+        <h2>Zero-Config Wi-Fi Discovery</h2>
+        <p>Automatically discovers one or more Shelly Pro 3EM meters on your home network via mDNS — no cloud account or 24/7 server needed.</p>
+      </article>
+      <article class="card">
+        <h2>Month-to-Date Live Overview</h2>
+        <p>Open the app on home Wi-Fi to immediately see current month kWh, exact cost (€), day/night split, and live power draw (W).</p>
+      </article>
+      <article class="card">
+        <h2>One-Tap PDF Invoices</h2>
+        <p>Generate a clean A4 PDF bill for the previous calendar month and share it straight to email, chat apps, or cloud storage.</p>
+      </article>
+      <article class="card">
+        <h2>Multi-Meter &amp; Combined Billing</h2>
+        <p>Rename each meter, assign separate recipients, send individual bills, or combine multiple meters into one itemized invoice.</p>
+      </article>
+      <article class="card">
+        <h2>European Spot &amp; Grid Tariffs</h2>
+        <p>Historical spot prices (Elering, Nord Pool, Energy-Charts), day/night/weekend/public-holiday grid fees, state levies, VAT, and optional fixed fees.</p>
+      </article>
+      <article class="card">
+        <h2>100% Private &amp; Open Source</h2>
+        <p>Stateless and MIT-licensed. No analytics, no tracking, and no developer servers. Available in 24 European languages.</p>
+      </article>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-row">
+      <span>Vattar · MIT License · Open-Source Project</span>
+      <span>
+        <a href="privacy.html">Privacy Policy</a> ·
+        <a href="https://github.com/bevonapp/vattar/issues">Support &amp; Issues</a>
+      </span>
+    </div>
+  </footer>
+</body>
+</html>

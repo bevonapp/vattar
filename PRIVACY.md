@@ -22,4 +22,5 @@ When you tap to generate and share a PDF invoice, Vattar creates the PDF locally
 Vattar is maintained as an open-source project at:
 https://github.com/bevonapp/vattar
 
-For questions or privacy inquiries, please open an issue on GitHub or contact `info@bevon.app`.
+For questions or privacy inquiries, please open an issue at:
+https://github.com/bevonapp/vattar/issues

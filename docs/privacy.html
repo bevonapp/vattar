@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Privacy Policy — Vattar</title>
+  <link rel="icon" type="image/png" href="assets/icon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="container nav-bar">
+      <a class="brand" href="./">
+        <img src="assets/icon.png" alt="" width="36" height="36">
+        <span>Vattar</span>
+      </a>
+      <nav aria-label="Primary">
+        <ul>
+          <li><a href="./">Home</a></li>
+          <li><a href="https://github.com/bevonapp/vattar">GitHub</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container prose">
+    <h1>Privacy Policy</h1>
+    <p><strong>Effective Date:</strong> December 24, 2026</p>
+    <p>
+      Vattar is an open-source, cloud-free electricity sub-metering and billing application.
+      Your privacy is fundamental to how Vattar is built.
+    </p>
+
+    <h2>1. No Data Collection</h2>
+    <p>
+      Vattar does <strong>not</strong> collect, store, track, sell, or transmit any personal data,
+      usage analytics, crash telemetry, or billing history to any developer-controlled server.
+    </p>
+
+    <h2>2. Local-Only Storage</h2>
+    <p>
+      All optional settings you enter (bidding zone, grid tariff package, supplier margin, optional fixed
+      monthly fees, custom meter names, or optional invoice header details such as sender/recipient name and IBAN)
+      are stored exclusively on your device. Vattar does not keep an in-app history of your invoices.
+    </p>
+
+    <h2>3. Network Requests</h2>
+    <p>Vattar only makes network requests directly from your device to:</p>
+    <ul>
+      <li><strong>Your local Wi-Fi network (LAN):</strong> To discover and read energy data from your local energy meters (e.g., Shelly Pro 3EM) over local HTTP and mDNS.</li>
+      <li><strong>Public European electricity market APIs:</strong> To fetch anonymous historical day-ahead electricity spot prices (<code>dashboard.elering.ee</code> and <code>api.energy-charts.info</code>). No personal or meter-identifying information is sent.</li>
+    </ul>
+
+    <h2>4. Sharing PDF Invoices</h2>
+    <p>
+      When you generate a PDF invoice, Vattar creates the file locally in temporary cache and hands it off to
+      Android's native Share Sheet so you choose which app receives it.
+    </p>
+
+    <h2>5. Contact &amp; Source Code</h2>
+    <p>
+      Vattar is maintained as an open-source project on GitHub at
+      <a href="https://github.com/bevonapp/vattar">github.com/bevonapp/vattar</a>.
+      For questions or privacy inquiries, please open an issue at
+      <a href="https://github.com/bevonapp/vattar/issues">github.com/bevonapp/vattar/issues</a>.
+    </p>
+  </main>
+
+  <footer>
+    <div class="container footer-row">
+      <span>Vattar · MIT License</span>
+      <a href="./">Back to Vattar</a>
+    </div>
+  </footer>
+</body>
+</html>
