@@ -92,6 +92,7 @@ class ShellyCloudAdapter(
         val devicesStatus = (root["data"] as? JsonObject)
             ?.get("devices_status") as? JsonObject
             ?: return emptyList()
+        if (devicesStatus.isEmpty()) return emptyList()
 
         // Best-effort lookup of user-configured friendly names from Shelly Smart Control
         val friendlyNames = fetchFriendlyNamesBestEffort()

@@ -5,7 +5,7 @@ import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
-import io.ktor.http.content.TextContent
+import io.ktor.http.content.OutgoingContent
 import io.ktor.http.headersOf
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -49,7 +49,7 @@ class ShellyCloudAdapterTest {
             val path = request.url.encodedPath
             when {
                 path.endsWith("/device/all_status") -> {
-                    val bodyText = (request.body as? TextContent)?.text.orEmpty()
+                    val bodyText = (request.body as? OutgoingContent.ByteArrayContent)?.bytes()?.decodeToString().orEmpty()
                     sawShowInfo = bodyText.contains("show_info=true")
                     respond(
                         content = """
