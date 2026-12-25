@@ -20,3 +20,5 @@
 -dontwarn io.ktor.**
 -dontwarn org.slf4j.**
 -keep class io.ktor.** { *; }
+-keep class app.bevon.vattar.ui.VattarViewModel { *; }
+-keep class app.bevon.vattar.core.billing.EnergyPricingMode { *; }

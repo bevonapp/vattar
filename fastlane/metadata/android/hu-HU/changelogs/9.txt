@@ -1,0 +1,2 @@
+• Javítva az összeomlás Wi-Fi mérőkeresés után Android 14/15/16 rendszeren
+• Javított indítási stabilitás

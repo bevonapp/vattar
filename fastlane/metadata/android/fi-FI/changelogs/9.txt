@@ -1,0 +1,2 @@
+• Korjattu kaatuminen Wi-Fi-mittarihaun jälkeen Android 14/15/16 -laitteilla
+• Parannettu käynnistyksen vakautta

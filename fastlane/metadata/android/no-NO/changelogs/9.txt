@@ -1,0 +1,2 @@
+• Fikset krasj etter Wi-Fi-målersøk på Android 14/15/16
+• Forbedret oppstartsstabilitet

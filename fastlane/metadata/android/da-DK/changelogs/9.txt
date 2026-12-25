@@ -1,0 +1,2 @@
+• Rettet nedbrud efter Wi-Fi-målersøgning på Android 14/15/16
+• Forbedret opstartsstabilitet

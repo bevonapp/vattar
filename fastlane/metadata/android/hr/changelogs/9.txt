@@ -1,0 +1,2 @@
+• Ispravljen pad nakon Wi-Fi pretraživanja brojila na Androidu 14/15/16
+• Poboljšana stabilnost pokretanja

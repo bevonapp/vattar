@@ -1,0 +1,2 @@
+• Odpravljena sesutje po iskanju Wi-Fi števcev v Androidu 14/15/16
+• Izboljšana stabilnost zagona

@@ -1,0 +1,2 @@
+• Corrigido encerramento inesperado após pesquisa Wi-Fi no Android 14/15/16
+• Melhorada a estabilidade no arranque

@@ -1,0 +1,2 @@
+• Fix crash after Wi-Fi meter discovery on Android 14/15/16 (API 34+ NsdManager executor)
+• Improve startup stability and ProGuard rules

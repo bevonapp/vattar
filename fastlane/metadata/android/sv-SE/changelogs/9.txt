@@ -1,0 +1,2 @@
+• Åtgärdade krasch efter Wi-Fi-mätarsökning på Android 14/15/16
+• Förbättrad startstabilitet

@@ -1,0 +1,2 @@
+• Ištaisytas strigimas po Wi-Fi skaitiklių paieškos Android 14/15/16 įrenginiuose
+• Pagerintas paleidimo stabilumas

@@ -1,0 +1,2 @@
+• Opraven pád po vyhledání měřičů přes Wi-Fi na Androidu 14/15/16
+• Zlepšena stabilita při spuštění

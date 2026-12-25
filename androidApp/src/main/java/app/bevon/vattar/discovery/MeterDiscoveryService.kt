@@ -30,7 +30,8 @@ import java.net.Inet4Address
 import java.net.Inet6Address
 import java.net.InetAddress
 import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.Executors
+import java.util.concurrent.Executor
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.coroutines.resume
 
 /**
@@ -143,8 +144,16 @@ class MeterDiscoveryService(
         val resolved = ConcurrentHashMap<String, Int>()
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
         val resolveMutex = Mutex()
+        val stopped = AtomicBoolean(false)
         val api34Callbacks = ConcurrentHashMap.newKeySet<Any>()
-        val callbackExecutor = if (Build.VERSION.SDK_INT >= 34) Executors.newSingleThreadExecutor() else null
+        // Direct inline Executor avoids RejectedExecutionException when NsdManager asynchronously
+        // dispatches onServiceInfoCallbackUnregistered() after unregisterServiceInfoCallback().
+        val callbackExecutor = Executor { runnable ->
+            try {
+                runnable.run()
+            } catch (_: Exception) {
+            }
+        }
 
         val listener = object : NsdManager.DiscoveryListener {
             override fun onDiscoveryStarted(regType: String) = Unit
@@ -154,12 +163,14 @@ class MeterDiscoveryService(
             override fun onServiceLost(service: NsdServiceInfo) = Unit
 
             override fun onServiceFound(service: NsdServiceInfo) {
-                if (Build.VERSION.SDK_INT >= 34 && callbackExecutor != null) {
+                if (stopped.get()) return
+                if (Build.VERSION.SDK_INT >= 34) {
                     val cb = object : NsdManager.ServiceInfoCallback {
                         override fun onServiceInfoCallbackRegistrationFailed(errorCode: Int) = Unit
                         override fun onServiceLost() = Unit
                         override fun onServiceInfoCallbackUnregistered() = Unit
                         override fun onServiceUpdated(serviceInfo: NsdServiceInfo) {
+                            if (stopped.get()) return
                             val chosen = choosePreferredAddress(serviceInfo.hostAddresses) ?: return
                             val port = if (serviceInfo.port > 0) serviceInfo.port else 80
                             resolved[chosen] = port
@@ -169,6 +180,7 @@ class MeterDiscoveryService(
                     try {
                         nsdManager.registerServiceInfoCallback(service, callbackExecutor, cb)
                     } catch (_: Exception) {
+                        api34Callbacks.remove(cb)
                     }
                 } else {
                     scope.launch {
@@ -189,6 +201,7 @@ class MeterDiscoveryService(
         } catch (_: Exception) {
             emptyList()
         } finally {
+            stopped.set(true)
             try {
                 nsdManager.stopServiceDiscovery(listener)
             } catch (_: Exception) {
@@ -200,7 +213,7 @@ class MeterDiscoveryService(
                     } catch (_: Exception) {
                     }
                 }
-                callbackExecutor?.shutdownNow()
+                api34Callbacks.clear()
             }
             scope.cancel()
             try {

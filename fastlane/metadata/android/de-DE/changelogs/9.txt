@@ -1,0 +1,2 @@
+• Absturz nach der WLAN-Zählersuche auf Android 14/15/16 behoben
+• Verbesserte Startstabilität

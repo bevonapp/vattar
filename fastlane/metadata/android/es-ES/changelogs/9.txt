@@ -1,0 +1,2 @@
+• Corregido el cierre inesperado tras buscar medidores Wi-Fi en Android 14/15/16
+• Mejorada la estabilidad al iniciar

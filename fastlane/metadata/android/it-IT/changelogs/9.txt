@@ -1,0 +1,2 @@
+• Risolto il crash dopo la ricerca Wi-Fi su Android 14/15/16
+• Migliorata la stabilità all’avvio

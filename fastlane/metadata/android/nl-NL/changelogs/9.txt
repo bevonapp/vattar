@@ -1,0 +1,2 @@
+• Crash na Wi-Fi-meterdetectie op Android 14/15/16 opgelost
+• Verbeterde opstartstabiliteit

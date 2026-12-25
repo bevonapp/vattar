@@ -1,0 +1,2 @@
+• Naprawiono awarię po wyszukiwaniu liczników Wi-Fi w Androidzie 14/15/16
+• Poprawiono stabilność uruchamiania

@@ -113,8 +113,13 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
     init {
         viewModelScope.launch(Dispatchers.IO) {
             // Warm up catalog and prune stale cached PDFs off the main thread
-            tariffCatalog
-            InvoicePdfGenerator.purgeOldCachedPdfs(getApplication())
+            try {
+                tariffCatalog
+                InvoicePdfGenerator.purgeOldCachedPdfs(getApplication())
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+            }
         }
         viewModelScope.launch {
             settingsRepo.settingsFlow.collect { settings ->

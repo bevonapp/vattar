@@ -1,0 +1,2 @@
+• Correction d’un plantage après la recherche Wi-Fi sur Android 14/15/16
+• Stabilité au démarrage améliorée
