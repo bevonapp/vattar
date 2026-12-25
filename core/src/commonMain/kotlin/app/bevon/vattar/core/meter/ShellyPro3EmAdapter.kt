@@ -96,10 +96,17 @@ class ShellyPro3EmAdapter(
         meter: DiscoveredMeter,
         fromEpochSeconds: Long,
         toEpochSeconds: Long,
-        bucketSeconds: Int
+        bucketSeconds: Int,
+        onProgress: ((Float) -> Unit)?
     ): List<EnergyInterval> {
         require(bucketSeconds > 0) { "bucketSeconds must be positive" }
-        if (toEpochSeconds <= fromEpochSeconds) return emptyList()
+        if (toEpochSeconds <= fromEpochSeconds) {
+            onProgress?.invoke(1f)
+            return emptyList()
+        }
+
+        val totalSpan = (toEpochSeconds - fromEpochSeconds).toDouble()
+        onProgress?.invoke(0f)
 
         val baseUrl = buildBaseUrl(meter.host, meter.port)
         val buckets = LinkedHashMap<Long, Double>()
@@ -144,6 +151,8 @@ class ShellyPro3EmAdapter(
                 break
             }
             cursorTs = nextTs
+            val fraction = ((cursorTs - fromEpochSeconds).toDouble() / totalSpan).toFloat().coerceIn(0f, 0.99f)
+            onProgress?.invoke(fraction)
         }
 
         if (truncated) {
@@ -152,6 +161,7 @@ class ShellyPro3EmAdapter(
             )
         }
 
+        onProgress?.invoke(1f)
         return buckets.entries
             .sortedBy { it.key }
             .map { (startTs, wh) ->

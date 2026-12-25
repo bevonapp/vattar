@@ -22,6 +22,7 @@ import app.bevon.vattar.core.pricing.EuropeanBiddingZones
 import app.bevon.vattar.core.pricing.GridTariffCatalog
 import app.bevon.vattar.core.pricing.SpotPriceClient
 import app.bevon.vattar.data.AppSettings
+import app.bevon.vattar.data.LocalIntervalCache
 import app.bevon.vattar.data.MeterPricingOverride
 import app.bevon.vattar.data.SettingsRepository
 import app.bevon.vattar.data.extractHexDeviceSuffix
@@ -47,6 +48,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.TimeZone
+import java.util.concurrent.ConcurrentHashMap
 
 data class MeterCardState(
     val meter: DiscoveredMeter,
@@ -64,7 +66,9 @@ data class InvoicePreviewState(
 data class VattarUiState(
     val isScanning: Boolean = false,
     val isLoadingData: Boolean = false,
+    val loadingProgress: Float? = null,
     val isLoadingPreview: Boolean = false,
+    val previewProgress: Float? = null,
     val isGeneratingPdf: Boolean = false,
     val meters: List<MeterCardState> = emptyList(),
     val combinedMonthToDate: InvoiceSummary? = null,
@@ -95,6 +99,7 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
     private val spotPriceClient = SpotPriceClient(httpClient)
     private val discoveryService = MeterDiscoveryService(application, listOf(shellyAdapter))
     private val settingsRepo = SettingsRepository(application)
+    private val intervalCache = LocalIntervalCache(application)
 
     private var cachedCloudAdapterKey: Pair<String, String>? = null
     private var cachedCloudAdapter: ShellyCloudAdapter? = null
@@ -307,20 +312,28 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
             val tz = TimeZone.of(zoneInfo.timezone)
             val period = BillingPeriod.previousCalendarMonth(timeZone = tz)
 
-            _uiState.update { it.copy(isLoadingPreview = true, errorMessage = null) }
+            _uiState.update { it.copy(isLoadingPreview = true, previewProgress = 0f, errorMessage = null) }
             try {
                 val defaultFixedLabel = settingsRepo.defaultFixedFeeLabel()
                 val perMeterConfigs = metersToBill.associate { it.id to settings.billingConfigForMeter(it.id, defaultFixedLabel) }
                 val needsSpot = perMeterConfigs.values.any { it.energyPricingMode == EnergyPricingMode.SPOT }
+                val perMeterProgress = ConcurrentHashMap<String, Float>()
+                val meterCount = metersToBill.size.coerceAtLeast(1)
 
                 val (seriesList, spotPrices) = coroutineScope {
                     val spotDeferred = async {
                         if (needsSpot) {
-                            spotPriceClient.fetchHistoricalPrices(
+                            intervalCache.getOrFetchSpotPrices(
                                 biddingZone = zoneInfo.code,
                                 fromEpochSeconds = period.startEpochSeconds,
                                 toEpochSeconds = period.endEpochSeconds
-                            )
+                            ) { missFrom, missTo ->
+                                spotPriceClient.fetchHistoricalPrices(
+                                    biddingZone = zoneInfo.code,
+                                    fromEpochSeconds = missFrom,
+                                    toEpochSeconds = missTo
+                                )
+                            }
                         } else {
                             emptyList()
                         }
@@ -328,11 +341,24 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
                     val meterDeferreds = metersToBill.map { meter ->
                         async {
                             val adapter = resolveAdapter(meter, settings)
-                            val intervals = adapter.fetchEnergyIntervals(
-                                meter = meter,
+                            val intervals = intervalCache.getOrFetchMeterIntervals(
+                                meterId = meter.id,
+                                adapterType = meter.adapterType,
                                 fromEpochSeconds = period.startEpochSeconds,
-                                toEpochSeconds = period.endEpochSeconds
-                            )
+                                toEpochSeconds = period.endEpochSeconds,
+                                onProgress = { p ->
+                                    perMeterProgress[meter.id] = p
+                                    val avg = perMeterProgress.values.sum() / meterCount
+                                    _uiState.update { it.copy(previewProgress = avg.coerceIn(0f, 1f)) }
+                                }
+                            ) { missFrom, missTo, subProgress ->
+                                adapter.fetchEnergyIntervals(
+                                    meter = meter,
+                                    fromEpochSeconds = missFrom,
+                                    toEpochSeconds = missTo,
+                                    onProgress = subProgress
+                                )
+                            }
                             MeterReadingSeries(meter = meter, intervals = intervals)
                         }
                     }
@@ -362,6 +388,7 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
                 _uiState.update {
                     it.copy(
                         isLoadingPreview = false,
+                        previewProgress = null,
                         invoicePreview = InvoicePreviewState(invoice = invoice, header = effectiveHeader)
                     )
                 }
@@ -371,6 +398,7 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
                 _uiState.update {
                     it.copy(
                         isLoadingPreview = false,
+                        previewProgress = null,
                         errorMessage = e.message ?: getApplication<Application>().getString(R.string.error_generate_pdf)
                     )
                 }
@@ -480,7 +508,7 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
         val tz = TimeZone.of(zoneInfo.timezone)
         val period = BillingPeriod.currentMonthToDate(timeZone = tz)
 
-        _uiState.update { it.copy(isLoadingData = true, errorMessage = preservedError) }
+        _uiState.update { it.copy(isLoadingData = true, loadingProgress = 0f, errorMessage = preservedError) }
         try {
             val defaultFixedLabel = settingsRepo.defaultFixedFeeLabel()
             val defaultConfig = settings.toBillingConfig(defaultFixedLabel)
@@ -488,15 +516,23 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
                 m.id to settings.billingConfigForMeter(m.id, defaultFixedLabel)
             }
             val needsSpot = perMeterConfigs.values.any { it.energyPricingMode == EnergyPricingMode.SPOT }
+            val perMeterProgress = ConcurrentHashMap<String, Float>()
+            val meterCount = meterPairs.size.coerceAtLeast(1)
 
             val (spotPrices, perMeterData) = coroutineScope {
                 val spotDeferred = async {
                     if (needsSpot) {
-                        spotPriceClient.fetchHistoricalPrices(
+                        intervalCache.getOrFetchSpotPrices(
                             biddingZone = zoneInfo.code,
                             fromEpochSeconds = period.startEpochSeconds,
                             toEpochSeconds = period.endEpochSeconds
-                        )
+                        ) { missFrom, missTo ->
+                            spotPriceClient.fetchHistoricalPrices(
+                                biddingZone = zoneInfo.code,
+                                fromEpochSeconds = missFrom,
+                                toEpochSeconds = missTo
+                            )
+                        }
                     } else {
                         emptyList()
                     }
@@ -513,11 +549,24 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
                             } catch (_: Exception) {
                                 null
                             }
-                            val intervals = adapter.fetchEnergyIntervals(
-                                meter = meter,
+                            val intervals = intervalCache.getOrFetchMeterIntervals(
+                                meterId = meter.id,
+                                adapterType = meter.adapterType,
                                 fromEpochSeconds = period.startEpochSeconds,
-                                toEpochSeconds = period.endEpochSeconds
-                            )
+                                toEpochSeconds = period.endEpochSeconds,
+                                onProgress = { p ->
+                                    perMeterProgress[meter.id] = p
+                                    val avg = perMeterProgress.values.sum() / meterCount
+                                    _uiState.update { it.copy(loadingProgress = avg.coerceIn(0f, 1f)) }
+                                }
+                            ) { missFrom, missTo, subProgress ->
+                                adapter.fetchEnergyIntervals(
+                                    meter = meter,
+                                    fromEpochSeconds = missFrom,
+                                    toEpochSeconds = missTo,
+                                    onProgress = subProgress
+                                )
+                            }
                             Quad(meter, rawName, live, intervals)
                         } catch (e: CancellationException) {
                             throw e
@@ -574,6 +623,7 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
             _uiState.update {
                 it.copy(
                     isLoadingData = false,
+                    loadingProgress = null,
                     meters = cardStates,
                     combinedMonthToDate = combined
                 )
@@ -584,6 +634,7 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
             _uiState.update {
                 it.copy(
                     isLoadingData = false,
+                    loadingProgress = null,
                     errorMessage = e.message ?: getApplication<Application>().getString(R.string.error_load_mtd)
                 )
             }

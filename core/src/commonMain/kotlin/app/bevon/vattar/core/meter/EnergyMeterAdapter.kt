@@ -75,6 +75,7 @@ interface EnergyMeterAdapter {
         meter: DiscoveredMeter,
         fromEpochSeconds: Long,
         toEpochSeconds: Long,
-        bucketSeconds: Int = 900
+        bucketSeconds: Int = 900,
+        onProgress: ((Float) -> Unit)? = null
     ): List<EnergyInterval>
 }

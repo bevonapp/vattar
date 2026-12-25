@@ -186,10 +186,17 @@ class ShellyCloudAdapter(
         meter: DiscoveredMeter,
         fromEpochSeconds: Long,
         toEpochSeconds: Long,
-        bucketSeconds: Int
+        bucketSeconds: Int,
+        onProgress: ((Float) -> Unit)?
     ): List<EnergyInterval> {
         require(bucketSeconds > 0) { "bucketSeconds must be positive" }
-        if (toEpochSeconds <= fromEpochSeconds) return emptyList()
+        if (toEpochSeconds <= fromEpochSeconds) {
+            onProgress?.invoke(1f)
+            return emptyList()
+        }
+
+        val totalSpan = (toEpochSeconds - fromEpochSeconds).toDouble()
+        onProgress?.invoke(0f)
 
         val cloudId = extractCloudDeviceId(meter)
         val dedupedByTs = LinkedHashMap<Long, Pair<Int, Double>>() // startEpoch -> (durationSec, wh)
@@ -242,6 +249,8 @@ class ShellyCloudAdapter(
             }
 
             chunkStart = chunkEnd
+            val fraction = ((chunkStart - fromEpochSeconds).toDouble() / totalSpan).toFloat().coerceIn(0f, 0.99f)
+            onProgress?.invoke(fraction)
         }
 
         if (chunkStart < toEpochSeconds) {
@@ -250,6 +259,7 @@ class ShellyCloudAdapter(
             )
         }
 
+        onProgress?.invoke(1f)
         return dedupedByTs.entries
             .sortedBy { it.key }
             .map { (startTs, pair) ->

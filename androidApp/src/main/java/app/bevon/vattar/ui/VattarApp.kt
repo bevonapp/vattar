@@ -44,6 +44,7 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.NavigationBar
@@ -208,19 +209,30 @@ fun VattarApp(viewModel: VattarViewModel) {
                 properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false)
             ) {
                 Card(elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)) {
-                    Row(
+                    Column(
                         modifier = Modifier.padding(20.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        CircularProgressIndicator()
-                        Spacer(Modifier.width(16.dp))
-                        Text(
-                            if (state.isGeneratingPdf) {
-                                stringResource(R.string.status_generating_pdf)
-                            } else {
-                                stringResource(R.string.status_loading_data)
-                            }
-                        )
+                        val previewProgress = if (!state.isGeneratingPdf) state.previewProgress else null
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            CircularProgressIndicator(modifier = Modifier.height(22.dp).width(22.dp), strokeWidth = 2.5.dp)
+                            Spacer(Modifier.width(14.dp))
+                            Text(
+                                if (state.isGeneratingPdf) {
+                                    stringResource(R.string.status_generating_pdf)
+                                } else if (previewProgress != null && previewProgress > 0f) {
+                                    "${stringResource(R.string.status_loading_data)} (${(previewProgress * 100).toInt()}%)"
+                                } else {
+                                    stringResource(R.string.status_loading_data)
+                                }
+                            )
+                        }
+                        if (previewProgress != null) {
+                            LinearProgressIndicator(
+                                progress = { previewProgress },
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
                     }
                 }
             }
@@ -490,19 +502,29 @@ private fun OverviewScreen(
         if (state.isScanning || state.isLoadingData) {
             item {
                 Card(modifier = Modifier.fillMaxWidth()) {
-                    Row(
+                    Column(
                         modifier = Modifier.padding(16.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        CircularProgressIndicator(modifier = Modifier.height(22.dp).width(22.dp), strokeWidth = 2.5.dp)
-                        Spacer(Modifier.width(12.dp))
-                        Text(
-                            text = if (state.isScanning) {
-                                stringResource(R.string.status_scanning)
-                            } else {
-                                stringResource(R.string.status_loading_data)
-                            }
-                        )
+                        val progress = if (!state.isScanning) state.loadingProgress else null
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            CircularProgressIndicator(modifier = Modifier.height(22.dp).width(22.dp), strokeWidth = 2.5.dp)
+                            Spacer(Modifier.width(12.dp))
+                            Text(
+                                text = when {
+                                    state.isScanning -> stringResource(R.string.status_scanning)
+                                    progress != null && progress > 0f ->
+                                        "${stringResource(R.string.status_loading_data)} (${(progress * 100).toInt()}%)"
+                                    else -> stringResource(R.string.status_loading_data)
+                                }
+                            )
+                        }
+                        if (progress != null) {
+                            LinearProgressIndicator(
+                                progress = { progress },
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
                     }
                 }
             }
