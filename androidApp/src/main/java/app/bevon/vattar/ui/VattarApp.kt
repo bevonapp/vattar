@@ -69,7 +69,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
+import androidx.core.content.pm.PackageInfoCompat
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -1228,6 +1230,23 @@ private fun SettingsScreen(
         Text(
             text = stringResource(R.string.attribution_data_sources),
             style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+
+        val context = LocalContext.current
+        val versionLabel = remember(context) {
+            try {
+                val info = context.packageManager.getPackageInfo(context.packageName, 0)
+                val vName = info.versionName ?: ""
+                val vCode = PackageInfoCompat.getLongVersionCode(info)
+                "${context.getString(R.string.app_name)} $vName ($vCode)"
+            } catch (_: Exception) {
+                context.getString(R.string.app_name)
+            }
+        }
+        Text(
+            text = versionLabel,
+            style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
