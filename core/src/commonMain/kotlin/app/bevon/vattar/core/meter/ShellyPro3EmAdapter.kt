@@ -105,7 +105,7 @@ class ShellyPro3EmAdapter(
             return emptyList()
         }
 
-        val totalSpan = (toEpochSeconds - fromEpochSeconds).toDouble()
+        var progressOriginTs = fromEpochSeconds
         onProgress?.invoke(0f)
 
         val baseUrl = buildBaseUrl(meter.host, meter.port)
@@ -131,6 +131,15 @@ class ShellyPro3EmAdapter(
             val payload = json.decodeFromString<ShellyEmDataResponse>(readBoundedBody(response.bodyAsText()))
             val keyIndices = resolveEnergyKeyIndices(payload.keys)
 
+            // If the meter only has history starting later than fromEpochSeconds (e.g. newly installed),
+            // anchor the progress bar to the first actual data block so progress moves smoothly 0% -> 100%.
+            if (pages == 1) {
+                val firstDataTs = payload.data.firstOrNull()?.ts
+                if (firstDataTs != null && firstDataTs in fromEpochSeconds until toEpochSeconds) {
+                    progressOriginTs = firstDataTs
+                }
+            }
+
             for (block in payload.data) {
                 val period = block.period.coerceAtLeast(1)
                 block.values.forEachIndexed { idx, row ->
@@ -151,7 +160,8 @@ class ShellyPro3EmAdapter(
                 break
             }
             cursorTs = nextTs
-            val fraction = ((cursorTs - fromEpochSeconds).toDouble() / totalSpan).toFloat().coerceIn(0f, 0.99f)
+            val effectiveSpan = (toEpochSeconds - progressOriginTs).coerceAtLeast(1L).toDouble()
+            val fraction = ((cursorTs - progressOriginTs).toDouble() / effectiveSpan).toFloat().coerceIn(0f, 0.99f)
             onProgress?.invoke(fraction)
         }
 

@@ -4,6 +4,7 @@ import android.content.Context
 import app.bevon.vattar.core.cache.CachedTimeRange
 import app.bevon.vattar.core.cache.IntervalRangePlanner
 import app.bevon.vattar.core.meter.EnergyInterval
+import app.bevon.vattar.core.meter.ShellyCloudAdapter
 import app.bevon.vattar.core.pricing.SpotPricePoint
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -18,14 +19,18 @@ import java.io.File
 import java.security.MessageDigest
 import java.util.concurrent.ConcurrentHashMap
 
+private const val CACHE_SCHEMA_VERSION = 2
+
 @Serializable
 internal data class MeterCachePayload(
+    val schemaVersion: Int = CACHE_SCHEMA_VERSION,
     val coveredRanges: List<CachedTimeRange> = emptyList(),
     val intervals: List<EnergyInterval> = emptyList()
 )
 
 @Serializable
 internal data class SpotCachePayload(
+    val schemaVersion: Int = CACHE_SCHEMA_VERSION,
     val coveredRanges: List<CachedTimeRange> = emptyList(),
     val prices: List<SpotPricePoint> = emptyList()
 )
@@ -66,16 +71,19 @@ class LocalIntervalCache(private val context: Context) {
         val fileKey = "meter_${sha256Prefix("$adapterType:$meterId")}"
         val file = File(cacheRoot, "$fileKey.json")
         val nowSec = Clock.System.now().epochSeconds
-        val safeCacheCeiling = nowSec - FINALIZATION_BUFFER_SECONDS
-        val pruneBefore = nowSec - RETENTION_SECONDS
+        // Align cache ceiling strictly to a full bucket boundary (15 min local / 1 h cloud)
+        // so subsequent tail fetches never start mid-bucket and overwrite a full cached bucket.
+        val bucketAlignSec = if (adapterType == ShellyCloudAdapter.ADAPTER_TYPE) 3600L else 900L
+        val safeCacheCeiling = ((nowSec - FINALIZATION_BUFFER_SECONDS) / bucketAlignSec) * bucketAlignSec
+        val pruneBefore = ((nowSec - RETENTION_SECONDS) / bucketAlignSec) * bucketAlignSec
 
         val existing = lockFor(fileKey).withLock {
             readMeterCache(file)
         }
 
-        // Only trust cached ranges up to safeCacheCeiling
+        // Only trust cached ranges up to safeCacheCeiling, floored to bucket boundary
         val validCovered = existing.coveredRanges.mapNotNull { r ->
-            val cappedEnd = minOf(r.endEpochSeconds, safeCacheCeiling)
+            val cappedEnd = (minOf(r.endEpochSeconds, safeCacheCeiling) / bucketAlignSec) * bucketAlignSec
             if (cappedEnd > r.startEpochSeconds) CachedTimeRange(r.startEpochSeconds, cappedEnd) else null
         }
 
@@ -98,17 +106,19 @@ class LocalIntervalCache(private val context: Context) {
         val newlyCovered = mutableListOf<CachedTimeRange>()
 
         for (miss in missingRanges) {
-            val missSpan = (miss.endEpochSeconds - miss.startEpochSeconds).coerceAtLeast(1L).toDouble()
-            val chunk = fetcher(miss.startEpochSeconds, miss.endEpochSeconds) { sub ->
+            // Always align fetch start down to a bucket boundary so we never build a partial bucket
+            val alignedMissStart = (miss.startEpochSeconds / bucketAlignSec) * bucketAlignSec
+            val missSpan = (miss.endEpochSeconds - alignedMissStart).coerceAtLeast(1L).toDouble()
+            val chunk = fetcher(alignedMissStart, miss.endEpochSeconds) { sub ->
                 val overall = ((completedMissingSeconds + sub.coerceIn(0f, 1f) * missSpan) / totalMissingSeconds)
                     .toFloat()
                     .coerceIn(0f, 0.99f)
                 onProgress?.invoke(overall)
             }
             fetchedIntervals += chunk
-            val cacheableEnd = minOf(miss.endEpochSeconds, safeCacheCeiling)
-            if (cacheableEnd > miss.startEpochSeconds) {
-                newlyCovered += CachedTimeRange(miss.startEpochSeconds, cacheableEnd)
+            val cacheableEnd = (minOf(miss.endEpochSeconds, safeCacheCeiling) / bucketAlignSec) * bucketAlignSec
+            if (cacheableEnd > alignedMissStart) {
+                newlyCovered += CachedTimeRange(alignedMissStart, cacheableEnd)
             }
             completedMissingSeconds += missSpan
         }
@@ -157,8 +167,8 @@ class LocalIntervalCache(private val context: Context) {
         val fileKey = "spot_$cleanZone"
         val file = File(cacheRoot, "$fileKey.json")
         val nowSec = Clock.System.now().epochSeconds
-        val safeCacheCeiling = nowSec - FINALIZATION_BUFFER_SECONDS
-        val pruneBefore = nowSec - RETENTION_SECONDS
+        val safeCacheCeiling = ((nowSec - FINALIZATION_BUFFER_SECONDS) / 3600L) * 3600L
+        val pruneBefore = ((nowSec - RETENTION_SECONDS) / 3600L) * 3600L
 
         val existing = lockFor(fileKey).withLock {
             readSpotCache(file)
@@ -227,7 +237,8 @@ class LocalIntervalCache(private val context: Context) {
     private suspend fun readMeterCache(file: File): MeterCachePayload = withContext(Dispatchers.IO) {
         if (!file.exists()) return@withContext MeterCachePayload()
         try {
-            json.decodeFromString<MeterCachePayload>(file.readText(Charsets.UTF_8))
+            val parsed = json.decodeFromString<MeterCachePayload>(file.readText(Charsets.UTF_8))
+            if (parsed.schemaVersion != CACHE_SCHEMA_VERSION) MeterCachePayload() else parsed
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
@@ -254,7 +265,8 @@ class LocalIntervalCache(private val context: Context) {
     private suspend fun readSpotCache(file: File): SpotCachePayload = withContext(Dispatchers.IO) {
         if (!file.exists()) return@withContext SpotCachePayload()
         try {
-            json.decodeFromString<SpotCachePayload>(file.readText(Charsets.UTF_8))
+            val parsed = json.decodeFromString<SpotCachePayload>(file.readText(Charsets.UTF_8))
+            if (parsed.schemaVersion != CACHE_SCHEMA_VERSION) SpotCachePayload() else parsed
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
