@@ -2,6 +2,8 @@ name: Release (GitHub APK + Google Play AAB)
 
 on:
   push:
+    branches:
+      - play-internal
     tags:
       - 'v*'
   workflow_dispatch:
@@ -152,7 +154,7 @@ jobs:
           fi
 
       - name: Upload AAB to Google Play (Internal testing track by default)
-        if: ${{ (startsWith(github.ref, 'refs/tags/v') || inputs.upload_to_play_store == true) && steps.keystore.outputs.signed == 'true' && steps.play_prep.outputs.has_key == 'true' }}
+        if: ${{ (startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/play-internal' || inputs.upload_to_play_store == true) && steps.keystore.outputs.signed == 'true' && steps.play_prep.outputs.has_key == 'true' }}
         uses: r0adkll/upload-google-play@v1
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_STORE_JSON_KEY }}
