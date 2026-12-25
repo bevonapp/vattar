@@ -28,7 +28,7 @@ import app.bevon.vattar.data.extractHexDeviceSuffix
 import app.bevon.vattar.discovery.MeterDiscoveryService
 import app.bevon.vattar.pdf.InvoicePdfGenerator
 import io.ktor.client.HttpClient
-import io.ktor.client.engine.cio.CIO
+import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.plugins.HttpTimeout
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -82,7 +82,7 @@ data class SharePdfEvent(
 
 class VattarViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val httpClient = HttpClient(CIO) {
+    private val httpClient = HttpClient(OkHttp) {
         followRedirects = false
         install(HttpTimeout) {
             requestTimeoutMillis = 20_000

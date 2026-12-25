@@ -1,0 +1,1 @@
+• Switch Android HTTP engine to OkHttp for full TLS & Network Security Config compatibility (fixes spot price & Shelly Cloud HTTPS errors)

@@ -1,0 +1,1 @@
+• Android HTTP variklis pakeistas į OkHttp visiškam TLS suderinamumui

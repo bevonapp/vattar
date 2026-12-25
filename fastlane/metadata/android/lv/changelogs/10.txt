@@ -1,0 +1,1 @@
+• Android HTTP dzinējs nomainīts uz OkHttp pilnīgai TLS saderībai

@@ -1,0 +1,1 @@
+• Androidi HTTP-mootor vahetatud OkHttp peale täielikuks TLS ja võrguturbe ühilduvuseks (parandab börsihindade ja Shelly Cloudi HTTPS-vea)

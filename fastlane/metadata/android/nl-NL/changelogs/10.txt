@@ -1,0 +1,1 @@
+• Android HTTP-engine gewijzigd naar OkHttp voor volledige TLS-compatibiliteit

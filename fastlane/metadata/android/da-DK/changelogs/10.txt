@@ -1,0 +1,1 @@
+• Skiftede Android HTTP-motor til OkHttp for fuld TLS-kompatibilitet

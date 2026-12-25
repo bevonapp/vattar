@@ -1,0 +1,1 @@
+• Schimbarea motorului HTTP Android la OkHttp pentru compatibilitate TLS completă

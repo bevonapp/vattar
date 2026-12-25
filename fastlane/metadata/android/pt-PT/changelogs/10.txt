@@ -1,0 +1,1 @@
+• Motor HTTP Android alterado para OkHttp para compatibilidade TLS completa

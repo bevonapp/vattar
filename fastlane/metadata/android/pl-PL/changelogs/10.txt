@@ -1,0 +1,1 @@
+• Zmieniono silnik HTTP Androida na OkHttp dla pełnej zgodności z TLS

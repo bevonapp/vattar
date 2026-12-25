@@ -1,0 +1,1 @@
+• Prehod na HTTP pogon OkHttp v Androidu za popolno združljivost TLS

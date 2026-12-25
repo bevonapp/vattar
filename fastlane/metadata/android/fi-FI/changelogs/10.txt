@@ -1,0 +1,1 @@
+• Vaihdettu Androidin HTTP-moottori OkHttp:hen täyden TLS-yhteensopivuuden varmistamiseksi

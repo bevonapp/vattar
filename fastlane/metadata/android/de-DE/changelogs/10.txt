@@ -1,0 +1,1 @@
+• Android-HTTP-Engine auf OkHttp umgestellt für volle TLS- und Network-Security-Config-Kompatibilität

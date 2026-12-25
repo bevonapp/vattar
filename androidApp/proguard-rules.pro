@@ -16,8 +16,10 @@
     kotlinx.serialization.KSerializer serializer(...);
 }
 
-# Ktor CIO & coroutines
+# Ktor OkHttp & coroutines
 -dontwarn io.ktor.**
+-dontwarn okhttp3.**
+-dontwarn okio.**
 -dontwarn org.slf4j.**
 -keep class io.ktor.** { *; }
 -keep class app.bevon.vattar.ui.VattarViewModel { *; }

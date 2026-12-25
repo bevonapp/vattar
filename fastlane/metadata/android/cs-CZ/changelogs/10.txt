@@ -1,0 +1,1 @@
+• Přepnutí HTTP enginu Androidu na OkHttp pro plnou kompatibilitu TLS
