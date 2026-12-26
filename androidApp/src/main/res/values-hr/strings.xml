@@ -69,7 +69,7 @@
     <string name="error_load_mtd">Failed to load month-to-date data</string>
     <string name="error_no_share_app">No app found to share PDF</string>
     <string name="warning_missing_spot_prices">Warning: %1$d interval(s) lacked spot price data.</string>
-    <string name="attribution_data_sources">Spot prices: Elering Live &amp; Energy-Charts.info by Fraunhofer ISE (CC BY 4.0).</string>
+    <string name="attribution_data_sources">Burzovne cijene: Energy-Charts.info (Fraunhofer ISE, CC BY 4.0).</string>
     <plurals name="action_send_combined_invoice">
         <item quantity="one">Pošalji zbirni račun (%1$d brojilo)</item>
         <item quantity="few">Pošalji zbirni račun (%1$d brojila)</item>
@@ -103,4 +103,7 @@
     <string name="settings_billing_resolution">Interval mjerenja brojila</string>
     <string name="settings_resolution_15m">15 minuta</string>
     <string name="settings_resolution_1h">1 sat (satno brojilo)</string>
+
+    <string name="action_about_licenses">O aplikaciji i licence</string>
+    <string name="action_close">Zatvori</string>
 </resources>

@@ -1,5 +1,7 @@
 package app.bevon.vattar.core.meter
 
+import app.bevon.vattar.core.net.readBoundedUtf8
+import app.bevon.vattar.core.net.sanitizeDisplayName
 import io.ktor.client.HttpClient
 import io.ktor.client.request.forms.FormDataContent
 import io.ktor.client.request.get
@@ -7,7 +9,6 @@ import io.ktor.client.request.parameter
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
-import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.Parameters
@@ -113,10 +114,12 @@ class ShellyCloudAdapter(
             val code = devInfo?.stringOrNull("code")
                 ?: deviceObj.stringOrNull("code")
                 ?: "Pro3EM"
-            val name = friendlyNames[cloudId]
-                ?: deviceObj.stringOrNull("name")?.takeIf { it.isNotBlank() }
-                ?: devInfo?.stringOrNull("name")?.takeIf { it.isNotBlank() }
-                ?: "Shelly Pro 3EM"
+            val name = sanitizeDisplayName(
+                friendlyNames[cloudId]
+                    ?: deviceObj.stringOrNull("name")?.takeIf { it.isNotBlank() }
+                    ?: devInfo?.stringOrNull("name")?.takeIf { it.isNotBlank() }
+                    ?: "Shelly Pro 3EM"
+            ).ifBlank { "Shelly Pro 3EM" }
 
             // Match local Shelly.GetDeviceInfo ID convention (shellypro3em-<mac>) when possible
             val meterId = if (cloudId.contains('-')) cloudId else "shellypro3em-$cloudId"
@@ -444,14 +447,23 @@ class ShellyCloudAdapter(
     }
 
     private fun sanitizeException(e: Throwable): IllegalStateException {
-        val raw = e.message ?: "Shelly Cloud network request failed"
-        val sanitized = raw
+        fun redact(text: String): String = text
             .replace(cleanAuthKey, "[REDACTED]")
             .replace(encodedAuthKey, "[REDACTED]")
-        val containsSecret = raw.contains(cleanAuthKey) ||
-            raw.contains(encodedAuthKey) ||
-            e.toString().contains(cleanAuthKey) ||
-            e.toString().contains(encodedAuthKey)
+            .replace(AUTH_KEY_PARAM_REGEX, "auth_key=[REDACTED]")
+
+        val raw = e.message ?: "Shelly Cloud network request failed"
+        val sanitized = redact(raw)
+        var cursor: Throwable? = e
+        var containsSecret = false
+        while (cursor != null) {
+            val s = cursor.toString()
+            if (s.contains(cleanAuthKey) || s.contains(encodedAuthKey) || AUTH_KEY_PARAM_REGEX.containsMatchIn(s)) {
+                containsSecret = true
+                break
+            }
+            cursor = cursor.cause
+        }
         return if (containsSecret) {
             IllegalStateException(sanitized)
         } else {
@@ -566,7 +578,7 @@ class ShellyCloudAdapter(
 
     private fun extractCloudDeviceId(meter: DiscoveredMeter): String {
         val candidate = meter.host.trim().lowercase()
-        return if (candidate.isNotBlank() && !candidate.contains('.')) {
+        return if (candidate.isNotBlank() && !candidate.contains('.') && !candidate.contains(':')) {
             candidate
         } else {
             meter.id.substringAfterLast('-').trim().lowercase()
@@ -602,17 +614,8 @@ class ShellyCloudAdapter(
         json.parseToJsonElement(body) as? JsonObject
             ?: throw IllegalStateException("Shelly Cloud returned non-object JSON")
 
-    private suspend fun readBoundedBody(response: HttpResponse): String {
-        val contentLength = response.headers[HttpHeaders.ContentLength]?.toLongOrNull()
-        if (contentLength != null && contentLength > MAX_RESPONSE_CHARS) {
-            throw IllegalStateException("Shelly Cloud response exceeded maximum allowed size")
-        }
-        val body = response.bodyAsText()
-        if (body.length > MAX_RESPONSE_CHARS) {
-            throw IllegalStateException("Shelly Cloud response exceeded maximum allowed size")
-        }
-        return body
-    }
+    private suspend fun readBoundedBody(response: HttpResponse): String =
+        response.readBoundedUtf8(MAX_RESPONSE_BYTES, "Shelly Cloud")
 
     private fun JsonObject.stringOrNull(key: String): String? {
         val p = this[key] as? JsonPrimitive ?: return null
@@ -634,7 +637,8 @@ class ShellyCloudAdapter(
         private const val DAY_QUERY_PAD_SECONDS = 14L * 3_600L
         private const val MAX_DAY_REQUESTS = 45
         private const val LIVE_CACHE_TTL_SECONDS = 30L
-        private const val MAX_RESPONSE_CHARS = 4 * 1024 * 1024
+        private const val MAX_RESPONSE_BYTES = 4L * 1024 * 1024
+        private val AUTH_KEY_PARAM_REGEX = Regex("auth_key=[^&\\s\"']+")
 
         private val SHELLY_CLOUD_HOST_REGEX =
             Regex("^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.shelly\\.cloud$")

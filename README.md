@@ -22,8 +22,7 @@ Vattar connects directly to a local energy meter over your home Wi-Fi (no cloud 
 
 ## Data Sources & Attribution
 
-- Baltic & Finnish spot prices: [Elering Live](https://dashboard.elering.ee/)
-- European bidding zone spot prices: [Energy-Charts.info by Fraunhofer ISE](https://api.energy-charts.info/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))
+- European day-ahead electricity spot prices (all 38 bidding zones): [Energy-Charts.info by Fraunhofer ISE](https://api.energy-charts.info/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))
 
 ## Roadmap
 

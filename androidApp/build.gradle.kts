@@ -13,8 +13,8 @@ android {
         applicationId = "app.bevon.vattar"
         minSdk = 26
         targetSdk = 36
-        versionCode = 16
-        versionName = "0.4.4"
+        versionCode = 17
+        versionName = "0.5.0"
         resourceConfigurations += listOf(
             "en", "bg", "cs", "da", "de", "el", "es", "et", "fi", "fr",
             "hr", "hu", "it", "lt", "lv", "nb", "nl", "pl", "pt", "ro",
@@ -38,7 +38,7 @@ android {
                 storeFile = file(ksPath)
                 storePassword = System.getenv("VATTAR_KEYSTORE_PASSWORD") ?: ""
                 keyAlias = System.getenv("VATTAR_KEY_ALIAS") ?: ""
-                keyPassword = System.getenv("VATTAR_KEY_PASSWORD")
+                keyPassword = System.getenv("VATTAR_KEY_PASSWORD")?.takeIf { it.isNotBlank() }
                     ?: System.getenv("VATTAR_KEYSTORE_PASSWORD") ?: ""
             }
         }

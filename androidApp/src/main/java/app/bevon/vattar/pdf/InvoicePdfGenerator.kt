@@ -147,15 +147,20 @@ object InvoicePdfGenerator {
             drawRightAligned(canvas, "${context.getString(R.string.pdf_issue_date)}: $today", rightX, y, bodyPaint)
             y += 15f
 
-            if (header.senderName.isNotBlank() || header.senderIban.isNotBlank()) {
-                drawRightAligned(canvas, "${context.getString(R.string.pdf_due_date)}: $dueDate", rightX, y, bodyPaint)
+            val hasDueDate = header.senderName.isNotBlank() || header.senderIban.isNotBlank() || header.recipientName.isNotBlank()
+            val dueText = if (hasDueDate) "${context.getString(R.string.pdf_due_date)}: $dueDate" else ""
+            val dueReserve = if (dueText.isNotEmpty()) {
+                drawRightAligned(canvas, dueText, rightX, y, bodyPaint)
+                bodyPaint.measureText(dueText) + 12f
+            } else {
+                0f
             }
-            val tariffLine = "${context.getString(R.string.pdf_tariff)}: ${invoice.tariffName} (${invoice.biddingZone})"
-            canvas.drawText(ellipsize(tariffLine, mutedPaint, fullContentWidth - 165f), MARGIN, y, mutedPaint)
+            val tariffLine = sanitizePdfText("${context.getString(R.string.pdf_tariff)}: ${invoice.tariffName} (${invoice.biddingZone})")
+            canvas.drawText(ellipsize(tariffLine, mutedPaint, fullContentWidth - dueReserve), MARGIN, y, mutedPaint)
             y += 15f
 
             // Meters on its own dedicated line so it never collides with Due Date
-            val meterNames = invoice.meters.joinToString(", ") { it.name }
+            val meterNames = invoice.meters.joinToString(", ") { sanitizePdfText(it.name) }
             val metersLine = "${context.getString(R.string.pdf_meters)}: $meterNames"
             canvas.drawText(ellipsize(metersLine, bodyPaint, fullContentWidth), MARGIN, y, bodyPaint)
             y += 18f
@@ -275,7 +280,7 @@ object InvoicePdfGenerator {
                         formatNum(m.dayKwh, 1),
                         formatNum(m.nightKwh, 1)
                     )
-                    drawRow("${m.meterName} ($split)", "${formatNum(m.totalKwh, 2)} kWh", m.totalInclVatEur, bodyPaint)
+                    drawRow("${sanitizePdfText(m.meterName)} ($split)", "${formatNum(m.totalKwh, 2)} kWh", m.totalInclVatEur, bodyPaint)
                 }
             }
 
@@ -284,6 +289,11 @@ object InvoicePdfGenerator {
 
             val dir = File(context.cacheDir, "invoices").apply { mkdirs() }
             val meterHash = invoice.meters.joinToString("-") { it.id }.hashCode().toUInt().toString(16)
+            val periodSlug = invoice.period.label
+                .replace(Regex("[^0-9A-Za-z_-]+"), "-")
+                .trim('-')
+                .take(24)
+                .ifBlank { "period" }
             val slug = invoice.meters.joinToString("-") { it.name }
                 .lowercase(Locale.ROOT)
                 .replace(Regex("[^\\p{L}\\p{Nd}]+"), "-")
@@ -291,7 +301,7 @@ object InvoicePdfGenerator {
                 .take(24)
                 .ifBlank { "meter" }
             val ts = System.currentTimeMillis()
-            val file = File(dir, "vattar-${invoice.period.label}-$slug-$meterHash-$ts.pdf")
+            val file = File(dir, "vattar-$periodSlug-$slug-$meterHash-$ts.pdf")
             FileOutputStream(file).use { out ->
                 document.writeTo(out)
             }
@@ -300,6 +310,13 @@ object InvoicePdfGenerator {
             document.close()
         }
     }
+
+    private fun sanitizePdfText(input: String): String =
+        input.filterNot { ch ->
+            ch.isISOControl() ||
+                ch == '\u200E' || ch == '\u200F' || ch == '\u061C' ||
+                ch in '\u202A'..'\u202E' || ch in '\u2066'..'\u2069'
+        }.trim()
 
     private fun ellipsize(text: String, paint: TextPaint, maxWidth: Float): String =
         TextUtils.ellipsize(text, paint, maxWidth.coerceAtLeast(40f), TextUtils.TruncateAt.END).toString()

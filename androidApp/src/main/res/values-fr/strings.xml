@@ -69,7 +69,7 @@
     <string name="error_load_mtd">Échec du chargement des données du mois</string>
     <string name="error_no_share_app">Aucune application pour partager le PDF</string>
     <string name="warning_missing_spot_prices">Attention : %1$d intervalle(s) sans prix spot.</string>
-    <string name="attribution_data_sources">Prix spot : Elering Live &amp; Energy-Charts.info par Fraunhofer ISE (CC BY 4.0).</string>
+    <string name="attribution_data_sources">Prix spot : Energy-Charts.info (Fraunhofer ISE, CC BY 4.0).</string>
     <plurals name="action_send_combined_invoice">
         <item quantity="one">Envoyer la facture combinée (%1$d compteur)</item>
         <item quantity="other">Envoyer la facture combinée (%1$d compteurs)</item>
@@ -102,4 +102,7 @@
     <string name="settings_billing_resolution">Pas de mesure du compteur</string>
     <string name="settings_resolution_15m">15 minutes</string>
     <string name="settings_resolution_1h">1 heure (compteur horaire)</string>
+
+    <string name="action_about_licenses">À propos et licences</string>
+    <string name="action_close">Fermer</string>
 </resources>

@@ -16,8 +16,6 @@ kotlin {
                 implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
                 implementation("org.jetbrains.kotlinx:kotlinx-datetime:0.6.1")
                 implementation("io.ktor:ktor-client-core:3.0.1")
-                implementation("io.ktor:ktor-client-content-negotiation:3.0.1")
-                implementation("io.ktor:ktor-serialization-kotlinx-json:3.0.1")
             }
         }
         val commonTest by getting {
@@ -29,7 +27,6 @@ kotlin {
         }
         val jvmMain by getting {
             dependencies {
-                implementation("io.ktor:ktor-client-cio:3.0.1")
             }
         }
     }

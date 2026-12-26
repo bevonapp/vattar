@@ -173,7 +173,7 @@ class SettingsRepository(private val context: Context) {
                 meterRecipients = decodeStringMap(prefs[KEY_METER_RECIPIENTS]),
                 meterPricingOverrides = decodePricingOverrides(prefs[KEY_METER_PRICING_OVERRIDES]),
                 shellyCloudServerUrl = prefs[KEY_SHELLY_CLOUD_URL] ?: "",
-                shellyCloudAuthKey = prefs[KEY_SHELLY_CLOUD_KEY] ?: ""
+                shellyCloudAuthKey = SecretBox.decrypt(prefs[KEY_SHELLY_CLOUD_KEY] ?: "")
             )
         }
 
@@ -267,7 +267,7 @@ class SettingsRepository(private val context: Context) {
                 prefs.remove(KEY_SHELLY_CLOUD_KEY)
             } else {
                 prefs[KEY_SHELLY_CLOUD_URL] = cleanUrl
-                prefs[KEY_SHELLY_CLOUD_KEY] = cleanKey
+                prefs[KEY_SHELLY_CLOUD_KEY] = SecretBox.encrypt(cleanKey)
             }
         }
     }
@@ -299,10 +299,12 @@ class SettingsRepository(private val context: Context) {
     }
 
     private fun sanitizeText(input: String): String {
-        // Strip control chars and BiDi override characters (U+202A..U+202E, U+2066..U+2069)
+        // Strip control chars and BiDi override/isolate/mark characters
         return input
             .filterNot { ch ->
-                ch.isISOControl() || ch in '\u202A'..'\u202E' || ch in '\u2066'..'\u2069'
+                ch.isISOControl() ||
+                    ch == '\u200E' || ch == '\u200F' || ch == '\u061C' ||
+                    ch in '\u202A'..'\u202E' || ch in '\u2066'..'\u2069'
             }
             .trim()
             .take(120)

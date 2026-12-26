@@ -7,13 +7,20 @@ Vattar is an open-source, cloud-free electricity sub-metering and billing applic
 ## 1. No Data Collection
 Vattar does **not** collect, store, track, sell, or transmit any personal data, usage analytics, crash telemetry, or billing history to any developer-controlled server.
 
-## 2. Local-Only Storage
-All optional settings you enter (such as your bidding zone, grid tariff package, supplier margin, optional fixed monthly fees, custom meter names, optional invoice header details like sender/recipient name and IBAN, or optional Shelly Cloud credentials) are stored **exclusively on your device** using Android's local Preferences DataStore (`android:allowBackup="false"`). Vattar does not keep an in-app history of your invoices.
+## 2. Local-Only Storage & Ephemeral Cache
+All optional settings you enter (such as your bidding zone, grid tariff package, supplier margin, optional fixed monthly fees, custom meter names, optional invoice header details like sender/recipient name and IBAN, or optional Shelly Cloud credentials) are stored **exclusively on your device** using Android's local Preferences DataStore (`android:allowBackup="false"`). Any optional Shelly Cloud Authorization Key is encrypted at rest using Android Keystore (`AES-256-GCM`).
+
+To keep repeat launches fast without querying hundreds of pages from your meter on every open, Vattar also keeps:
+- **Remembered local meter addresses:** Up to 20 discovered local LAN `host:port` endpoints stored in local DataStore.
+- **Ephemeral interval cache (`cacheDir`):** Completed energy intervals and historical spot prices are cached in your device's temporary cache directory and automatically pruned after 75 days (cloud cache files are deleted immediately if you clear Shelly Cloud credentials).
+- **Temporary PDF cache (`cacheDir/invoices`):** Generated PDF files are automatically pruned after 24 hours.
+
+Vattar does not keep a permanent in-app billing history database and never backs up your data to the cloud.
 
 ## 3. Network Requests
 Vattar only makes network requests directly from your device to:
-- **Your local Wi-Fi network (LAN):** To discover and read energy consumption data from your local energy meters (e.g., Shelly Pro 3EM) over local HTTP / mDNS.
-- **Public European electricity market APIs:** To fetch anonymous historical day-ahead electricity spot prices (`dashboard.elering.ee` and `api.energy-charts.info`). No personal or meter-identifying information is sent in these requests.
+- **Your local Wi-Fi network (LAN):** To discover and read energy consumption data from your local energy meters (e.g., Shelly Pro 3EM) over local HTTP / mDNS (with a Wi-Fi-only `/24` fallback scan if mDNS finds no meters).
+- **Public European electricity market API:** To fetch anonymous historical day-ahead electricity spot prices from `api.energy-charts.info` (Fraunhofer ISE, CC BY 4.0). No personal or meter-identifying information is sent in these requests.
 - **Your own Shelly Cloud server (strictly opt-in):** Disabled by default. Only if you explicitly enter your Shelly Cloud Server URL (`https://*.shelly.cloud`) and Authorization Cloud Key in Settings will Vattar connect directly from your phone to your Shelly Cloud server to read your meters while away from home. No intermediate or developer-controlled server is ever involved.
 
 ## 4. Sharing PDF Invoices

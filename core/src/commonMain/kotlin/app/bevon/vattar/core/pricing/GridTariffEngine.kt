@@ -214,13 +214,15 @@ object GridTariffEngine {
             if (matchesRule(rule, date.monthNumber, dayType, localHour, jsDow, isDst)) {
                 val rounded = roundFeeCents(rule.feeCents)
                 val tierLower = rule.tier?.lowercase().orEmpty()
+                val tokens = tierLower.split('_', '-', ' ').filter { it.isNotEmpty() }.toSet()
+                val isForaVazio = tierLower.contains("fora_vazio") || tierLower.contains("fora-vazio")
                 val offPeak = when {
-                    tierLower.contains("off_peak") || tierLower.contains("night") ||
-                        tierLower.contains("valle") || tierLower.contains("vazio") ||
-                        tierLower.contains("low") || tierLower.contains("hc") -> true
-                    tierLower.contains("peak") || tierLower.contains("day") ||
-                        tierLower.contains("punta") || tierLower.contains("high") ||
-                        tierLower.contains("hp") -> false
+                    isForaVazio -> false
+                    tierLower.contains("off_peak") || "offpeak" in tokens ||
+                        "night" in tokens || "valle" in tokens ||
+                        "vazio" in tokens || "low" in tokens || "hc" in tokens -> true
+                    "peak" in tokens || "day" in tokens ||
+                        "punta" in tokens || "high" in tokens || "hp" in tokens -> false
                     preset.dayFeeCents > preset.nightFeeCents -> rounded <= roundFeeCents(preset.nightFeeCents)
                     else -> isNightPeriod(preset, localHour, isWeekend, isPublicHoliday)
                 }

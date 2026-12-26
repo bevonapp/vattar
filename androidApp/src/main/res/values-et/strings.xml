@@ -75,7 +75,7 @@
     <string name="error_load_mtd">Jooksva kuu andmete laadimine ebaõnnestus</string>
     <string name="error_no_share_app">PDF-i jagamiseks ei leitud ühtegi rakendust</string>
     <string name="warning_missing_spot_prices">Hoiatus: %1$d ajaplokil puudus börsihind.</string>
-    <string name="attribution_data_sources">Börsihinnad: Elering Live ja Energy-Charts.info (Fraunhofer ISE, CC BY 4.0).</string>
+    <string name="attribution_data_sources">Börsihinnad: Energy-Charts.info (Fraunhofer ISE, CC BY 4.0).</string>
     <plurals name="action_send_combined_invoice">
         <item quantity="one">Saada koondarve (%1$d loendur)</item>
         <item quantity="other">Saada koondarve (%1$d loendurit)</item>
@@ -108,4 +108,7 @@
     <string name="settings_billing_resolution">Arvesti mõõteperiood</string>
     <string name="settings_resolution_15m">15 minutit</string>
     <string name="settings_resolution_1h">1 tund (tunnipõhine arvesti)</string>
+
+    <string name="action_about_licenses">Teave ja litsentsid</string>
+    <string name="action_close">Sulge</string>
 </resources>

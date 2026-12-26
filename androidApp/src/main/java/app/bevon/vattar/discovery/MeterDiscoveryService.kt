@@ -289,13 +289,22 @@ class MeterDiscoveryService(
         private const val SHELLY_MDNS_TYPE = "_shelly._tcp."
 
         fun parseHostPort(raw: String): Pair<String, Int> {
-            val cleaned = raw.trim().removePrefix("http://").removePrefix("https://").trimEnd('/')
+            var cleaned = raw.trim()
+            if (cleaned.startsWith("http://", ignoreCase = true)) cleaned = cleaned.substring(7)
+            else if (cleaned.startsWith("https://", ignoreCase = true)) cleaned = cleaned.substring(8)
+            cleaned = cleaned.trimEnd('/')
             if (cleaned.startsWith('[')) {
                 val close = cleaned.indexOf(']')
                 if (close > 1) {
                     val h = cleaned.substring(1, close)
                     val rest = cleaned.substring(close + 1)
-                    val p = if (rest.startsWith(':')) rest.substring(1).toIntOrNull() ?: 80 else 80
+                    val p = if (rest.startsWith(':')) {
+                        rest.substring(1).toIntOrNull()?.takeIf { it in 1..65535 } ?: 80
+                    } else if (rest.isEmpty()) {
+                        80
+                    } else {
+                        return "" to 80
+                    }
                     return h to p
                 }
             }
@@ -308,6 +317,9 @@ class MeterDiscoveryService(
             return cleaned to 80
         }
 
+        private val IPV4_LITERAL_REGEX = Regex("^(\\d{1,3}\\.){3}\\d{1,3}$")
+        private val IPV6_LITERAL_REGEX = Regex("^[0-9a-fA-F:]+(%[a-zA-Z0-9._-]+)?$")
+
         fun isValidLocalHost(host: String): Boolean {
             if (host.isBlank()) return false
             if (host.any { it == '/' || it == '?' || it == '#' || it == '@' || it.isWhitespace() }) return false
@@ -315,13 +327,20 @@ class MeterDiscoveryService(
             if (lower.endsWith(".local") && lower.matches(Regex("^[a-z0-9-]+\\.local$"))) {
                 return true
             }
+            // Reject arbitrary external hostnames before calling InetAddress.getByName (prevents DNS rebinding)
+            val isIpLiteral = IPV4_LITERAL_REGEX.matches(host) ||
+                (host.contains(':') && IPV6_LITERAL_REGEX.matches(host))
+            if (!isIpLiteral) return false
             return try {
                 val addr = InetAddress.getByName(host)
-                addr.isSiteLocalAddress || addr.isLinkLocalAddress || isUniqueLocalIpv6(addr)
+                !addr.isLoopbackAddress && (addr.isSiteLocalAddress || addr.isLinkLocalAddress || isUniqueLocalIpv6(addr))
             } catch (_: Exception) {
                 false
             }
         }
+
+        fun isPrivateLanAddress(addr: InetAddress): Boolean =
+            !addr.isLoopbackAddress && (addr.isSiteLocalAddress || addr.isLinkLocalAddress || isUniqueLocalIpv6(addr))
 
         private fun isUniqueLocalIpv6(addr: InetAddress): Boolean {
             val bytes = addr.address

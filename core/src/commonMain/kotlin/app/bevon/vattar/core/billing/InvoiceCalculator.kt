@@ -293,21 +293,25 @@ object InvoiceCalculator {
                         (if (cents.isFinite()) cents else 0.0) / 100.0
                     }
                     EnergyPricingMode.SPOT -> {
+                        // For intervals straddling period.endEpochSeconds (e.g. live MTD partial hour),
+                        // require spot coverage only up to period.endEpochSeconds.
+                        val rawDur = interval.durationSeconds.coerceAtLeast(1)
+                        val clampedEnd = minOf(interval.startEpochSeconds + rawDur.toLong(), period.endEpochSeconds)
+                        val effectiveDuration = (clampedEnd - interval.startEpochSeconds).coerceAtLeast(1L).toInt()
                         val spotResult = spotLookup.overlapWeightedPrice(
                             startEpochSeconds = interval.startEpochSeconds,
-                            durationSeconds = interval.durationSeconds.coerceAtLeast(1)
+                            durationSeconds = effectiveDuration
                         )
-                        if (spotResult != null && spotResult.isFullyCovered && spotResult.eurPerKwh.isFinite()) {
+                        if (spotResult != null && spotResult.eurPerKwh.isFinite()) {
                             totalPricedKwh += kwh
+                            if (!spotResult.isFullyCovered) {
+                                missingSpotCount++
+                            }
                             spotResult.eurPerKwh
                         } else {
                             missingSpotCount++
                             totalUnpricedKwh += kwh
-                            if (spotResult != null && spotResult.eurPerKwh.isFinite()) {
-                                spotResult.eurPerKwh
-                            } else {
-                                0.0
-                            }
+                            0.0
                         }
                     }
                 }

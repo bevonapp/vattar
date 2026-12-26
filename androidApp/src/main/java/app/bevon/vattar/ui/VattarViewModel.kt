@@ -48,6 +48,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.TimeZone
+import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
 
 data class MeterCardState(
@@ -88,6 +89,22 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
 
     private val httpClient = HttpClient(OkHttp) {
         followRedirects = false
+        engine {
+            config {
+                // Enforce at connect time that cleartext HTTP only connects to private LAN addresses
+                // (prevents DNS rebinding to loopback or public IPs).
+                addNetworkInterceptor { chain ->
+                    val req = chain.request()
+                    if (!req.isHttps) {
+                        val remoteAddr = chain.connection()?.socket()?.inetAddress
+                        if (remoteAddr == null || !MeterDiscoveryService.isPrivateLanAddress(remoteAddr)) {
+                            throw IOException("Blocked non-LAN cleartext HTTP connection")
+                        }
+                    }
+                    chain.proceed(req)
+                }
+            }
+        }
         install(HttpTimeout) {
             requestTimeoutMillis = 20_000
             connectTimeoutMillis = 5_000
@@ -117,10 +134,11 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
 
     init {
         viewModelScope.launch(Dispatchers.IO) {
-            // Warm up catalog and prune stale cached PDFs off the main thread
+            // Warm up catalog and prune stale cached PDFs & interval cache files off the main thread
             try {
                 tariffCatalog
                 InvoicePdfGenerator.purgeOldCachedPdfs(getApplication())
+                intervalCache.pruneStaleFiles()
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
@@ -153,7 +171,7 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
         pricingOverride: MeterPricingOverride? = null
     ) {
         refreshJob?.cancel()
-        refreshJob = viewModelScope.launch {
+        val job = viewModelScope.launch {
             settingsRepo.saveMeterMetadata(meterId, customName, recipientName, pricingOverride)
             val currentPairs = _uiState.value.meters.map { it.meter to it.rawHardwareName }
             if (currentPairs.isNotEmpty()) {
@@ -161,13 +179,19 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
                 refreshMonthToDateData(currentPairs, updatedSettings)
             }
         }
+        job.invokeOnCompletion {
+            if (refreshJob === job) {
+                _uiState.update { it.copy(isScanning = false, isLoadingData = false, loadingProgress = null) }
+            }
+        }
+        refreshJob = job
     }
 
     fun discoverAndRefresh() {
         refreshJob?.cancel()
-        refreshJob = viewModelScope.launch {
+        val job = viewModelScope.launch {
             val settings = settingsRepo.settingsFlow.first()
-            _uiState.update { it.copy(isScanning = true, errorMessage = null) }
+            _uiState.update { it.copy(isScanning = true, isLoadingData = false, loadingProgress = null, errorMessage = null) }
 
             val localDiscovered = try {
                 discoveryService.discoverMeters(settings.knownMeterHosts)
@@ -182,7 +206,10 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
             }
 
             if (localDiscovered.isNotEmpty()) {
-                settingsRepo.rememberMeterHosts(localDiscovered.map { formatHostPort(it) }.toSet())
+                try {
+                    settingsRepo.rememberMeterHosts(localDiscovered.map { formatHostPort(it) }.toSet())
+                } catch (_: Exception) {
+                }
             }
 
             var cloudError: String? = null
@@ -233,14 +260,20 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
                 refreshMonthToDateData(cardPairs, settings, preservedError = cloudError)
             }
         }
+        job.invokeOnCompletion {
+            if (refreshJob === job) {
+                _uiState.update { it.copy(isScanning = false, isLoadingData = false, loadingProgress = null) }
+            }
+        }
+        refreshJob = job
     }
 
     fun addMeterByIp(host: String) {
         val clean = host.trim()
         if (clean.isBlank()) return
         refreshJob?.cancel()
-        refreshJob = viewModelScope.launch {
-            _uiState.update { it.copy(isScanning = true, errorMessage = null) }
+        val job = viewModelScope.launch {
+            _uiState.update { it.copy(isScanning = true, isLoadingData = false, loadingProgress = null, errorMessage = null) }
             val rawMeter = try {
                 discoveryService.probeSingleHost(clean)
             } catch (e: CancellationException) {
@@ -264,7 +297,10 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
                 return@launch
             }
 
-            settingsRepo.rememberMeterHosts(setOf(formatHostPort(rawMeter)))
+            try {
+                settingsRepo.rememberMeterHosts(setOf(formatHostPort(rawMeter)))
+            } catch (_: Exception) {
+            }
             val settings = settingsRepo.settingsFlow.first()
             val newMac = extractHexDeviceSuffix(rawMeter.id)
             val existing = _uiState.value.meters
@@ -287,6 +323,12 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
             }
             refreshMonthToDateData(updatedPairs, settings)
         }
+        job.invokeOnCompletion {
+            if (refreshJob === job) {
+                _uiState.update { it.copy(isScanning = false, isLoadingData = false, loadingProgress = null) }
+            }
+        }
+        refreshJob = job
     }
 
     fun toggleMeterSelection(meterId: String) {
@@ -408,8 +450,14 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
+    fun cancelInvoicePreview() {
+        previewJob?.cancel()
+        previewJob = null
+        _uiState.update { it.copy(isLoadingPreview = false, previewProgress = null) }
+    }
+
     fun dismissInvoicePreview() {
-        _uiState.update { it.copy(invoicePreview = null) }
+        _uiState.update { it.copy(invoicePreview = null, errorMessage = null) }
     }
 
     fun shareCurrentPreviewPdf() {
@@ -469,7 +517,7 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
             prevSettings.shellyCloudAuthKey != shellyCloudAuthKey.trim()
 
         refreshJob?.cancel()
-        refreshJob = viewModelScope.launch {
+        val job = viewModelScope.launch {
             settingsRepo.savePricingAndHeader(
                 biddingZone = biddingZone,
                 tariffPresetId = tariffPresetId,
@@ -492,6 +540,9 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
             )
             if (cloudChanged) {
                 clearCachedCloudAdapter()
+                if (shellyCloudServerUrl.isBlank() && shellyCloudAuthKey.isBlank()) {
+                    intervalCache.clearCloudCache()
+                }
                 discoverAndRefresh()
             } else {
                 val currentPairs = _uiState.value.meters.map { it.meter to it.rawHardwareName }
@@ -501,6 +552,12 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
                 }
             }
         }
+        job.invokeOnCompletion {
+            if (refreshJob === job) {
+                _uiState.update { it.copy(isScanning = false, isLoadingData = false, loadingProgress = null) }
+            }
+        }
+        refreshJob = job
     }
 
     private suspend fun refreshMonthToDateData(

@@ -70,13 +70,15 @@ class LocalIntervalCache(private val context: Context) {
         }
 
         val effectiveBucket = if (adapterType == ShellyCloudAdapter.ADAPTER_TYPE) 3600 else bucketSeconds.coerceAtLeast(900)
-        val fileKey = "meter_${sha256Prefix("$adapterType:$effectiveBucket:$meterId")}"
+        val isCloud = adapterType == ShellyCloudAdapter.ADAPTER_TYPE
+        val fileKey = "meter_${if (isCloud) "cloud_" else "lan_"}${sha256Prefix("$adapterType:$effectiveBucket:$meterId")}"
         val file = File(cacheRoot, "$fileKey.json")
         val nowSec = Clock.System.now().epochSeconds
-        // Align cache ceiling strictly to a full bucket boundary (15 min or 1 h)
-        // so subsequent tail fetches never start mid-bucket and overwrite a full cached bucket.
+        // Use a 2-hour finalization buffer for Shelly Cloud (which can lag behind real time)
+        // and 15 minutes for local LAN, strictly floored to a full bucket boundary.
+        val finalizationBuffer = if (isCloud) CLOUD_FINALIZATION_BUFFER_SECONDS else FINALIZATION_BUFFER_SECONDS
         val bucketAlignSec = effectiveBucket.toLong()
-        val safeCacheCeiling = ((nowSec - FINALIZATION_BUFFER_SECONDS) / bucketAlignSec) * bucketAlignSec
+        val safeCacheCeiling = ((nowSec - finalizationBuffer) / bucketAlignSec) * bucketAlignSec
         val pruneBefore = ((nowSec - RETENTION_SECONDS) / bucketAlignSec) * bucketAlignSec
 
         val existing = lockFor(fileKey).withLock {
@@ -118,7 +120,19 @@ class LocalIntervalCache(private val context: Context) {
                 onProgress?.invoke(overall)
             }
             fetchedIntervals += chunk
-            val cacheableEnd = (minOf(miss.endEpochSeconds, safeCacheCeiling) / bucketAlignSec) * bucketAlignSec
+            // Only mark ranges as covered up to the actual latest returned interval end (for Cloud)
+            // so lagging/empty Cloud responses are never permanently cached as missing for 75 days.
+            val maxReturnedEnd = chunk.maxOfOrNull { it.startEpochSeconds + it.durationSeconds.toLong() }
+            val effectiveEnd = if (isCloud) {
+                if (maxReturnedEnd != null) minOf(miss.endEpochSeconds, maxReturnedEnd, safeCacheCeiling) else Long.MIN_VALUE
+            } else {
+                minOf(miss.endEpochSeconds, safeCacheCeiling)
+            }
+            val cacheableEnd = if (effectiveEnd > alignedMissStart) {
+                (effectiveEnd / bucketAlignSec) * bucketAlignSec
+            } else {
+                Long.MIN_VALUE
+            }
             if (cacheableEnd > alignedMissStart) {
                 newlyCovered += CachedTimeRange(alignedMissStart, cacheableEnd)
             }
@@ -199,13 +213,24 @@ class LocalIntervalCache(private val context: Context) {
         for (miss in missingRanges) {
             val chunk = fetcher(miss.startEpochSeconds, miss.endEpochSeconds)
             fetchedPrices += chunk
-            // Only mark a spot range as covered if the API actually returned price points
+            // Only mark contiguous returned spot spans as covered so temporary API gaps are retried
             if (chunk.isNotEmpty()) {
-                val maxEnd = chunk.maxOf { it.startEpochSeconds + it.durationSeconds }
-                val cacheableEnd = minOf(miss.endEpochSeconds, maxEnd, safeCacheCeiling)
-                if (cacheableEnd > miss.startEpochSeconds) {
-                    newlyCovered += CachedTimeRange(miss.startEpochSeconds, cacheableEnd)
+                val sortedChunk = chunk.sortedBy { it.startEpochSeconds }
+                var spanStart = maxOf(miss.startEpochSeconds, sortedChunk.first().startEpochSeconds)
+                var spanEnd = sortedChunk.first().startEpochSeconds + sortedChunk.first().durationSeconds.toLong()
+                for (i in 1 until sortedChunk.size) {
+                    val pt = sortedChunk[i]
+                    if (pt.startEpochSeconds <= spanEnd) {
+                        spanEnd = maxOf(spanEnd, pt.startEpochSeconds + pt.durationSeconds.toLong())
+                    } else {
+                        val cappedEnd = (minOf(miss.endEpochSeconds, spanEnd, safeCacheCeiling) / 3600L) * 3600L
+                        if (cappedEnd > spanStart) newlyCovered += CachedTimeRange(spanStart, cappedEnd)
+                        spanStart = pt.startEpochSeconds
+                        spanEnd = pt.startEpochSeconds + pt.durationSeconds.toLong()
+                    }
                 }
+                val cappedEnd = (minOf(miss.endEpochSeconds, spanEnd, safeCacheCeiling) / 3600L) * 3600L
+                if (cappedEnd > spanStart) newlyCovered += CachedTimeRange(spanStart, cappedEnd)
             }
         }
 
@@ -234,6 +259,27 @@ class LocalIntervalCache(private val context: Context) {
         return mergedPrices
             .filter { (it.startEpochSeconds + it.durationSeconds) > fromEpochSeconds && it.startEpochSeconds < toEpochSeconds }
             .sortedBy { it.startEpochSeconds }
+    }
+
+    suspend fun clearCloudCache() = withContext(Dispatchers.IO) {
+        try {
+            cacheRoot.listFiles()
+                ?.filter { it.name.startsWith("meter_cloud_") }
+                ?.forEach { it.delete() }
+        } catch (_: Exception) {
+        }
+    }
+
+    suspend fun pruneStaleFiles() = withContext(Dispatchers.IO) {
+        try {
+            val cutoffMs = System.currentTimeMillis() - RETENTION_SECONDS * 1000L
+            cacheRoot.listFiles()?.forEach { f ->
+                if (f.name.endsWith(".tmp") || f.lastModified() < cutoffMs) {
+                    f.delete()
+                }
+            }
+        } catch (_: Exception) {
+        }
     }
 
     private suspend fun readMeterCache(file: File): MeterCachePayload = withContext(Dispatchers.IO) {
@@ -298,8 +344,9 @@ class LocalIntervalCache(private val context: Context) {
     }
 
     companion object {
-        // Keep trailing 15 minutes uncached so the in-progress interval is always fetched fresh
+        // Keep trailing 15 minutes uncached locally and 2 hours for Shelly Cloud
         private const val FINALIZATION_BUFFER_SECONDS = 900L
+        private const val CLOUD_FINALIZATION_BUFFER_SECONDS = 7_200L
         // Keep up to 75 days (current + previous calendar month)
         private const val RETENTION_SECONDS = 75L * 86_400L
     }

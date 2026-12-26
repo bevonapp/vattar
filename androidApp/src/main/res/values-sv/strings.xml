@@ -69,7 +69,7 @@
     <string name="error_load_mtd">Failed to load month-to-date data</string>
     <string name="error_no_share_app">No app found to share PDF</string>
     <string name="warning_missing_spot_prices">Warning: %1$d interval(s) lacked spot price data.</string>
-    <string name="attribution_data_sources">Spot prices: Elering Live &amp; Energy-Charts.info by Fraunhofer ISE (CC BY 4.0).</string>
+    <string name="attribution_data_sources">Elpriser: Energy-Charts.info (Fraunhofer ISE, CC BY 4.0).</string>
     <plurals name="action_send_combined_invoice">
         <item quantity="one">Skicka samlingsfaktura (%1$d mätare)</item>
         <item quantity="other">Skicka samlingsfaktura (%1$d mätare)</item>
@@ -92,7 +92,7 @@
     <string name="badge_connection_wifi">Wi-Fi</string>
     <string name="badge_connection_cloud">Moln</string>
     <string name="settings_shelly_cloud_section">Fjärråtkomst (Shelly Cloud — valfritt)</string>
-    <string name="settings_shelly_cloud_hint">Valfritt: kom åt dina mätare hemifrån. Hitta Server-URL och Authorization Cloud Key i Shelly Smart Control-appen under User Settings → Authorization Cloud Key.</string>
+    <string name="settings_shelly_cloud_hint">Valfritt: kom åt dina mätare utanför hemmet. Hitta Server-URL och Authorization Cloud Key i Shelly Smart Control-appen under User Settings → Authorization Cloud Key.</string>
     <string name="settings_shelly_cloud_server_url">Shelly Cloud Server-URL</string>
     <string name="settings_shelly_cloud_auth_key">Authorization Cloud Key</string>
     <string name="action_clear">Rensa</string>
@@ -102,4 +102,7 @@
     <string name="settings_billing_resolution">Mätarens mätperiod</string>
     <string name="settings_resolution_15m">15 minuter</string>
     <string name="settings_resolution_1h">1 timme (timmätare)</string>
+
+    <string name="action_about_licenses">Om &amp; licenser</string>
+    <string name="action_close">Stäng</string>
 </resources>

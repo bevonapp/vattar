@@ -1,0 +1,3 @@
+• Kiire lokaalne vahemälu, edenemisriba ja ~10x kiirem Shelly Pro 3EM Wi-Fi laadimine
+• Seadetes uus 15 min / 1 h arvesti mõõteperioodi valik
+• Turvaparandused (Android Keystore krüpteerimine, ühtne Energy-Charts börsiandmete API, Vattari logo päises ja Teave ja litsentsid aken)

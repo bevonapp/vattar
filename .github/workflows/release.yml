@@ -60,8 +60,8 @@ jobs:
         run: |
           VER_NAME=$(grep -E 'versionName\s*=' androidApp/build.gradle.kts | head -n1 | sed -E 's/.*"([^"]+)".*/\1/')
           VER_CODE=$(grep -E 'versionCode\s*=' androidApp/build.gradle.kts | head -n1 | sed -E 's/.*=\s*([0-9]+).*/\1/')
-          if [[ ! "$VER_NAME" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]]; then
-            echo "Invalid versionName in build.gradle.kts: $VER_NAME"
+          if [[ ! "$VER_NAME" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]] || [[ ! "$VER_CODE" =~ ^[0-9]+$ ]]; then
+            echo "Invalid versionName ($VER_NAME) or versionCode ($VER_CODE) in build.gradle.kts"
             exit 1
           fi
           if [[ "$REF_TYPE" == "tag" && "$REF_NAME" != "v${VER_NAME}" ]]; then
@@ -117,6 +117,7 @@ jobs:
         run: rm -f "$RUNNER_TEMP/vattar-release.jks"
 
       - name: Upload Release Artifacts
+        if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@v4
         with:
           name: vattar-release-${{ steps.ver.outputs.name }}

@@ -1,0 +1,3 @@
+• Incremental local cache & progress bar + ~10x faster Shelly Pro 3EM Wi-Fi loading
+• 15 min / 1 hour metering resolution option in Settings
+• Security & FOSS hardening: Android Keystore key encryption, LAN-only HTTP guard, unified Energy-Charts spot API, and About & Licenses dialog

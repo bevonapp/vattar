@@ -69,7 +69,7 @@
     <string name="error_load_mtd">Failed to load month-to-date data</string>
     <string name="error_no_share_app">No app found to share PDF</string>
     <string name="warning_missing_spot_prices">Warning: %1$d interval(s) lacked spot price data.</string>
-    <string name="attribution_data_sources">Spot prices: Elering Live &amp; Energy-Charts.info by Fraunhofer ISE (CC BY 4.0).</string>
+    <string name="attribution_data_sources">Tőzsdei árak: Energy-Charts.info (Fraunhofer ISE, CC BY 4.0).</string>
     <plurals name="action_send_combined_invoice">
         <item quantity="one">Összesített számla (%1$d mérő)</item>
         <item quantity="other">Összesített számla (%1$d mérő)</item>
@@ -102,4 +102,7 @@
     <string name="settings_billing_resolution">Mérőóra mérési időköze</string>
     <string name="settings_resolution_15m">15 perc</string>
     <string name="settings_resolution_1h">1 óra (órás mérő)</string>
+
+    <string name="action_about_licenses">Névjegy és licencek</string>
+    <string name="action_close">Bezárás</string>
 </resources>

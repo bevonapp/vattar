@@ -1,8 +1,9 @@
 package app.bevon.vattar.core.meter
 
+import app.bevon.vattar.core.net.readBoundedUtf8
+import app.bevon.vattar.core.net.sanitizeDisplayName
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
-import io.ktor.client.statement.bodyAsText
 import io.ktor.http.URLBuilder
 import io.ktor.http.URLProtocol
 import io.ktor.http.isSuccess
@@ -33,14 +34,16 @@ class ShellyPro3EmAdapter(
             val baseUrl = buildBaseUrl(host, port)
             val response = httpClient.get("$baseUrl/rpc/Shelly.GetDeviceInfo")
             if (!response.status.isSuccess()) return null
-            val body = readBoundedBody(response.bodyAsText())
+            val body = response.readBoundedUtf8(MAX_RESPONSE_BYTES, "Shelly")
             val info = json.decodeFromString<ShellyDeviceInfo>(body)
             if (!isSupportedThreePhaseEmModel(info)) return null
 
-            val friendlyName = info.name?.takeIf { it.isNotBlank() }
-                ?: info.app?.takeIf { it.isNotBlank() }
-                ?: info.model?.takeIf { it.isNotBlank() }
-                ?: "Shelly Pro 3EM"
+            val friendlyName = sanitizeDisplayName(
+                info.name?.takeIf { it.isNotBlank() }
+                    ?: info.app?.takeIf { it.isNotBlank() }
+                    ?: info.model?.takeIf { it.isNotBlank() }
+                    ?: "Shelly Pro 3EM"
+            ).ifBlank { "Shelly Pro 3EM" }
 
             val (cleanHost, effectivePort) = parseHostAndPort(host, port)
             DiscoveredMeter(
@@ -64,12 +67,12 @@ class ShellyPro3EmAdapter(
         if (!emResp.status.isSuccess()) {
             throw IllegalStateException("Shelly EM.GetStatus failed with HTTP ${emResp.status.value}")
         }
-        val em = json.decodeFromString<ShellyEmStatus>(readBoundedBody(emResp.bodyAsText()))
+        val em = json.decodeFromString<ShellyEmStatus>(emResp.readBoundedUtf8(MAX_RESPONSE_BYTES, "Shelly"))
 
         val totalEnergyWh = try {
             val emDataResp = httpClient.get("$baseUrl/rpc/EMData.GetStatus?id=0")
             if (emDataResp.status.isSuccess()) {
-                json.decodeFromString<ShellyEmDataStatus>(readBoundedBody(emDataResp.bodyAsText())).totalAct
+                json.decodeFromString<ShellyEmDataStatus>(emDataResp.readBoundedUtf8(MAX_RESPONSE_BYTES, "Shelly")).totalAct
             } else {
                 null
             }
@@ -137,7 +140,7 @@ class ShellyPro3EmAdapter(
                 throw IllegalStateException("Shelly EMData.GetData failed with HTTP ${response.status.value}")
             }
 
-            val payload = json.decodeFromString<ShellyEmDataResponse>(readBoundedBody(response.bodyAsText()))
+            val payload = json.decodeFromString<ShellyEmDataResponse>(response.readBoundedUtf8(MAX_RESPONSE_BYTES, "Shelly"))
             val keyIndices = resolveEnergyKeyIndices(payload.keys)
 
             // If the meter only has history starting later than fromEpochSeconds (e.g. newly installed),
@@ -223,7 +226,7 @@ class ShellyPro3EmAdapter(
             if (!response.status.isSuccess()) return null
 
             val body = try {
-                readBoundedBody(response.bodyAsText())
+                response.readBoundedUtf8(MAX_RESPONSE_BYTES, "Shelly CSV")
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
@@ -232,7 +235,7 @@ class ShellyPro3EmAdapter(
 
             val lines = body.lineSequence().map { it.trim() }.filter { it.isNotEmpty() }.toList()
             if (lines.isNotEmpty()) {
-                val header = lines.first().split(',').map { it.trim() }
+                val header = lines.first().trimStart('\uFEFF').split(',').map { it.trim() }
                 val tsIdx = header.indexOfFirst {
                     it.equals("timestamp", ignoreCase = true) || it.equals("ts", ignoreCase = true)
                 }
@@ -344,13 +347,6 @@ class ShellyPro3EmAdapter(
         return trimmed to defaultPort
     }
 
-    private fun readBoundedBody(body: String): String {
-        if (body.length > MAX_RESPONSE_CHARS) {
-            throw IllegalStateException("Shelly response exceeded maximum allowed size")
-        }
-        return body
-    }
-
     private fun isSupportedThreePhaseEmModel(info: ShellyDeviceInfo): Boolean {
         if (info.profile?.equals("monophase", ignoreCase = true) == true) return false
         val fingerprint = listOfNotNull(info.app, info.model, info.id).joinToString(" ").lowercase()
@@ -391,7 +387,7 @@ class ShellyPro3EmAdapter(
         const val MAX_PAGES = 5_000
         private const val CSV_CHUNK_SECONDS = 3L * 86_400L
         private const val MAX_CSV_CHUNKS = 30
-        private const val MAX_RESPONSE_CHARS = 4 * 1024 * 1024
+        private const val MAX_RESPONSE_BYTES = 4L * 1024 * 1024
     }
 }
 

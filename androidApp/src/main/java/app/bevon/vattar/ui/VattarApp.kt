@@ -1,5 +1,7 @@
 package app.bevon.vattar.ui
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,7 +17,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -59,7 +63,6 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
@@ -67,9 +70,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.core.content.pm.PackageInfoCompat
 import androidx.compose.ui.res.stringResource
@@ -97,7 +103,7 @@ import java.util.Locale
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun VattarApp(viewModel: VattarViewModel) {
-    val state by viewModel.uiState.collectAsState()
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
     var showAddIpDialog by rememberSaveable { mutableStateOf(false) }
     var editingMeterId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -110,6 +116,7 @@ fun VattarApp(viewModel: VattarViewModel) {
             InvoicePreviewScreen(
                 preview = preview,
                 isGeneratingPdf = state.isGeneratingPdf,
+                errorMessage = state.errorMessage,
                 onBack = { viewModel.dismissInvoicePreview() },
                 onSharePdf = { viewModel.shareCurrentPreviewPdf() }
             )
@@ -119,7 +126,21 @@ fun VattarApp(viewModel: VattarViewModel) {
         Scaffold(
             topBar = {
                 TopAppBar(
-                    title = { Text(stringResource(R.string.app_name), fontWeight = FontWeight.Bold) },
+                    title = {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Image(
+                                painter = painterResource(R.drawable.ic_vattar_logo),
+                                contentDescription = null,
+                                modifier = Modifier
+                                    .size(30.dp)
+                                    .clip(RoundedCornerShape(8.dp))
+                            )
+                            Text(stringResource(R.string.app_name), fontWeight = FontWeight.Bold)
+                        }
+                    },
                     actions = {
                         IconButton(onClick = { showAddIpDialog = true }) {
                             Icon(Icons.Default.Add, contentDescription = stringResource(R.string.action_add_manual_ip))
@@ -208,8 +229,11 @@ fun VattarApp(viewModel: VattarViewModel) {
 
         if (state.isLoadingPreview || state.isGeneratingPdf) {
             Dialog(
-                onDismissRequest = {},
-                properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false)
+                onDismissRequest = { if (!state.isGeneratingPdf) viewModel.cancelInvoicePreview() },
+                properties = DialogProperties(
+                    dismissOnBackPress = !state.isGeneratingPdf,
+                    dismissOnClickOutside = false
+                )
             ) {
                 Card(elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)) {
                     Column(
@@ -235,6 +259,16 @@ fun VattarApp(viewModel: VattarViewModel) {
                                 progress = { previewProgress },
                                 modifier = Modifier.fillMaxWidth()
                             )
+                        }
+                        if (!state.isGeneratingPdf) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.End
+                            ) {
+                                TextButton(onClick = { viewModel.cancelInvoicePreview() }) {
+                                    Text(stringResource(R.string.action_cancel))
+                                }
+                            }
                         }
                     }
                 }
@@ -274,9 +308,11 @@ fun VattarApp(viewModel: VattarViewModel) {
 private fun InvoicePreviewScreen(
     preview: InvoicePreviewState,
     isGeneratingPdf: Boolean,
+    errorMessage: String?,
     onBack: () -> Unit,
     onSharePdf: () -> Unit
 ) {
+    BackHandler(onBack = onBack)
     val invoice = preview.invoice
     val header = preview.header
 
@@ -301,6 +337,18 @@ private fun InvoicePreviewScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            if (!errorMessage.isNullOrBlank()) {
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = errorMessage,
+                        color = MaterialTheme.colorScheme.onErrorContainer,
+                        modifier = Modifier.padding(14.dp)
+                    )
+                }
+            }
             if (invoice.missingSpotIntervals > 0) {
                 Card(
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
@@ -742,10 +790,12 @@ private fun MeterSummaryCard(
                             style = MaterialTheme.typography.bodySmall
                         )
                     }
-                    Text(
-                        text = stringResource(R.string.label_avg_spot, formatNum(summary.weightedAvgSpotEurPerKwh * 100.0, 2)),
-                        style = MaterialTheme.typography.bodySmall
-                    )
+                    if (summary.energyPricingMode == EnergyPricingMode.SPOT) {
+                        Text(
+                            text = stringResource(R.string.label_avg_spot, formatNum(summary.weightedAvgSpotEurPerKwh * 100.0, 2)),
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
                 }
                 if (summary.missingSpotIntervals > 0) {
                     Text(
@@ -884,7 +934,9 @@ private fun SettingsScreen(
     var recipientName by rememberSaveable(settingsKey) { mutableStateOf(settings.headerInfo.recipientName) }
     var paymentTermsText by rememberSaveable(settingsKey) { mutableStateOf(settings.headerInfo.paymentTermsDays.toString()) }
     var cloudServerUrl by rememberSaveable(settingsKey) { mutableStateOf(settings.shellyCloudServerUrl) }
-    var cloudAuthKey by rememberSaveable(settingsKey) { mutableStateOf(settings.shellyCloudAuthKey) }
+    // Keep Auth Key in memory only (not rememberSaveable) so it is never written to IPC SavedInstanceState Bundles
+    var cloudAuthKey by remember(settingsKey) { mutableStateOf(settings.shellyCloudAuthKey) }
+    var showAboutDialog by remember { mutableStateOf(false) }
 
     var zoneExpanded by remember { mutableStateOf(false) }
     var resolutionExpanded by remember { mutableStateOf(false) }
@@ -1261,12 +1313,6 @@ private fun SettingsScreen(
 
         HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
 
-        Text(
-            text = stringResource(R.string.attribution_data_sources),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-
         val context = LocalContext.current
         val versionLabel = remember(context) {
             try {
@@ -1278,10 +1324,48 @@ private fun SettingsScreen(
                 context.getString(R.string.app_name)
             }
         }
-        Text(
-            text = versionLabel,
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = versionLabel,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            TextButton(onClick = { showAboutDialog = true }) {
+                Text(stringResource(R.string.action_about_licenses))
+            }
+        }
+    }
+
+    if (showAboutDialog) {
+        AlertDialog(
+            onDismissRequest = { showAboutDialog = false },
+            title = { Text(stringResource(R.string.action_about_licenses)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(
+                        text = "GNU GPL-3.0-or-later\nhttps://github.com/bevonapp/vattar",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    Text(
+                        text = stringResource(R.string.attribution_data_sources),
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    Text(
+                        text = "Open-source libraries: Kotlin, Coroutines, Serialization, Ktor, OkHttp, AndroidX Jetpack Compose (Apache-2.0 / MIT / BSD-3-Clause).",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showAboutDialog = false }) {
+                    Text(stringResource(R.string.action_close))
+                }
+            }
         )
     }
 }

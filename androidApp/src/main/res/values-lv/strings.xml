@@ -69,7 +69,7 @@
     <string name="error_load_mtd">Failed to load month-to-date data</string>
     <string name="error_no_share_app">No app found to share PDF</string>
     <string name="warning_missing_spot_prices">Warning: %1$d interval(s) lacked spot price data.</string>
-    <string name="attribution_data_sources">Spot prices: Elering Live &amp; Energy-Charts.info by Fraunhofer ISE (CC BY 4.0).</string>
+    <string name="attribution_data_sources">Biržas cenas: Energy-Charts.info (Fraunhofer ISE, CC BY 4.0).</string>
     <plurals name="action_send_combined_invoice">
         <item quantity="zero">Nosūtīt kopējo rēķinu (%1$d skaitītāju)</item>
         <item quantity="one">Nosūtīt kopējo rēķinu (%1$d skaitītājs)</item>
@@ -103,4 +103,7 @@
     <string name="settings_billing_resolution">Skaitītāja mērīšanas periods</string>
     <string name="settings_resolution_15m">15 minūtes</string>
     <string name="settings_resolution_1h">1 stunda (stundas skaitītājs)</string>
+
+    <string name="action_about_licenses">Par lietotni un licencēm</string>
+    <string name="action_close">Aizvērt</string>
 </resources>

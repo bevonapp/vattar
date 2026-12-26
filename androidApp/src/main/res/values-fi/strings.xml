@@ -69,7 +69,7 @@
     <string name="error_load_mtd">Kuluvan kuukauden tietojen lataus epäonnistui</string>
     <string name="error_no_share_app">PDF-tiedoston jakamiseen ei löytynyt sovellusta</string>
     <string name="warning_missing_spot_prices">Varoitus: %1$d jaksolta puuttui pörssihinta.</string>
-    <string name="attribution_data_sources">Pörssihinnat: Elering Live &amp; Energy-Charts.info (Fraunhofer ISE, CC BY 4.0).</string>
+    <string name="attribution_data_sources">Pörssihinnat: Energy-Charts.info (Fraunhofer ISE, CC BY 4.0).</string>
     <plurals name="action_send_combined_invoice">
         <item quantity="one">Lähetä yhdistetty lasku (%1$d mittari)</item>
         <item quantity="other">Lähetä yhdistetty lasku (%1$d mittaria)</item>
@@ -102,4 +102,7 @@
     <string name="settings_billing_resolution">Mittarin mittausjakso</string>
     <string name="settings_resolution_15m">15 minuuttia</string>
     <string name="settings_resolution_1h">1 tunti (tuntimittari)</string>
+
+    <string name="action_about_licenses">Tietoja ja lisenssit</string>
+    <string name="action_close">Sulje</string>
 </resources>

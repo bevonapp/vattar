@@ -69,7 +69,7 @@
     <string name="error_load_mtd">Monatsdaten konnten nicht geladen werden</string>
     <string name="error_no_share_app">Keine App zum Teilen der PDF gefunden</string>
     <string name="warning_missing_spot_prices">Warnung: Für %1$d Intervall(e) fehlten Börsenpreise.</string>
-    <string name="attribution_data_sources">Börsenpreise: Elering Live &amp; Energy-Charts.info von Fraunhofer ISE (CC BY 4.0).</string>
+    <string name="attribution_data_sources">Börsenstrompreise: Energy-Charts.info (Fraunhofer ISE, CC BY 4.0).</string>
     <plurals name="action_send_combined_invoice">
         <item quantity="one">Sammelrechnung senden (%1$d Zähler)</item>
         <item quantity="other">Sammelrechnung senden (%1$d Zähler)</item>
@@ -102,4 +102,7 @@
     <string name="settings_billing_resolution">Zähler-Messintervall</string>
     <string name="settings_resolution_15m">15 Minuten</string>
     <string name="settings_resolution_1h">1 Stunde (Stundenzähler)</string>
+
+    <string name="action_about_licenses">Info &amp; Lizenzen</string>
+    <string name="action_close">Schließen</string>
 </resources>
