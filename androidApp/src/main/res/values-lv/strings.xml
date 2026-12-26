@@ -99,4 +99,8 @@
     <string name="action_clear">Notīrīt</string>
     <string name="error_shelly_cloud_url_invalid">Jābūt derīgam https://*.shelly.cloud URL</string>
     <string name="error_shelly_cloud_auth">Shelly Cloud autentifikācija neizdevās. Pārbaudiet servera URL un atslēgu.</string>
+
+    <string name="settings_billing_resolution">Skaitītāja mērīšanas periods</string>
+    <string name="settings_resolution_15m">15 minūtes</string>
+    <string name="settings_resolution_1h">1 stunda (stundas skaitītājs)</string>
 </resources>

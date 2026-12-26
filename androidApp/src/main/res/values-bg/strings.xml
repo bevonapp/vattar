@@ -98,4 +98,8 @@
     <string name="action_clear">Изчисти</string>
     <string name="error_shelly_cloud_url_invalid">Трябва да е валиден https://*.shelly.cloud URL</string>
     <string name="error_shelly_cloud_auth">Неуспешно удостоверяване в Shelly Cloud. Проверете URL адреса и ключа.</string>
+
+    <string name="settings_billing_resolution">Интервал на отчитане</string>
+    <string name="settings_resolution_15m">15 минути</string>
+    <string name="settings_resolution_1h">1 час (почасов електромер)</string>
 </resources>

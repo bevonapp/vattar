@@ -346,6 +346,7 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
                                 adapterType = meter.adapterType,
                                 fromEpochSeconds = period.startEpochSeconds,
                                 toEpochSeconds = period.endEpochSeconds,
+                                bucketSeconds = settings.billingBucketSeconds,
                                 onProgress = { p ->
                                     perMeterProgress[meter.id] = p
                                     val avg = perMeterProgress.values.sum() / meterCount
@@ -356,6 +357,7 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
                                     meter = meter,
                                     fromEpochSeconds = missFrom,
                                     toEpochSeconds = missTo,
+                                    bucketSeconds = settings.billingBucketSeconds,
                                     onProgress = subProgress
                                 )
                             }
@@ -445,6 +447,7 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
     fun saveSettings(
         biddingZone: String,
         tariffPresetId: String?,
+        billingBucketSeconds: Int,
         useCustomGridFees: Boolean,
         customDayGridFeeCents: Double,
         customNightGridFeeCents: Double,
@@ -470,6 +473,7 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
             settingsRepo.savePricingAndHeader(
                 biddingZone = biddingZone,
                 tariffPresetId = tariffPresetId,
+                billingBucketSeconds = billingBucketSeconds,
                 useCustomGridFees = useCustomGridFees,
                 customDayGridFeeCents = customDayGridFeeCents,
                 customNightGridFeeCents = customNightGridFeeCents,
@@ -554,6 +558,7 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
                                 adapterType = meter.adapterType,
                                 fromEpochSeconds = period.startEpochSeconds,
                                 toEpochSeconds = period.endEpochSeconds,
+                                bucketSeconds = settings.billingBucketSeconds,
                                 onProgress = { p ->
                                     perMeterProgress[meter.id] = p
                                     val avg = perMeterProgress.values.sum() / meterCount
@@ -564,6 +569,7 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
                                     meter = meter,
                                     fromEpochSeconds = missFrom,
                                     toEpochSeconds = missTo,
+                                    bucketSeconds = settings.billingBucketSeconds,
                                     onProgress = subProgress
                                 )
                             }

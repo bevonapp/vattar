@@ -98,4 +98,8 @@
     <string name="action_clear">Limpar</string>
     <string name="error_shelly_cloud_url_invalid">Deve ser um URL https://*.shelly.cloud válido</string>
     <string name="error_shelly_cloud_auth">Falha na autenticação Shelly Cloud. Verifique o URL do servidor e a chave.</string>
+
+    <string name="settings_billing_resolution">Intervalo de medição</string>
+    <string name="settings_resolution_15m">15 minutos</string>
+    <string name="settings_resolution_1h">1 hora (contador horário)</string>
 </resources>

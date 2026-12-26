@@ -100,4 +100,8 @@
     <string name="action_clear">Очистити</string>
     <string name="error_shelly_cloud_url_invalid">Має бути дійсною адресою https://*.shelly.cloud</string>
     <string name="error_shelly_cloud_auth">Помилка автентифікації Shelly Cloud. Перевірте URL сервера та ключ.</string>
+
+    <string name="settings_billing_resolution">Інтервал обліку лічильника</string>
+    <string name="settings_resolution_15m">15 хвилин</string>
+    <string name="settings_resolution_1h">1 година (погодинний лічильник)</string>
 </resources>

@@ -44,6 +44,7 @@ data class MeterPricingOverride(
 data class AppSettings(
     val biddingZone: String,
     val tariffPresetId: String?,
+    val billingBucketSeconds: Int = 900,
     val useCustomGridFees: Boolean = false,
     val customDayGridFeeCents: Double = 0.0,
     val customNightGridFeeCents: Double = 0.0,
@@ -148,6 +149,7 @@ class SettingsRepository(private val context: Context) {
             AppSettings(
                 biddingZone = prefs[KEY_BIDDING_ZONE] ?: defaultZone,
                 tariffPresetId = prefs[KEY_TARIFF_PRESET],
+                billingBucketSeconds = if (prefs[KEY_BILLING_BUCKET_SECONDS] == 3600) 3600 else 900,
                 useCustomGridFees = prefs[KEY_USE_CUSTOM_GRID] ?: false,
                 customDayGridFeeCents = prefs[KEY_CUSTOM_GRID_DAY]?.takeIf { it.isFinite() && it >= 0.0 } ?: 0.0,
                 customNightGridFeeCents = prefs[KEY_CUSTOM_GRID_NIGHT]?.takeIf { it.isFinite() && it >= 0.0 } ?: 0.0,
@@ -215,6 +217,7 @@ class SettingsRepository(private val context: Context) {
     suspend fun savePricingAndHeader(
         biddingZone: String,
         tariffPresetId: String?,
+        billingBucketSeconds: Int = 900,
         useCustomGridFees: Boolean,
         customDayGridFeeCents: Double,
         customNightGridFeeCents: Double,
@@ -239,6 +242,7 @@ class SettingsRepository(private val context: Context) {
             } else {
                 prefs[KEY_TARIFF_PRESET] = tariffPresetId
             }
+            prefs[KEY_BILLING_BUCKET_SECONDS] = if (billingBucketSeconds == 3600) 3600 else 900
             prefs[KEY_USE_CUSTOM_GRID] = useCustomGridFees
             prefs[KEY_CUSTOM_GRID_DAY] = cleanPos(customDayGridFeeCents)
             prefs[KEY_CUSTOM_GRID_NIGHT] = cleanPos(customNightGridFeeCents)
@@ -308,6 +312,7 @@ class SettingsRepository(private val context: Context) {
         private val json = Json { ignoreUnknownKeys = true }
         private val KEY_BIDDING_ZONE = stringPreferencesKey("bidding_zone")
         private val KEY_TARIFF_PRESET = stringPreferencesKey("tariff_preset")
+        private val KEY_BILLING_BUCKET_SECONDS = intPreferencesKey("billing_bucket_seconds")
         private val KEY_USE_CUSTOM_GRID = booleanPreferencesKey("use_custom_grid_fees")
         private val KEY_CUSTOM_GRID_DAY = doublePreferencesKey("custom_grid_day_cents")
         private val KEY_CUSTOM_GRID_NIGHT = doublePreferencesKey("custom_grid_night_cents")

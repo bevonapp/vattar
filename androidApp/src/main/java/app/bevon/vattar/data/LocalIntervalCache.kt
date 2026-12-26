@@ -60,6 +60,7 @@ class LocalIntervalCache(private val context: Context) {
         adapterType: String,
         fromEpochSeconds: Long,
         toEpochSeconds: Long,
+        bucketSeconds: Int = 900,
         onProgress: ((Float) -> Unit)? = null,
         fetcher: suspend (missFrom: Long, missTo: Long, subProgress: (Float) -> Unit) -> List<EnergyInterval>
     ): List<EnergyInterval> {
@@ -68,12 +69,13 @@ class LocalIntervalCache(private val context: Context) {
             return emptyList()
         }
 
-        val fileKey = "meter_${sha256Prefix("$adapterType:$meterId")}"
+        val effectiveBucket = if (adapterType == ShellyCloudAdapter.ADAPTER_TYPE) 3600 else bucketSeconds.coerceAtLeast(900)
+        val fileKey = "meter_${sha256Prefix("$adapterType:$effectiveBucket:$meterId")}"
         val file = File(cacheRoot, "$fileKey.json")
         val nowSec = Clock.System.now().epochSeconds
-        // Align cache ceiling strictly to a full bucket boundary (15 min local / 1 h cloud)
+        // Align cache ceiling strictly to a full bucket boundary (15 min or 1 h)
         // so subsequent tail fetches never start mid-bucket and overwrite a full cached bucket.
-        val bucketAlignSec = if (adapterType == ShellyCloudAdapter.ADAPTER_TYPE) 3600L else 900L
+        val bucketAlignSec = effectiveBucket.toLong()
         val safeCacheCeiling = ((nowSec - FINALIZATION_BUFFER_SECONDS) / bucketAlignSec) * bucketAlignSec
         val pruneBefore = ((nowSec - RETENTION_SECONDS) / bucketAlignSec) * bucketAlignSec
 

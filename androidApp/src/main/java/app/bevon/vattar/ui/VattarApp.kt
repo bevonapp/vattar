@@ -177,10 +177,11 @@ fun VattarApp(viewModel: VattarViewModel) {
                         SettingsScreen(
                             settings = settings,
                             catalog = viewModel.tariffCatalog,
-                            onSave = { zone, presetId, useCustomGrid, customGridDay, customGridNight, mode, fixedFlat, fixedDay, fixedNight, nightStart, nightEnd, margin, feeLabel, feeAmount, header, cloudUrl, cloudKey ->
+                            onSave = { zone, presetId, bucketSec, useCustomGrid, customGridDay, customGridNight, mode, fixedFlat, fixedDay, fixedNight, nightStart, nightEnd, margin, feeLabel, feeAmount, header, cloudUrl, cloudKey ->
                                 viewModel.saveSettings(
                                     biddingZone = zone,
                                     tariffPresetId = presetId,
+                                    billingBucketSeconds = bucketSec,
                                     useCustomGridFees = useCustomGrid,
                                     customDayGridFeeCents = customGridDay,
                                     customNightGridFeeCents = customGridNight,
@@ -791,6 +792,7 @@ private fun SettingsScreen(
     onSave: (
         zone: String,
         presetId: String?,
+        bucketSec: Int,
         useCustomGrid: Boolean,
         customGridDay: Double,
         customGridNight: Double,
@@ -812,6 +814,7 @@ private fun SettingsScreen(
     val settingsKey = remember(
         settings.biddingZone,
         settings.tariffPresetId,
+        settings.billingBucketSeconds,
         settings.useCustomGridFees,
         settings.customDayGridFeeCents,
         settings.customNightGridFeeCents,
@@ -831,6 +834,7 @@ private fun SettingsScreen(
         listOf(
             settings.biddingZone,
             settings.tariffPresetId,
+            settings.billingBucketSeconds,
             settings.useCustomGridFees,
             settings.customDayGridFeeCents,
             settings.customNightGridFeeCents,
@@ -850,6 +854,7 @@ private fun SettingsScreen(
     }
 
     var zoneCode by rememberSaveable(settingsKey) { mutableStateOf(settings.biddingZone) }
+    var billingBucketSeconds by rememberSaveable(settingsKey) { mutableIntStateOf(settings.billingBucketSeconds) }
     val presets = remember(zoneCode) { catalog.presetsForZone(zoneCode) }
     var useCustomGrid by rememberSaveable(settingsKey) { mutableStateOf(settings.useCustomGridFees) }
     var presetId by rememberSaveable(settingsKey, zoneCode) {
@@ -882,6 +887,7 @@ private fun SettingsScreen(
     var cloudAuthKey by rememberSaveable(settingsKey) { mutableStateOf(settings.shellyCloudAuthKey) }
 
     var zoneExpanded by remember { mutableStateOf(false) }
+    var resolutionExpanded by remember { mutableStateOf(false) }
     var presetExpanded by remember { mutableStateOf(false) }
     var modeExpanded by remember { mutableStateOf(false) }
 
@@ -919,6 +925,33 @@ private fun SettingsScreen(
                         }
                     )
                 }
+            }
+        }
+
+        // Metering resolution: 15 min vs 1 hour
+        val activeResLabel = if (billingBucketSeconds == 3600) {
+            stringResource(R.string.settings_resolution_1h)
+        } else {
+            stringResource(R.string.settings_resolution_15m)
+        }
+        ExposedDropdownMenuBox(expanded = resolutionExpanded, onExpandedChange = { resolutionExpanded = !resolutionExpanded }) {
+            OutlinedTextField(
+                value = activeResLabel,
+                onValueChange = {},
+                readOnly = true,
+                label = { Text(stringResource(R.string.settings_billing_resolution)) },
+                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = resolutionExpanded) },
+                modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryNotEditable).fillMaxWidth()
+            )
+            ExposedDropdownMenu(expanded = resolutionExpanded, onDismissRequest = { resolutionExpanded = false }) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.settings_resolution_15m)) },
+                    onClick = { billingBucketSeconds = 900; resolutionExpanded = false }
+                )
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.settings_resolution_1h)) },
+                    onClick = { billingBucketSeconds = 3600; resolutionExpanded = false }
+                )
             }
         }
 
@@ -1197,6 +1230,7 @@ private fun SettingsScreen(
                 onSave(
                     zoneCode,
                     presetId,
+                    billingBucketSeconds,
                     useCustomGrid,
                     parseDec(customGridDayText),
                     parseDec(customGridNightText),

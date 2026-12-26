@@ -98,4 +98,8 @@
     <string name="action_clear">Wissen</string>
     <string name="error_shelly_cloud_url_invalid">Moet een geldige https://*.shelly.cloud URL zijn</string>
     <string name="error_shelly_cloud_auth">Shelly Cloud-authenticatie mislukt. Controleer uw Server-URL en sleutel.</string>
+
+    <string name="settings_billing_resolution">Meetinterval meter</string>
+    <string name="settings_resolution_15m">15 minuten</string>
+    <string name="settings_resolution_1h">1 uur (uurmeter)</string>
 </resources>

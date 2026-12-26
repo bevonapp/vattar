@@ -100,4 +100,8 @@
     <string name="action_clear">Počisti</string>
     <string name="error_shelly_cloud_url_invalid">Mora biti veljaven https://*.shelly.cloud URL</string>
     <string name="error_shelly_cloud_auth">Preverjanje pristnosti Shelly Cloud ni uspelo. Preverite URL strežnika in ključ.</string>
+
+    <string name="settings_billing_resolution">Merilni interval števca</string>
+    <string name="settings_resolution_15m">15 minut</string>
+    <string name="settings_resolution_1h">1 ura (urni števec)</string>
 </resources>

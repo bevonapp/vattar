@@ -99,4 +99,8 @@
     <string name="action_clear">Șterge</string>
     <string name="error_shelly_cloud_url_invalid">Trebuie să fie un URL https://*.shelly.cloud valid</string>
     <string name="error_shelly_cloud_auth">Autentificarea Shelly Cloud a eșuat. Verificați URL-ul serverului și cheia.</string>
+
+    <string name="settings_billing_resolution">Interval de măsurare contor</string>
+    <string name="settings_resolution_15m">15 minute</string>
+    <string name="settings_resolution_1h">1 oră (contor orar)</string>
 </resources>

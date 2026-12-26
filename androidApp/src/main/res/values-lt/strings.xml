@@ -100,4 +100,8 @@
     <string name="action_clear">Išvalyti</string>
     <string name="error_shelly_cloud_url_invalid">Turi būti galiojantis https://*.shelly.cloud URL</string>
     <string name="error_shelly_cloud_auth">Shelly Cloud autentifikavimas nepavyko. Patikrinkite serverio URL ir raktą.</string>
+
+    <string name="settings_billing_resolution">Skaitiklio matavimo periodas</string>
+    <string name="settings_resolution_15m">15 minučių</string>
+    <string name="settings_resolution_1h">1 valanda (valandinis skaitiklis)</string>
 </resources>

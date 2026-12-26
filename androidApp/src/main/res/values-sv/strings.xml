@@ -98,4 +98,8 @@
     <string name="action_clear">Rensa</string>
     <string name="error_shelly_cloud_url_invalid">Måste vara en giltig https://*.shelly.cloud URL</string>
     <string name="error_shelly_cloud_auth">Shelly Cloud-autentisering misslyckades. Kontrollera Server-URL och nyckel.</string>
+
+    <string name="settings_billing_resolution">Mätarens mätperiod</string>
+    <string name="settings_resolution_15m">15 minuter</string>
+    <string name="settings_resolution_1h">1 timme (timmätare)</string>
 </resources>

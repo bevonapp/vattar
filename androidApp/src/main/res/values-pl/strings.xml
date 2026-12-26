@@ -100,4 +100,8 @@
     <string name="action_clear">Wyczyść</string>
     <string name="error_shelly_cloud_url_invalid">Musi być prawidłowym adresem https://*.shelly.cloud</string>
     <string name="error_shelly_cloud_auth">Uwierzytelnianie Shelly Cloud nie powiodło się. Sprawdź adres URL serwera i klucz.</string>
+
+    <string name="settings_billing_resolution">Okres rozliczeniowy licznika</string>
+    <string name="settings_resolution_15m">15 minut</string>
+    <string name="settings_resolution_1h">1 godzina (licznik godzinowy)</string>
 </resources>

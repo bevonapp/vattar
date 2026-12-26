@@ -99,4 +99,8 @@
     <string name="action_clear">Očisti</string>
     <string name="error_shelly_cloud_url_invalid">Mora biti valjani https://*.shelly.cloud URL</string>
     <string name="error_shelly_cloud_auth">Shelly Cloud autentifikacija nije uspjela. Provjerite URL poslužitelja i ključ.</string>
+
+    <string name="settings_billing_resolution">Interval mjerenja brojila</string>
+    <string name="settings_resolution_15m">15 minuta</string>
+    <string name="settings_resolution_1h">1 sat (satno brojilo)</string>
 </resources>

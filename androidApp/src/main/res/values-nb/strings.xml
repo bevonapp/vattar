@@ -98,4 +98,8 @@
     <string name="action_clear">Tøm</string>
     <string name="error_shelly_cloud_url_invalid">Må være en gyldig https://*.shelly.cloud URL</string>
     <string name="error_shelly_cloud_auth">Shelly Cloud-autentisering mislyktes. Kontroller Server-URL og nøkkel.</string>
+
+    <string name="settings_billing_resolution">Målerens måleperiode</string>
+    <string name="settings_resolution_15m">15 minutter</string>
+    <string name="settings_resolution_1h">1 time (timesmåler)</string>
 </resources>

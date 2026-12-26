@@ -104,4 +104,8 @@
     <string name="action_clear">Tühjenda</string>
     <string name="error_shelly_cloud_url_invalid">Peab olema kehtiv https://*.shelly.cloud URL</string>
     <string name="error_shelly_cloud_auth">Shelly Cloudi autentimine ebaõnnestus. Kontrolli serveri URL-i ja võtit.</string>
+
+    <string name="settings_billing_resolution">Arvesti mõõteperiood</string>
+    <string name="settings_resolution_15m">15 minutit</string>
+    <string name="settings_resolution_1h">1 tund (tunnipõhine arvesti)</string>
 </resources>

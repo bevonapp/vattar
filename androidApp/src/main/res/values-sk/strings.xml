@@ -99,4 +99,8 @@
     <string name="action_clear">Vymazať</string>
     <string name="error_shelly_cloud_url_invalid">Musí byť platná adresa https://*.shelly.cloud</string>
     <string name="error_shelly_cloud_auth">Overenie Shelly Cloud zlyhalo. Skontrolujte URL servera a kľúč.</string>
+
+    <string name="settings_billing_resolution">Merací interval elektromera</string>
+    <string name="settings_resolution_15m">15 minút</string>
+    <string name="settings_resolution_1h">1 hodina (hodinový merač)</string>
 </resources>

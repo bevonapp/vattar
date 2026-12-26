@@ -98,4 +98,8 @@
     <string name="action_clear">Törlés</string>
     <string name="error_shelly_cloud_url_invalid">Érvényes https://*.shelly.cloud URL szükséges</string>
     <string name="error_shelly_cloud_auth">Sikertelen Shelly Cloud hitelesítés. Ellenőrizze a szerver URL-t és a kulcsot.</string>
+
+    <string name="settings_billing_resolution">Mérőóra mérési időköze</string>
+    <string name="settings_resolution_15m">15 perc</string>
+    <string name="settings_resolution_1h">1 óra (órás mérő)</string>
 </resources>

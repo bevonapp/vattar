@@ -98,4 +98,8 @@
     <string name="action_clear">Tyhjennä</string>
     <string name="error_shelly_cloud_url_invalid">URL-osoitteen on oltava kelvollinen https://*.shelly.cloud</string>
     <string name="error_shelly_cloud_auth">Shelly Cloud -todennus epäonnistui. Tarkista palvelimen URL ja avain.</string>
+
+    <string name="settings_billing_resolution">Mittarin mittausjakso</string>
+    <string name="settings_resolution_15m">15 minuuttia</string>
+    <string name="settings_resolution_1h">1 tunti (tuntimittari)</string>
 </resources>

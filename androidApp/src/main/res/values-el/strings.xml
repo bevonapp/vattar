@@ -98,4 +98,8 @@
     <string name="action_clear">Εκκαθάριση</string>
     <string name="error_shelly_cloud_url_invalid">Πρέπει να είναι έγκυρο URL https://*.shelly.cloud</string>
     <string name="error_shelly_cloud_auth">Η ταυτοποίηση Shelly Cloud απέτυχε. Ελέγξτε το URL διακομιστή και το κλειδί.</string>
+
+    <string name="settings_billing_resolution">Διάστημα μέτρησης μετρητή</string>
+    <string name="settings_resolution_15m">15 λεπτά</string>
+    <string name="settings_resolution_1h">1 ώρα (ωριαίος μετρητής)</string>
 </resources>
