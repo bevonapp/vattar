@@ -109,6 +109,15 @@ class ShellyPro3EmAdapter(
         onProgress?.invoke(0f)
 
         val baseUrl = buildBaseUrl(meter.host, meter.port)
+
+        // Fast path: Shelly Pro 3EM bulk CSV endpoint (/emdata/0/data.csv) streams multi-day
+        // chunks in ~10x fewer HTTP roundtrips than 60-record JSON-RPC pages.
+        val csvResult = tryFetchViaCsv(baseUrl, fromEpochSeconds, toEpochSeconds, bucketSeconds, onProgress)
+        if (csvResult != null) {
+            onProgress?.invoke(1f)
+            return csvResult
+        }
+
         val buckets = LinkedHashMap<Long, Double>()
 
         var cursorTs = fromEpochSeconds
@@ -181,6 +190,101 @@ class ShellyPro3EmAdapter(
                     activeEnergyWh = wh
                 )
             }
+    }
+
+    /**
+     * Fetches historical consumption via Shelly Gen2/Gen3 bulk CSV endpoint in 3-day chunks.
+     * Returns null if the device does not support `/emdata/0/data.csv` so caller falls back to RPC.
+     */
+    private suspend fun tryFetchViaCsv(
+        baseUrl: String,
+        fromEpochSeconds: Long,
+        toEpochSeconds: Long,
+        bucketSeconds: Int,
+        onProgress: ((Float) -> Unit)?
+    ): List<EnergyInterval>? {
+        val buckets = LinkedHashMap<Long, Double>()
+        val seenRecordTs = HashSet<Long>()
+        val totalSpan = (toEpochSeconds - fromEpochSeconds).coerceAtLeast(1L).toDouble()
+
+        var chunkStart = fromEpochSeconds
+        var chunks = 0
+        while (chunkStart < toEpochSeconds && chunks < MAX_CSV_CHUNKS) {
+            chunks++
+            val chunkEnd = minOf(chunkStart + CSV_CHUNK_SECONDS, toEpochSeconds)
+            val url = "$baseUrl/emdata/0/data.csv?ts=$chunkStart&end_ts=$chunkEnd&add_keys=true"
+            val response = try {
+                httpClient.get(url)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                return null
+            }
+            if (!response.status.isSuccess()) return null
+
+            val body = try {
+                readBoundedBody(response.bodyAsText())
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                return null
+            }
+
+            val lines = body.lineSequence().map { it.trim() }.filter { it.isNotEmpty() }.toList()
+            if (lines.isNotEmpty()) {
+                val header = lines.first().split(',').map { it.trim() }
+                val tsIdx = header.indexOfFirst {
+                    it.equals("timestamp", ignoreCase = true) || it.equals("ts", ignoreCase = true)
+                }
+                val keyIndices = resolveEnergyKeyIndices(header)
+                val hasValidHeader = tsIdx >= 0 && (keyIndices.totalIndex != null || keyIndices.phaseIndices.isNotEmpty())
+                if (!hasValidHeader) {
+                    // Empty range may return just a blank/minimal body; if unexpected text, fall back to RPC
+                    if (lines.size > 1) return null
+                } else {
+                    for (i in 1 until lines.size) {
+                        val cols = lines[i].split(',')
+                        val recordTs = cols.getOrNull(tsIdx)?.trim()?.toLongOrNull() ?: continue
+                        if (recordTs in fromEpochSeconds until toEpochSeconds && seenRecordTs.add(recordTs)) {
+                            val energyWh = extractCsvActiveEnergyWh(cols, keyIndices)
+                            if (energyWh != null && energyWh.isFinite() && energyWh >= 0.0) {
+                                val bucketStart = (recordTs / bucketSeconds) * bucketSeconds
+                                buckets[bucketStart] = (buckets[bucketStart] ?: 0.0) + energyWh
+                            }
+                        }
+                    }
+                }
+            }
+
+            chunkStart = chunkEnd
+            val fraction = ((chunkStart - fromEpochSeconds).toDouble() / totalSpan).toFloat().coerceIn(0f, 0.99f)
+            onProgress?.invoke(fraction)
+        }
+
+        if (chunkStart < toEpochSeconds) return null
+
+        return buckets.entries
+            .sortedBy { it.key }
+            .map { (startTs, wh) ->
+                EnergyInterval(
+                    startEpochSeconds = startTs,
+                    durationSeconds = bucketSeconds,
+                    activeEnergyWh = wh
+                )
+            }
+    }
+
+    private fun extractCsvActiveEnergyWh(cols: List<String>, keyIndices: EnergyKeyIndices): Double? {
+        keyIndices.totalIndex?.let { idx ->
+            return cols.getOrNull(idx)?.trim()?.toDoubleOrNull()
+        }
+        if (keyIndices.phaseIndices.isNotEmpty()) {
+            val values = keyIndices.phaseIndices.mapNotNull { idx ->
+                cols.getOrNull(idx)?.trim()?.toDoubleOrNull()
+            }
+            return if (values.isNotEmpty()) values.sum() else null
+        }
+        return null
     }
 
     internal fun buildBaseUrl(host: String, port: Int): String {
@@ -285,7 +389,9 @@ class ShellyPro3EmAdapter(
     companion object {
         const val ADAPTER_TYPE = "shelly-pro-3em"
         const val MAX_PAGES = 5_000
-        private const val MAX_RESPONSE_CHARS = 2 * 1024 * 1024
+        private const val CSV_CHUNK_SECONDS = 3L * 86_400L
+        private const val MAX_CSV_CHUNKS = 30
+        private const val MAX_RESPONSE_CHARS = 4 * 1024 * 1024
     }
 }
 

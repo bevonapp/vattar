@@ -129,4 +129,35 @@ class ShellyPro3EmAdapterTest {
         }
         assertEquals("http://[fe80::1]:8080", adapter.buildBaseUrl("fe80::1%wlan0", 8080))
     }
+
+    @Test
+    fun usesBulkCsvEndpointWhenAvailableAndDeduplicatesRows() = runTest {
+        val mockEngine = MockEngine { request ->
+            if (request.url.encodedPath.endsWith("/emdata/0/data.csv")) {
+                respond(
+                    content = """
+                    timestamp,a_total_act_energy,b_total_act_energy,c_total_act_energy
+                    1761955200,10.0,20.0,30.0
+                    1761955200,10.0,20.0,30.0
+                    1761955260,5.0,15.0,20.0
+                    """.trimIndent(),
+                    status = HttpStatusCode.OK,
+                    headers = headersOf(HttpHeaders.ContentType, "text/csv")
+                )
+            } else {
+                respond("{}", HttpStatusCode.NotFound, headersOf(HttpHeaders.ContentType, "application/json"))
+            }
+        }
+
+        val adapter = ShellyPro3EmAdapter(HttpClient(mockEngine))
+        val intervals = adapter.fetchEnergyIntervals(
+            meter = DiscoveredMeter("m1", "Pro3EM", "192.168.1.104"),
+            fromEpochSeconds = 1761955200L,
+            toEpochSeconds = 1761957000L,
+            bucketSeconds = 900
+        )
+        assertEquals(1, intervals.size)
+        // Row 1 (60.0) + Row 2 (40.0), duplicate timestamp ignored -> 100.0 Wh
+        assertEquals(100.0, intervals[0].activeEnergyWh, 0.001)
+    }
 }
