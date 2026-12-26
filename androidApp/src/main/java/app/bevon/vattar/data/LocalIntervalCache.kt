@@ -19,7 +19,7 @@ import java.io.File
 import java.security.MessageDigest
 import java.util.concurrent.ConcurrentHashMap
 
-private const val CACHE_SCHEMA_VERSION = 2
+private const val CACHE_SCHEMA_VERSION = 3
 
 @Serializable
 internal data class MeterCachePayload(

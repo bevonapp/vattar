@@ -195,29 +195,36 @@ class ShellyCloudAdapter(
             return emptyList()
         }
 
-        val totalSpan = (toEpochSeconds - fromEpochSeconds).toDouble()
-        onProgress?.invoke(0f)
-
         val cloudId = extractCloudDeviceId(meter)
         val dedupedByTs = LinkedHashMap<Long, Pair<Int, Double>>() // startEpoch -> (durationSec, wh)
 
-        // Chunk into 5-day windows with ±14h padding (total <= 6.17 days < 7 days) so Shelly Cloud
-        // consistently returns hourly resolution rather than collapsing to daily midnight totals.
-        var chunkStart = fromEpochSeconds
-        var chunks = 0
-        while (chunkStart < toEpochSeconds && chunks < MAX_CHUNKS) {
-            chunks++
-            val chunkEnd = minOf(chunkStart + CHUNK_WINDOW_SECONDS, toEpochSeconds)
-            val queryFrom = formatUtcDateTime(chunkStart - QUERY_PAD_SECONDS)
-            val queryTo = formatUtcDateTime(chunkEnd + QUERY_PAD_SECONDS)
+        // Shelly Cloud's /v2/statistics/power-consumption/em-3p flattens multi-day `date_range=custom`
+        // queries into daily (00:00) totals. Querying one calendar day at a time with `date_range=day`
+        // guarantees hourly (3600s) resolution for accurate day/night grid tariffs and spot prices.
+        val firstDayUtc = ((fromEpochSeconds - DAY_QUERY_PAD_SECONDS) / 86_400L) * 86_400L
+        val lastDayUtc = ((toEpochSeconds + DAY_QUERY_PAD_SECONDS) / 86_400L) * 86_400L
+        val dayStarts = mutableListOf<Long>()
+        var dayCursor = firstDayUtc
+        while (dayCursor <= lastDayUtc && dayStarts.size < MAX_DAY_REQUESTS) {
+            dayStarts += dayCursor
+            dayCursor += 86_400L
+        }
+        if (dayCursor <= lastDayUtc) {
+            throw IllegalStateException(
+                "Shelly Cloud pagination limit ($MAX_DAY_REQUESTS days) reached before end of billing period"
+            )
+        }
 
+        val totalDays = dayStarts.size.coerceAtLeast(1).toDouble()
+        onProgress?.invoke(0f)
+
+        dayStarts.forEachIndexed { index, dayStart ->
             val response = executeRateLimited {
                 httpClient.get("$normalizedBaseUrl/v2/statistics/power-consumption/em-3p") {
                     parameter("id", cloudId)
                     parameter("channel", "0")
-                    parameter("date_range", "custom")
-                    parameter("date_from", queryFrom)
-                    parameter("date_to", queryTo)
+                    parameter("date_range", "day")
+                    parameter("date_from", formatUtcDateTime(dayStart))
                     parameter("auth_key", cleanAuthKey)
                 }
             }
@@ -243,20 +250,17 @@ class ShellyCloudAdapter(
             val stepSeconds = explicitIntervalSec ?: inferStepSeconds(allTimestamps)
 
             for ((ts, wh) in validEntries) {
-                if (ts in fromEpochSeconds until toEpochSeconds && ts !in dedupedByTs) {
-                    dedupedByTs[ts] = stepSeconds to wh
+                if (ts in fromEpochSeconds until toEpochSeconds) {
+                    val existing = dedupedByTs[ts]
+                    // Always prefer higher resolution (smaller stepSeconds, e.g. 3600s over 86400s)
+                    if (existing == null || stepSeconds < existing.first) {
+                        dedupedByTs[ts] = stepSeconds to wh
+                    }
                 }
             }
 
-            chunkStart = chunkEnd
-            val fraction = ((chunkStart - fromEpochSeconds).toDouble() / totalSpan).toFloat().coerceIn(0f, 0.99f)
+            val fraction = ((index + 1).toDouble() / totalDays).toFloat().coerceIn(0f, 0.99f)
             onProgress?.invoke(fraction)
-        }
-
-        if (chunkStart < toEpochSeconds) {
-            throw IllegalStateException(
-                "Shelly Cloud pagination limit ($MAX_CHUNKS chunks) reached before end of billing period"
-            )
         }
 
         onProgress?.invoke(1f)
@@ -626,10 +630,9 @@ class ShellyCloudAdapter(
         const val ADAPTER_TYPE = "shelly-cloud"
         private const val DEFAULT_MIN_REQUEST_INTERVAL_MS = 1_100L
         private const val MAX_RATE_LIMIT_RETRIES = 3
-        // 5-day chunk + ±14h padding = 6.17 days (< 7 days) to preserve hourly resolution
-        private const val CHUNK_WINDOW_SECONDS = 5L * 86_400L
-        private const val QUERY_PAD_SECONDS = 14L * 3_600L
-        private const val MAX_CHUNKS = 24
+        // Pad by ±14h to cover all global UTC offsets when iterating UTC calendar days
+        private const val DAY_QUERY_PAD_SECONDS = 14L * 3_600L
+        private const val MAX_DAY_REQUESTS = 45
         private const val LIVE_CACHE_TTL_SECONDS = 30L
         private const val MAX_RESPONSE_CHARS = 4 * 1024 * 1024
 
