@@ -108,79 +108,69 @@ class ShellyPro3EmAdapter(
             return emptyList()
         }
 
-        var progressOriginTs = fromEpochSeconds
-        onProgress?.invoke(0f)
-
         val baseUrl = buildBaseUrl(meter.host, meter.port)
 
-        // Fast path: Shelly Pro 3EM bulk CSV endpoint (/emdata/0/data.csv) streams multi-day
-        // chunks in ~10x fewer HTTP roundtrips than 60-record JSON-RPC pages.
-        val csvResult = tryFetchViaCsv(baseUrl, fromEpochSeconds, toEpochSeconds, bucketSeconds, onProgress)
-        if (csvResult != null) {
+        // Ask the meter which timestamp ranges actually exist in flash memory (1 tiny RPC call)
+        // so we skip empty days before the meter was installed and avoid wasted requests.
+        val effectiveFrom = resolveEarliestDataTimestamp(baseUrl, fromEpochSeconds, toEpochSeconds)
+        if (effectiveFrom >= toEpochSeconds) {
             onProgress?.invoke(1f)
-            return csvResult
+            return emptyList()
         }
 
+        val totalSpan = (toEpochSeconds - effectiveFrom).coerceAtLeast(1L).toDouble()
         val buckets = LinkedHashMap<Long, Double>()
+        val seenRecordTs = HashSet<Long>()
+        onProgress?.invoke(0f)
 
-        var cursorTs = fromEpochSeconds
-        var maxProcessedTs = Long.MIN_VALUE
-        var pages = 0
-        var truncated = false
+        // Fetch 1 day at a time via fast CSV (/emdata/0/data.csv, ~400 KB/day, ~1-2s on ESP32).
+        // If any single day's CSV fails or is unsupported, fall back to JSON-RPC for THAT day only
+        // so already-fetched days are never discarded and progress never jumps back to 0%.
+        var dayStart = effectiveFrom
+        var csvSupported = true
+        while (dayStart < toEpochSeconds) {
+            val dayEnd = minOf(dayStart + CSV_CHUNK_SECONDS, toEpochSeconds)
+            val daySpan = (dayEnd - dayStart).coerceAtLeast(1L).toDouble()
+            val baseOffset = (dayStart - effectiveFrom).toDouble()
 
-        while (cursorTs < toEpochSeconds) {
-            if (pages >= MAX_PAGES) {
-                truncated = true
-                break
+            val csvOk = if (csvSupported) {
+                tryFetchDayViaCsv(
+                    baseUrl = baseUrl,
+                    dayStart = dayStart,
+                    dayEnd = dayEnd,
+                    fromEpochSeconds = fromEpochSeconds,
+                    toEpochSeconds = toEpochSeconds,
+                    bucketSeconds = bucketSeconds,
+                    buckets = buckets,
+                    seenRecordTs = seenRecordTs
+                )
+            } else {
+                false
             }
-            pages++
-            val url = "$baseUrl/rpc/EMData.GetData?id=0&ts=$cursorTs&end_ts=$toEpochSeconds"
-            val response = httpClient.get(url)
-            if (!response.status.isSuccess()) {
-                throw IllegalStateException("Shelly EMData.GetData failed with HTTP ${response.status.value}")
-            }
 
-            val payload = json.decodeFromString<ShellyEmDataResponse>(response.readBoundedUtf8(MAX_RESPONSE_BYTES, "Shelly"))
-            val keyIndices = resolveEnergyKeyIndices(payload.keys)
-
-            // If the meter only has history starting later than fromEpochSeconds (e.g. newly installed),
-            // anchor the progress bar to the first actual data block so progress moves smoothly 0% -> 100%.
-            if (pages == 1) {
-                val firstDataTs = payload.data.firstOrNull()?.ts
-                if (firstDataTs != null && firstDataTs in fromEpochSeconds until toEpochSeconds) {
-                    progressOriginTs = firstDataTs
+            if (!csvOk) {
+                if (dayStart == effectiveFrom) {
+                    // Device does not support CSV at all — use RPC for remaining days directly
+                    csvSupported = false
+                }
+                fetchRangeViaRpc(
+                    baseUrl = baseUrl,
+                    rangeStart = dayStart,
+                    rangeEnd = dayEnd,
+                    fromEpochSeconds = fromEpochSeconds,
+                    toEpochSeconds = toEpochSeconds,
+                    bucketSeconds = bucketSeconds,
+                    buckets = buckets,
+                    seenRecordTs = seenRecordTs
+                ) { subFrac ->
+                    val overall = ((baseOffset + subFrac * daySpan) / totalSpan).toFloat().coerceIn(0f, 0.99f)
+                    onProgress?.invoke(overall)
                 }
             }
 
-            for (block in payload.data) {
-                val period = block.period.coerceAtLeast(1)
-                block.values.forEachIndexed { idx, row ->
-                    val recordTs = block.ts + idx.toLong() * period
-                    if (recordTs in fromEpochSeconds until toEpochSeconds && recordTs > maxProcessedTs) {
-                        maxProcessedTs = recordTs
-                        val energyWh = extractActiveEnergyWh(row, keyIndices)
-                        if (energyWh != null && energyWh.isFinite() && energyWh >= 0.0) {
-                            val bucketStart = (recordTs / bucketSeconds) * bucketSeconds
-                            buckets[bucketStart] = (buckets[bucketStart] ?: 0.0) + energyWh
-                        }
-                    }
-                }
-            }
-
-            val nextTs = payload.nextRecordTs
-            if (nextTs == null || nextTs <= cursorTs || nextTs >= toEpochSeconds) {
-                break
-            }
-            cursorTs = nextTs
-            val effectiveSpan = (toEpochSeconds - progressOriginTs).coerceAtLeast(1L).toDouble()
-            val fraction = ((cursorTs - progressOriginTs).toDouble() / effectiveSpan).toFloat().coerceIn(0f, 0.99f)
-            onProgress?.invoke(fraction)
-        }
-
-        if (truncated) {
-            throw IllegalStateException(
-                "Shelly EMData pagination limit ($MAX_PAGES pages) reached before end of billing period"
-            )
+            dayStart = dayEnd
+            val overall = ((dayStart - effectiveFrom).toDouble() / totalSpan).toFloat().coerceIn(0f, 0.99f)
+            onProgress?.invoke(overall)
         }
 
         onProgress?.invoke(1f)
@@ -196,85 +186,153 @@ class ShellyPro3EmAdapter(
     }
 
     /**
-     * Fetches historical consumption via Shelly Gen2/Gen3 bulk CSV endpoint in 3-day chunks.
-     * Returns null if the device does not support `/emdata/0/data.csv` so caller falls back to RPC.
+     * Queries `EMData.GetRecords` to find the earliest stored timestamp >= [fromEpochSeconds].
+     * Falls back silently to [fromEpochSeconds] if unsupported.
      */
-    private suspend fun tryFetchViaCsv(
+    private suspend fun resolveEarliestDataTimestamp(
         baseUrl: String,
+        fromEpochSeconds: Long,
+        toEpochSeconds: Long
+    ): Long {
+        return try {
+            val resp = httpClient.get("$baseUrl/rpc/EMData.GetRecords?id=0")
+            if (!resp.status.isSuccess()) return fromEpochSeconds
+            val payload = json.decodeFromString<ShellyEmRecordsResponse>(
+                resp.readBoundedUtf8(MAX_RESPONSE_BYTES, "Shelly")
+            )
+            if (payload.dataBlocks.isEmpty()) return fromEpochSeconds
+            val overlappingStarts = payload.dataBlocks.mapNotNull { block ->
+                val blockEnd = block.ts + block.records.toLong() * block.period.coerceAtLeast(1)
+                if (blockEnd <= fromEpochSeconds || block.ts >= toEpochSeconds) {
+                    null
+                } else {
+                    maxOf(block.ts, fromEpochSeconds)
+                }
+            }
+            overlappingStarts.minOrNull() ?: toEpochSeconds
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            fromEpochSeconds
+        }
+    }
+
+    /**
+     * Fetches a single 1-day range via `/emdata/0/data.csv`. Returns true on success, false to trigger RPC fallback.
+     */
+    private suspend fun tryFetchDayViaCsv(
+        baseUrl: String,
+        dayStart: Long,
+        dayEnd: Long,
         fromEpochSeconds: Long,
         toEpochSeconds: Long,
         bucketSeconds: Int,
-        onProgress: ((Float) -> Unit)?
-    ): List<EnergyInterval>? {
-        val buckets = LinkedHashMap<Long, Double>()
-        val seenRecordTs = HashSet<Long>()
-        val totalSpan = (toEpochSeconds - fromEpochSeconds).coerceAtLeast(1L).toDouble()
+        buckets: LinkedHashMap<Long, Double>,
+        seenRecordTs: HashSet<Long>
+    ): Boolean {
+        val url = "$baseUrl/emdata/0/data.csv?ts=$dayStart&end_ts=$dayEnd&add_keys=true"
+        val response = try {
+            httpClient.get(url)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            return false
+        }
+        if (!response.status.isSuccess()) return false
 
-        var chunkStart = fromEpochSeconds
-        var chunks = 0
-        while (chunkStart < toEpochSeconds && chunks < MAX_CSV_CHUNKS) {
-            chunks++
-            val chunkEnd = minOf(chunkStart + CSV_CHUNK_SECONDS, toEpochSeconds)
-            val url = "$baseUrl/emdata/0/data.csv?ts=$chunkStart&end_ts=$chunkEnd&add_keys=true"
-            val response = try {
-                httpClient.get(url)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Exception) {
-                return null
-            }
-            if (!response.status.isSuccess()) return null
+        val body = try {
+            response.readBoundedUtf8(MAX_RESPONSE_BYTES, "Shelly CSV")
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            return false
+        }
 
-            val body = try {
-                response.readBoundedUtf8(MAX_RESPONSE_BYTES, "Shelly CSV")
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Exception) {
-                return null
-            }
+        val lines = body.lineSequence().map { it.trim() }.filter { it.isNotEmpty() }.toList()
+        if (lines.isEmpty()) return true
 
-            val lines = body.lineSequence().map { it.trim() }.filter { it.isNotEmpty() }.toList()
-            if (lines.isNotEmpty()) {
-                val header = lines.first().trimStart('\uFEFF').split(',').map { it.trim() }
-                val tsIdx = header.indexOfFirst {
-                    it.equals("timestamp", ignoreCase = true) || it.equals("ts", ignoreCase = true)
+        val header = lines.first().trimStart('\uFEFF').split(',').map { it.trim() }
+        val tsIdx = header.indexOfFirst {
+            it.equals("timestamp", ignoreCase = true) || it.equals("ts", ignoreCase = true)
+        }
+        val keyIndices = resolveEnergyKeyIndices(header)
+        val hasValidHeader = tsIdx >= 0 && (keyIndices.totalIndex != null || keyIndices.phaseIndices.isNotEmpty())
+        if (!hasValidHeader) {
+            return lines.size <= 1
+        }
+
+        for (i in 1 until lines.size) {
+            val cols = lines[i].split(',')
+            val recordTs = cols.getOrNull(tsIdx)?.trim()?.toLongOrNull() ?: continue
+            if (recordTs in fromEpochSeconds until toEpochSeconds && seenRecordTs.add(recordTs)) {
+                val energyWh = extractCsvActiveEnergyWh(cols, keyIndices)
+                if (energyWh != null && energyWh.isFinite() && energyWh >= 0.0) {
+                    val bucketStart = (recordTs / bucketSeconds) * bucketSeconds
+                    buckets[bucketStart] = (buckets[bucketStart] ?: 0.0) + energyWh
                 }
-                val keyIndices = resolveEnergyKeyIndices(header)
-                val hasValidHeader = tsIdx >= 0 && (keyIndices.totalIndex != null || keyIndices.phaseIndices.isNotEmpty())
-                if (!hasValidHeader) {
-                    // Empty range may return just a blank/minimal body; if unexpected text, fall back to RPC
-                    if (lines.size > 1) return null
-                } else {
-                    for (i in 1 until lines.size) {
-                        val cols = lines[i].split(',')
-                        val recordTs = cols.getOrNull(tsIdx)?.trim()?.toLongOrNull() ?: continue
-                        if (recordTs in fromEpochSeconds until toEpochSeconds && seenRecordTs.add(recordTs)) {
-                            val energyWh = extractCsvActiveEnergyWh(cols, keyIndices)
-                            if (energyWh != null && energyWh.isFinite() && energyWh >= 0.0) {
-                                val bucketStart = (recordTs / bucketSeconds) * bucketSeconds
-                                buckets[bucketStart] = (buckets[bucketStart] ?: 0.0) + energyWh
-                            }
+            }
+        }
+        return true
+    }
+
+    private suspend fun fetchRangeViaRpc(
+        baseUrl: String,
+        rangeStart: Long,
+        rangeEnd: Long,
+        fromEpochSeconds: Long,
+        toEpochSeconds: Long,
+        bucketSeconds: Int,
+        buckets: LinkedHashMap<Long, Double>,
+        seenRecordTs: HashSet<Long>,
+        onSubProgress: (Float) -> Unit
+    ) {
+        val span = (rangeEnd - rangeStart).coerceAtLeast(1L).toDouble()
+        var cursorTs = rangeStart
+        var pages = 0
+        var truncated = false
+
+        while (cursorTs < rangeEnd) {
+            if (pages >= MAX_PAGES) {
+                truncated = true
+                break
+            }
+            pages++
+            val url = "$baseUrl/rpc/EMData.GetData?id=0&ts=$cursorTs&end_ts=$rangeEnd"
+            val response = httpClient.get(url)
+            if (!response.status.isSuccess()) {
+                throw IllegalStateException("Shelly EMData.GetData failed with HTTP ${response.status.value}")
+            }
+
+            val payload = json.decodeFromString<ShellyEmDataResponse>(response.readBoundedUtf8(MAX_RESPONSE_BYTES, "Shelly"))
+            val keyIndices = resolveEnergyKeyIndices(payload.keys)
+
+            for (block in payload.data) {
+                val period = block.period.coerceAtLeast(1)
+                block.values.forEachIndexed { idx, row ->
+                    val recordTs = block.ts + idx.toLong() * period
+                    if (recordTs in fromEpochSeconds until toEpochSeconds && seenRecordTs.add(recordTs)) {
+                        val energyWh = extractActiveEnergyWh(row, keyIndices)
+                        if (energyWh != null && energyWh.isFinite() && energyWh >= 0.0) {
+                            val bucketStart = (recordTs / bucketSeconds) * bucketSeconds
+                            buckets[bucketStart] = (buckets[bucketStart] ?: 0.0) + energyWh
                         }
                     }
                 }
             }
 
-            chunkStart = chunkEnd
-            val fraction = ((chunkStart - fromEpochSeconds).toDouble() / totalSpan).toFloat().coerceIn(0f, 0.99f)
-            onProgress?.invoke(fraction)
+            val nextTs = payload.nextRecordTs
+            if (nextTs == null || nextTs <= cursorTs || nextTs >= rangeEnd) {
+                break
+            }
+            cursorTs = nextTs
+            onSubProgress(((cursorTs - rangeStart).toDouble() / span).toFloat().coerceIn(0f, 0.99f))
         }
 
-        if (chunkStart < toEpochSeconds) return null
-
-        return buckets.entries
-            .sortedBy { it.key }
-            .map { (startTs, wh) ->
-                EnergyInterval(
-                    startEpochSeconds = startTs,
-                    durationSeconds = bucketSeconds,
-                    activeEnergyWh = wh
-                )
-            }
+        if (truncated) {
+            throw IllegalStateException(
+                "Shelly EMData pagination limit ($MAX_PAGES pages) reached before end of billing period"
+            )
+        }
     }
 
     private fun extractCsvActiveEnergyWh(cols: List<String>, keyIndices: EnergyKeyIndices): Double? {
@@ -385,11 +443,22 @@ class ShellyPro3EmAdapter(
     companion object {
         const val ADAPTER_TYPE = "shelly-pro-3em"
         const val MAX_PAGES = 5_000
-        private const val CSV_CHUNK_SECONDS = 3L * 86_400L
-        private const val MAX_CSV_CHUNKS = 30
+        private const val CSV_CHUNK_SECONDS = 86_400L
         private const val MAX_RESPONSE_BYTES = 4L * 1024 * 1024
     }
 }
+
+@Serializable
+internal data class ShellyEmRecordsResponse(
+    @SerialName("data_blocks") val dataBlocks: List<ShellyEmRecordBlock> = emptyList()
+)
+
+@Serializable
+internal data class ShellyEmRecordBlock(
+    val ts: Long,
+    val period: Int = 60,
+    val records: Int = 0
+)
 
 @Serializable
 internal data class ShellyDeviceInfo(

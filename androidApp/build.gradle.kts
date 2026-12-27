@@ -13,7 +13,7 @@ android {
         applicationId = "app.bevon.vattar"
         minSdk = 26
         targetSdk = 36
-        versionCode = 17
+        versionCode = 18
         versionName = "0.5.0"
         resourceConfigurations += listOf(
             "en", "bg", "cs", "da", "de", "el", "es", "et", "fi", "fr",

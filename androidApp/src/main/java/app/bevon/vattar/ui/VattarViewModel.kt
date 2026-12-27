@@ -106,9 +106,9 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
             }
         }
         install(HttpTimeout) {
-            requestTimeoutMillis = 20_000
+            requestTimeoutMillis = 45_000
             connectTimeoutMillis = 5_000
-            socketTimeoutMillis = 20_000
+            socketTimeoutMillis = 30_000
         }
     }
 
