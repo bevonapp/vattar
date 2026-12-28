@@ -17,6 +17,10 @@ Native SwiftUI iOS app sharing the Kotlin Multiplatform `:core` module (`VattarC
    ```
 2. Open `iosApp/Vattar.xcodeproj` in Xcode, select your Team under **Signing & Capabilities**, and press **Run** (Xcode automatically compiles `:core:embedAndSignAppleFrameworkForXcode` during the pre-build phase).
 
+## Xcode Cloud & App Store Connect
+
+See [docs/IOS_XCODE_CLOUD.md](../docs/IOS_XCODE_CLOUD.md) for the pre-configured `ci_scripts/ci_post_clone.sh`, automatic TestFlight notes, and workflow setup for automatic TestFlight & App Store Connect pushes.
+
 ## Local-Only & Privacy
 
 - Zero analytics, zero telemetry, zero iCloud sync of settings or cached data.

@@ -1,0 +1,7 @@
+Vattar for iOS — Initial TestFlight & App Store build:
+- Zero-config local Wi-Fi meter discovery (Shelly Pro 3EM via Bonjour/mDNS & manual IP)
+- Optional Shelly Cloud remote access (device-only Keychain storage)
+- Month-to-date live dashboard with spot prices (Energy-Charts.info) and 38 European bidding zones
+- Time-of-use grid tariffs, public holidays, VAT, and per-meter custom pricing overrides
+- One-tap multi-page A4 PDF monthly invoice preview and native iOS Share Sheet export
+- Localized in 24 European languages

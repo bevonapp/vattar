@@ -24,7 +24,7 @@ permissions:
 
 jobs:
   build-and-test-ios:
-    name: Core iOS Tests & SwiftUI Simulator Build
+    name: Core iOS Tests, Simulator Debug & Device Release Build
     runs-on: macos-15
 
     steps:
@@ -40,6 +40,11 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      - name: Verify Xcode Cloud post-clone script
+        run: |
+          test -x iosApp/ci_scripts/ci_post_clone.sh
+          sh -n iosApp/ci_scripts/ci_post_clone.sh
+
       - name: Run KMP core iOS Simulator unit tests
         run: ./gradlew :core:iosSimulatorArm64Test
 
@@ -50,7 +55,7 @@ jobs:
         working-directory: iosApp
         run: xcodegen generate
 
-      - name: Build iOS app for Simulator
+      - name: Build iOS app for Simulator (Debug)
         run: |
           set +e
           xcodebuild \
@@ -61,19 +66,37 @@ jobs:
             ARCHS=arm64 \
             ONLY_ACTIVE_ARCH=YES \
             CODE_SIGNING_ALLOWED=NO \
-            build 2>&1 | tee xcodebuild.log
+            build 2>&1 | tee xcodebuild-sim.log
           STATUS=${PIPESTATUS[0]}
           if [ "$STATUS" -ne 0 ]; then
-            grep -E "error:|fatal error:|Undefined symbols|ld: |No such module|failed with exit code" xcodebuild.log | head -n 40 | while IFS= read -r line; do
+            grep -E "error:|fatal error:|Undefined symbols|ld: |No such module|failed with exit code" xcodebuild-sim.log | head -n 40 | while IFS= read -r line; do
               echo "::error::$line"
             done
             exit "$STATUS"
           fi
 
-      - name: Upload xcodebuild log on failure
+      - name: Build iOS app for Device (Release / Xcode Cloud parity)
+        run: |
+          set +e
+          xcodebuild \
+            -project iosApp/Vattar.xcodeproj \
+            -scheme Vattar \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            CODE_SIGNING_ALLOWED=NO \
+            build 2>&1 | tee xcodebuild-release.log
+          STATUS=${PIPESTATUS[0]}
+          if [ "$STATUS" -ne 0 ]; then
+            grep -E "error:|fatal error:|Undefined symbols|ld: |No such module|failed with exit code" xcodebuild-release.log | head -n 40 | while IFS= read -r line; do
+              echo "::error::$line"
+            done
+            exit "$STATUS"
+          fi
+
+      - name: Upload xcodebuild logs on failure
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: ios-xcodebuild-log
-          path: xcodebuild.log
+          name: ios-xcodebuild-logs
+          path: xcodebuild-*.log
           retention-days: 7

@@ -35,7 +35,10 @@ settings:
     SWIFT_VERSION: "5.9"
     MARKETING_VERSION: "0.5.0"
     CURRENT_PROJECT_VERSION: "19"
+    CODE_SIGN_STYLE: Automatic
     ENABLE_USER_SCRIPT_SANDBOXING: "NO"
+    SUPPORTS_MACCATALYST: "NO"
+    SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: "YES"
 
 targets:
   Vattar:
@@ -85,5 +88,38 @@ targets:
         basedOnDependencyAnalysis: false
         script: |
           set -euo pipefail
+          export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+          if [ -z "${JAVA_HOME:-}" ] || [ ! -x "${JAVA_HOME}/bin/java" ]; then
+            for candidate in \
+              "/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home" \
+              "/usr/local/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home" \
+              "/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home" \
+              "/usr/local/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home"; do
+              if [ -x "$candidate/bin/java" ]; then
+                export JAVA_HOME="$candidate"
+                break
+              fi
+            done
+          fi
+          if [ -z "${JAVA_HOME:-}" ] && [ -x /usr/libexec/java_home ]; then
+            export JAVA_HOME="$(/usr/libexec/java_home -v 17 2>/dev/null || /usr/libexec/java_home 2>/dev/null || true)"
+          fi
+          if [ -n "${JAVA_HOME:-}" ]; then
+            export PATH="${JAVA_HOME}/bin:$PATH"
+          fi
           cd "$SRCROOT/.."
           ./gradlew :core:embedAndSignAppleFrameworkForXcode
+
+schemes:
+  Vattar:
+    build:
+      targets:
+        Vattar: all
+    run:
+      config: Debug
+    profile:
+      config: Release
+    analyze:
+      config: Debug
+    archive:
+      config: Release

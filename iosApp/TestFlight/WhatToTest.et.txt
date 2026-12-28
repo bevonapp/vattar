@@ -1,0 +1,7 @@
+Vattar iOS-ile — esmane TestFlight ja App Store versioon:
+- Automaatne arvestite leidmine koduses Wi-Fi võrgus (Shelly Pro 3EM, Bonjour/mDNS ja käsitsi IP)
+- Valikuline Shelly Cloud kaugjuurdepääs (võti salvestatakse ainult seadme Keychaini)
+- Jooksva kuu reaalajas kulu ja tarbimine börsihindadega (38 Euroopa pakkumispiirkonda)
+- Päeva/öö/pühade võrgutariifid, käibemaks ja arvestipõhised eritariifid
+- Ühe vajutusega eelmise kuu A4 PDF-arve eelvaade ja jagamine
+- 24 Euroopa keelt (sh eesti keel)
