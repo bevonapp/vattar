@@ -52,7 +52,7 @@ jobs:
 
       - name: Build iOS app for Simulator
         run: |
-          set -o pipefail
+          set +e
           xcodebuild \
             -project iosApp/Vattar.xcodeproj \
             -scheme Vattar \
@@ -61,7 +61,14 @@ jobs:
             ARCHS=arm64 \
             ONLY_ACTIVE_ARCH=YES \
             CODE_SIGNING_ALLOWED=NO \
-            build | tee xcodebuild.log
+            build 2>&1 | tee xcodebuild.log
+          STATUS=${PIPESTATUS[0]}
+          if [ "$STATUS" -ne 0 ]; then
+            grep -E "error:|fatal error:|Undefined symbols|ld: |No such module|failed with exit code" xcodebuild.log | head -n 40 | while IFS= read -r line; do
+              echo "::error::$line"
+            done
+            exit "$STATUS"
+          fi
 
       - name: Upload xcodebuild log on failure
         if: failure()
