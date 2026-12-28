@@ -361,11 +361,21 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
                 val needsSpot = perMeterConfigs.values.any { it.energyPricingMode == EnergyPricingMode.SPOT }
                 val perMeterProgress = ConcurrentHashMap<String, Float>()
                 val meterCount = metersToBill.size.coerceAtLeast(1)
+                val meterWeight = if (needsSpot) 0.80f else 1.0f
+                val spotWeight = if (needsSpot) 0.20f else 0.0f
+                var spotDone = !needsSpot
+
+                fun publishPreviewProgress() {
+                    val mAvg = (perMeterProgress.values.sum() / meterCount).coerceIn(0f, 1f)
+                    val sFrac = if (spotDone) 1f else 0f
+                    val total = (mAvg * meterWeight + sFrac * spotWeight).coerceIn(0f, 0.99f)
+                    _uiState.update { it.copy(previewProgress = total) }
+                }
 
                 val (seriesList, spotPrices) = coroutineScope {
                     val spotDeferred = async {
                         if (needsSpot) {
-                            intervalCache.getOrFetchSpotPrices(
+                            val res = intervalCache.getOrFetchSpotPrices(
                                 biddingZone = zoneInfo.code,
                                 fromEpochSeconds = period.startEpochSeconds,
                                 toEpochSeconds = period.endEpochSeconds
@@ -376,6 +386,9 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
                                     toEpochSeconds = missTo
                                 )
                             }
+                            spotDone = true
+                            publishPreviewProgress()
+                            res
                         } else {
                             emptyList()
                         }
@@ -391,8 +404,7 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
                                 bucketSeconds = settings.billingBucketSeconds,
                                 onProgress = { p ->
                                     perMeterProgress[meter.id] = p
-                                    val avg = perMeterProgress.values.sum() / meterCount
-                                    _uiState.update { it.copy(previewProgress = avg.coerceIn(0f, 1f)) }
+                                    publishPreviewProgress()
                                 }
                             ) { missFrom, missTo, subProgress ->
                                 adapter.fetchEnergyIntervals(
@@ -579,11 +591,21 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
             val needsSpot = perMeterConfigs.values.any { it.energyPricingMode == EnergyPricingMode.SPOT }
             val perMeterProgress = ConcurrentHashMap<String, Float>()
             val meterCount = meterPairs.size.coerceAtLeast(1)
+            val meterWeight = if (needsSpot) 0.80f else 1.0f
+            val spotWeight = if (needsSpot) 0.20f else 0.0f
+            var spotDone = !needsSpot
+
+            fun publishLoadingProgress() {
+                val mAvg = (perMeterProgress.values.sum() / meterCount).coerceIn(0f, 1f)
+                val sFrac = if (spotDone) 1f else 0f
+                val total = (mAvg * meterWeight + sFrac * spotWeight).coerceIn(0f, 0.99f)
+                _uiState.update { it.copy(loadingProgress = total) }
+            }
 
             val (spotPrices, perMeterData) = coroutineScope {
                 val spotDeferred = async {
                     if (needsSpot) {
-                        intervalCache.getOrFetchSpotPrices(
+                        val res = intervalCache.getOrFetchSpotPrices(
                             biddingZone = zoneInfo.code,
                             fromEpochSeconds = period.startEpochSeconds,
                             toEpochSeconds = period.endEpochSeconds
@@ -594,6 +616,9 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
                                 toEpochSeconds = missTo
                             )
                         }
+                        spotDone = true
+                        publishLoadingProgress()
+                        res
                     } else {
                         emptyList()
                     }
@@ -618,8 +643,7 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
                                 bucketSeconds = settings.billingBucketSeconds,
                                 onProgress = { p ->
                                     perMeterProgress[meter.id] = p
-                                    val avg = perMeterProgress.values.sum() / meterCount
-                                    _uiState.update { it.copy(loadingProgress = avg.coerceIn(0f, 1f)) }
+                                    publishLoadingProgress()
                                 }
                             ) { missFrom, missTo, subProgress ->
                                 adapter.fetchEnergyIntervals(

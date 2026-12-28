@@ -183,22 +183,18 @@ class LocalIntervalCache(private val context: Context) {
         val fileKey = "spot_$cleanZone"
         val file = File(cacheRoot, "$fileKey.json")
         val nowSec = Clock.System.now().epochSeconds
-        val safeCacheCeiling = ((nowSec - FINALIZATION_BUFFER_SECONDS) / 3600L) * 3600L
         val pruneBefore = ((nowSec - RETENTION_SECONDS) / 3600L) * 3600L
 
         val existing = lockFor(fileKey).withLock {
             readSpotCache(file)
         }
 
-        val validCovered = existing.coveredRanges.mapNotNull { r ->
-            val cappedEnd = minOf(r.endEpochSeconds, safeCacheCeiling)
-            if (cappedEnd > r.startEpochSeconds) CachedTimeRange(r.startEpochSeconds, cappedEnd) else null
-        }
-
+        // Day-ahead spot prices are immutable once published (including the rest of today),
+        // so all returned spot price spans can be trusted without a trailing live buffer.
         val missingRanges = IntervalRangePlanner.computeMissingRanges(
             fromEpochSeconds = fromEpochSeconds,
             toEpochSeconds = toEpochSeconds,
-            coveredRanges = validCovered
+            coveredRanges = existing.coveredRanges
         )
 
         if (missingRanges.isEmpty()) {
@@ -223,14 +219,12 @@ class LocalIntervalCache(private val context: Context) {
                     if (pt.startEpochSeconds <= spanEnd) {
                         spanEnd = maxOf(spanEnd, pt.startEpochSeconds + pt.durationSeconds.toLong())
                     } else {
-                        val cappedEnd = (minOf(miss.endEpochSeconds, spanEnd, safeCacheCeiling) / 3600L) * 3600L
-                        if (cappedEnd > spanStart) newlyCovered += CachedTimeRange(spanStart, cappedEnd)
+                        if (spanEnd > spanStart) newlyCovered += CachedTimeRange(spanStart, spanEnd)
                         spanStart = pt.startEpochSeconds
                         spanEnd = pt.startEpochSeconds + pt.durationSeconds.toLong()
                     }
                 }
-                val cappedEnd = (minOf(miss.endEpochSeconds, spanEnd, safeCacheCeiling) / 3600L) * 3600L
-                if (cappedEnd > spanStart) newlyCovered += CachedTimeRange(spanStart, cappedEnd)
+                if (spanEnd > spanStart) newlyCovered += CachedTimeRange(spanStart, spanEnd)
             }
         }
 
