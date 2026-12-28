@@ -242,13 +242,11 @@ final class SettingsStore {
         defaults.set(max(1, min(90, settings.headerInfo.paymentTermsDays)), forKey: Keys.paymentTerms)
 
         let cleanUrl = String(settings.shellyCloudServerUrl.trimmingCharacters(in: .whitespacesAndNewlines).prefix(128))
-        let cleanKey = String(
-            settings.shellyCloudAuthKey
-                .trimmingCharacters(in: .whitespacesAndNewlines)
-                .unicodeScalars
-                .filter { !CharacterSet.whitespacesAndNewlines.contains($0) && !CharacterSet.controlCharacters.contains($0) }
-                .prefix(512)
-        )
+        let filteredKeyScalars = settings.shellyCloudAuthKey
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .unicodeScalars
+            .filter { !CharacterSet.whitespacesAndNewlines.contains($0) && !CharacterSet.controlCharacters.contains($0) }
+        let cleanKey = String(String(String.UnicodeScalarView(filteredKeyScalars)).prefix(512))
         if cleanUrl.isEmpty && cleanKey.isEmpty {
             defaults.removeObject(forKey: Keys.shellyCloudUrl)
             KeychainStore.deleteShellyCloudAuthKey()

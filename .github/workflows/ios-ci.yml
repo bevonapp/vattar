@@ -52,10 +52,21 @@ jobs:
 
       - name: Build iOS app for Simulator
         run: |
+          set -o pipefail
           xcodebuild \
             -project iosApp/Vattar.xcodeproj \
             -scheme Vattar \
             -configuration Debug \
             -destination 'generic/platform=iOS Simulator' \
+            ARCHS=arm64 \
+            ONLY_ACTIVE_ARCH=YES \
             CODE_SIGNING_ALLOWED=NO \
-            build
+            build | tee xcodebuild.log
+
+      - name: Upload xcodebuild log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-xcodebuild-log
+          path: xcodebuild.log
+          retention-days: 7

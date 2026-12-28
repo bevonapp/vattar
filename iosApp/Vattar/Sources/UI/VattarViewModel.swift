@@ -369,23 +369,14 @@ final class VattarViewModel: ObservableObject {
                 let needsSpot = perMeterConfigs.values.contains { $0.energyPricingMode == .spot }
                 let tracker = ProgressTracker(meterCount: metersToBill.count, needsSpot: needsSpot)
 
-                async let spotPricesTask: [SpotPricePoint] = {
-                    guard needsSpot else { return [] }
-                    let res = try await self.intervalCache.getOrFetchSpotPrices(
-                        biddingZone: zoneInfo.code,
-                        fromEpochSeconds: period.startEpochSeconds,
-                        toEpochSeconds: period.endEpochSeconds
-                    ) { missFrom, missTo in
-                        try await self.bridge.fetchSpotPrices(
-                            biddingZone: zoneInfo.code,
-                            fromEpochSeconds: missFrom,
-                            toEpochSeconds: missTo
-                        )
-                    }
-                    let progress = tracker.markSpotDone()
-                    await MainActor.run { self.previewProgress = progress }
-                    return res
-                }()
+                async let spotPricesTask = self.fetchSpotPricesIfNeeded(
+                    needsSpot: needsSpot,
+                    biddingZone: zoneInfo.code,
+                    fromEpochSeconds: period.startEpochSeconds,
+                    toEpochSeconds: period.endEpochSeconds,
+                    tracker: tracker,
+                    isPreview: true
+                )
 
                 let seriesList: [MeterReadingSeries] = try await withThrowingTaskGroup(of: (Int, MeterReadingSeries).self) { group in
                     for (idx, meter) in metersToBill.enumerated() {
@@ -513,23 +504,14 @@ final class VattarViewModel: ObservableObject {
             let needsSpot = perMeterConfigs.values.contains { $0.energyPricingMode == .spot }
             let tracker = ProgressTracker(meterCount: meterPairs.count, needsSpot: needsSpot)
 
-            async let spotPricesTask: [SpotPricePoint] = {
-                guard needsSpot else { return [] }
-                let res = try await self.intervalCache.getOrFetchSpotPrices(
-                    biddingZone: zoneInfo.code,
-                    fromEpochSeconds: period.startEpochSeconds,
-                    toEpochSeconds: period.endEpochSeconds
-                ) { missFrom, missTo in
-                    try await self.bridge.fetchSpotPrices(
-                        biddingZone: zoneInfo.code,
-                        fromEpochSeconds: missFrom,
-                        toEpochSeconds: missTo
-                    )
-                }
-                let progress = tracker.markSpotDone()
-                await MainActor.run { self.loadingProgress = progress }
-                return res
-            }()
+            async let spotPricesTask = self.fetchSpotPricesIfNeeded(
+                needsSpot: needsSpot,
+                biddingZone: zoneInfo.code,
+                fromEpochSeconds: period.startEpochSeconds,
+                toEpochSeconds: period.endEpochSeconds,
+                tracker: tracker,
+                isPreview: false
+            )
 
             struct MeterFetchResult {
                 let index: Int
@@ -633,6 +615,35 @@ final class VattarViewModel: ObservableObject {
                 ? L10n.str("error_load_mtd")
                 : error.localizedDescription
         }
+    }
+
+    private func fetchSpotPricesIfNeeded(
+        needsSpot: Bool,
+        biddingZone: String,
+        fromEpochSeconds: Int64,
+        toEpochSeconds: Int64,
+        tracker: ProgressTracker,
+        isPreview: Bool
+    ) async throws -> [SpotPricePoint] {
+        guard needsSpot else { return [] }
+        let res = try await intervalCache.getOrFetchSpotPrices(
+            biddingZone: biddingZone,
+            fromEpochSeconds: fromEpochSeconds,
+            toEpochSeconds: toEpochSeconds
+        ) { missFrom, missTo in
+            try await self.bridge.fetchSpotPrices(
+                biddingZone: biddingZone,
+                fromEpochSeconds: missFrom,
+                toEpochSeconds: missTo
+            )
+        }
+        let progress = tracker.markSpotDone()
+        if isPreview {
+            self.previewProgress = progress
+        } else {
+            self.loadingProgress = progress
+        }
+        return res
     }
 
     private func formatHostPort(_ meter: DiscoveredMeter) -> String {
