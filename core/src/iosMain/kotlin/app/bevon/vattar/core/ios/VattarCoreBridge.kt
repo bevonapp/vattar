@@ -26,13 +26,16 @@ import app.bevon.vattar.core.pricing.SpotPricePoint
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.darwin.Darwin
 import io.ktor.client.plugins.HttpTimeout
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlinx.datetime.Clock
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
+import platform.Foundation.NSURLRequestReloadIgnoringLocalCacheData
 
 /**
  * Swift-friendly input pairing a meter's reading series with its resolved [BillingConfig].
@@ -61,10 +64,18 @@ class VattarCoreBridge {
 
     private val httpClient: HttpClient = HttpClient(Darwin) {
         followRedirects = false
+        engine {
+            configureSession {
+                timeoutIntervalForRequest = 15.0
+                timeoutIntervalForResource = 30.0
+                HTTPShouldUsePipelining = false
+                requestCachePolicy = NSURLRequestReloadIgnoringLocalCacheData
+            }
+        }
         install(HttpTimeout) {
-            requestTimeoutMillis = 45_000
+            requestTimeoutMillis = 30_000
             connectTimeoutMillis = 5_000
-            socketTimeoutMillis = 30_000
+            socketTimeoutMillis = 15_000
         }
     }
 
@@ -79,12 +90,15 @@ class VattarCoreBridge {
     // --- Discovery & Probing ---
 
     suspend fun probeLocalDevice(host: String, port: Int = 80): DiscoveredMeter? =
-        shellyAdapter.probeDevice(host, port)
+        withContext(Dispatchers.Default) {
+            shellyAdapter.probeDevice(host, port)
+        }
 
-    suspend fun discoverCloudDevices(serverUrl: String, authKey: String): List<DiscoveredMeter> {
-        val adapter = getOrCreateCloudAdapter(serverUrl, authKey) ?: return emptyList()
-        return adapter.discoverDevices()
-    }
+    suspend fun discoverCloudDevices(serverUrl: String, authKey: String): List<DiscoveredMeter> =
+        withContext(Dispatchers.Default) {
+            val adapter = getOrCreateCloudAdapter(serverUrl, authKey) ?: return@withContext emptyList()
+            adapter.discoverDevices()
+        }
 
     suspend fun clearCachedCloudAdapter() {
         cloudMutex.withLock {
@@ -99,9 +113,9 @@ class VattarCoreBridge {
         meter: DiscoveredMeter,
         cloudServerUrl: String = "",
         cloudAuthKey: String = ""
-    ): MeterLiveStatus {
+    ): MeterLiveStatus = withContext(Dispatchers.Default) {
         val adapter = resolveAdapter(meter, cloudServerUrl, cloudAuthKey)
-        return adapter.fetchLiveStatus(meter)
+        adapter.fetchLiveStatus(meter)
     }
 
     suspend fun fetchEnergyIntervals(
@@ -112,9 +126,9 @@ class VattarCoreBridge {
         cloudServerUrl: String = "",
         cloudAuthKey: String = "",
         onProgress: ((Float) -> Unit)? = null
-    ): List<EnergyInterval> {
+    ): List<EnergyInterval> = withContext(Dispatchers.Default) {
         val adapter = resolveAdapter(meter, cloudServerUrl, cloudAuthKey)
-        return adapter.fetchEnergyIntervals(
+        adapter.fetchEnergyIntervals(
             meter = meter,
             fromEpochSeconds = fromEpochSeconds,
             toEpochSeconds = toEpochSeconds,
@@ -129,11 +143,13 @@ class VattarCoreBridge {
         biddingZone: String,
         fromEpochSeconds: Long,
         toEpochSeconds: Long
-    ): List<SpotPricePoint> = spotPriceClient.fetchHistoricalPrices(
-        biddingZone = biddingZone,
-        fromEpochSeconds = fromEpochSeconds,
-        toEpochSeconds = toEpochSeconds
-    )
+    ): List<SpotPricePoint> = withContext(Dispatchers.Default) {
+        spotPriceClient.fetchHistoricalPrices(
+            biddingZone = biddingZone,
+            fromEpochSeconds = fromEpochSeconds,
+            toEpochSeconds = toEpochSeconds
+        )
+    }
 
     // --- Billing & Periods ---
 

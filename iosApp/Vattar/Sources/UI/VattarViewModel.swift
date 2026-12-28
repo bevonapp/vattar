@@ -1,6 +1,9 @@
 import Foundation
+import os
 import SwiftUI
 import VattarCore
+
+private let syncLog = Logger(subsystem: "app.bevon.vattar", category: "Sync")
 
 struct MeterCardState: Identifiable {
     let meter: DiscoveredMeter
@@ -524,32 +527,55 @@ final class VattarViewModel: ObservableObject {
             let fetchedResults: [MeterFetchResult] = await withTaskGroup(of: MeterFetchResult.self) { group in
                 for (idx, pair) in meterPairs.enumerated() {
                     let (meter, rawName) = pair
+                    let bridge = self.bridge
+                    let cache = self.intervalCache
+                    let cloudUrl = settings.shellyCloudServerUrl
+                    let cloudKey = settings.shellyCloudAuthKey
+                    let bucketSec = settings.billingBucketSeconds
+                    let startSec = period.startEpochSeconds
+                    let endSec = period.endEpochSeconds
                     group.addTask {
-                        let live: MeterLiveStatus? = try? await self.bridge.fetchLiveStatus(
-                            meter: meter,
-                            cloudServerUrl: settings.shellyCloudServerUrl,
-                            cloudAuthKey: settings.shellyCloudAuthKey
-                        )
-                        let intervals: [EnergyInterval]? = try? await self.intervalCache.getOrFetchMeterIntervals(
-                            meterId: meter.id,
-                            adapterType: meter.adapterType,
-                            fromEpochSeconds: period.startEpochSeconds,
-                            toEpochSeconds: period.endEpochSeconds,
-                            bucketSeconds: settings.billingBucketSeconds,
-                            onProgress: { p in
-                                let overall = tracker.updateMeter(meter.id, value: p)
-                                Task { @MainActor in self.loadingProgress = overall }
-                            }
-                        ) { missFrom, missTo, subProgress in
-                            try await self.bridge.fetchEnergyIntervals(
+                        syncLog.info("Fetching live status for \(meter.model, privacy: .public) (\(meter.adapterType, privacy: .public))")
+                        let live: MeterLiveStatus?
+                        do {
+                            live = try await bridge.fetchLiveStatus(
                                 meter: meter,
-                                fromEpochSeconds: missFrom,
-                                toEpochSeconds: missTo,
-                                bucketSeconds: Int32(settings.billingBucketSeconds),
-                                cloudServerUrl: settings.shellyCloudServerUrl,
-                                cloudAuthKey: settings.shellyCloudAuthKey,
-                                onProgress: { kFloat in subProgress(kFloat.floatValue) }
+                                cloudServerUrl: cloudUrl,
+                                cloudAuthKey: cloudKey
                             )
+                            syncLog.info("Live status OK: \(live?.totalPowerWatts ?? 0, privacy: .public) W")
+                        } catch {
+                            syncLog.warning("Live status failed: \(error.localizedDescription, privacy: .public)")
+                            live = nil
+                        }
+                        let intervals: [EnergyInterval]?
+                        do {
+                            intervals = try await cache.getOrFetchMeterIntervals(
+                                meterId: meter.id,
+                                adapterType: meter.adapterType,
+                                fromEpochSeconds: startSec,
+                                toEpochSeconds: endSec,
+                                bucketSeconds: bucketSec,
+                                onProgress: { p in
+                                    let overall = tracker.updateMeter(meter.id, value: p)
+                                    Task { @MainActor in self.loadingProgress = overall }
+                                }
+                            ) { missFrom, missTo, subProgress in
+                                syncLog.info("Fetching intervals \(missFrom)..\(missTo) (bucket=\(bucketSec)s)")
+                                return try await bridge.fetchEnergyIntervals(
+                                    meter: meter,
+                                    fromEpochSeconds: missFrom,
+                                    toEpochSeconds: missTo,
+                                    bucketSeconds: Int32(bucketSec),
+                                    cloudServerUrl: cloudUrl,
+                                    cloudAuthKey: cloudKey,
+                                    onProgress: { kFloat in subProgress(kFloat.floatValue) }
+                                )
+                            }
+                            syncLog.info("Intervals OK: \(intervals?.count ?? 0) buckets")
+                        } catch {
+                            syncLog.error("Intervals failed: \(error.localizedDescription, privacy: .public)")
+                            intervals = nil
                         }
                         return MeterFetchResult(index: idx, meter: meter, rawName: rawName, live: live, intervals: intervals)
                     }
