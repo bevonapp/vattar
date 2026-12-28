@@ -356,7 +356,17 @@ final class VattarViewModel: ObservableObject {
         previewTask = Task { [weak self] in
             guard let self else { return }
             let currentSettings = self.settingsStore.load()
-            let zoneInfo = self.bridge.findBiddingZone(code: currentSettings.biddingZone)
+            let defaultFixedLabel = L10n.str("default_fixed_fee_label")
+            let perMeterConfigs = Dictionary(uniqueKeysWithValues: metersToBill.map {
+                ($0.id, currentSettings.billingConfig(forMeterId: $0.id, bridge: self.bridge, defaultFixedFeeLabel: defaultFixedLabel))
+            })
+            let primaryZoneCode: String
+            if metersToBill.count == 1, let singleCfg = perMeterConfigs[metersToBill[0].id] {
+                primaryZoneCode = singleCfg.biddingZone
+            } else {
+                primaryZoneCode = currentSettings.biddingZone
+            }
+            let zoneInfo = self.bridge.findBiddingZone(code: primaryZoneCode)
             let period = self.bridge.previousCalendarMonthPeriod(biddingZone: zoneInfo.code)
 
             self.isLoadingPreview = true
@@ -364,17 +374,17 @@ final class VattarViewModel: ObservableObject {
             self.errorMessage = nil
 
             do {
-                let defaultFixedLabel = L10n.str("default_fixed_fee_label")
                 let defaultConfig = currentSettings.toBillingConfig(bridge: self.bridge, defaultFixedFeeLabel: defaultFixedLabel)
-                let perMeterConfigs = Dictionary(uniqueKeysWithValues: metersToBill.map {
-                    ($0.id, currentSettings.billingConfig(forMeterId: $0.id, bridge: self.bridge, defaultFixedFeeLabel: defaultFixedLabel))
-                })
-                let needsSpot = perMeterConfigs.values.contains { $0.energyPricingMode == .spot }
+                let neededZones = Set(
+                    perMeterConfigs.values
+                        .filter { $0.energyPricingMode == .spot }
+                        .map { self.bridge.findBiddingZone(code: $0.biddingZone).code }
+                )
+                let needsSpot = !neededZones.isEmpty
                 let tracker = ProgressTracker(meterCount: metersToBill.count, needsSpot: needsSpot)
 
-                async let spotPricesTask = self.fetchSpotPricesIfNeeded(
-                    needsSpot: needsSpot,
-                    biddingZone: zoneInfo.code,
+                async let spotPricesByZoneTask = self.fetchSpotPricesByZoneIfNeeded(
+                    neededZones: neededZones,
                     fromEpochSeconds: period.startEpochSeconds,
                     toEpochSeconds: period.endEpochSeconds,
                     tracker: tracker,
@@ -413,7 +423,7 @@ final class VattarViewModel: ObservableObject {
                     return indexed.sorted { $0.0 < $1.0 }.map(\.1)
                 }
 
-                let spotPrices = try await spotPricesTask
+                let spotPricesByZone = try await spotPricesByZoneTask
                 if Task.isCancelled { return }
 
                 let billingInputs = seriesList.map { series in
@@ -422,8 +432,9 @@ final class VattarViewModel: ObservableObject {
                 let invoice = self.bridge.calculateInvoice(
                     period: period,
                     inputs: billingInputs,
-                    spotPrices: spotPrices,
-                    defaultConfig: defaultConfig
+                    spotPrices: spotPricesByZone[zoneInfo.code] ?? [],
+                    defaultConfig: defaultConfig,
+                    spotPricesByZone: spotPricesByZone
                 )
 
                 var headerSettings = currentSettings.headerInfo
@@ -504,12 +515,16 @@ final class VattarViewModel: ObservableObject {
             let perMeterConfigs = Dictionary(uniqueKeysWithValues: meterPairs.map { pair in
                 (pair.0.id, settings.billingConfig(forMeterId: pair.0.id, bridge: bridge, defaultFixedFeeLabel: defaultFixedLabel))
             })
-            let needsSpot = perMeterConfigs.values.contains { $0.energyPricingMode == .spot }
+            let neededZones = Set(
+                perMeterConfigs.values
+                    .filter { $0.energyPricingMode == .spot }
+                    .map { bridge.findBiddingZone(code: $0.biddingZone).code }
+            )
+            let needsSpot = !neededZones.isEmpty
             let tracker = ProgressTracker(meterCount: meterPairs.count, needsSpot: needsSpot)
 
-            async let spotPricesTask = self.fetchSpotPricesIfNeeded(
-                needsSpot: needsSpot,
-                biddingZone: zoneInfo.code,
+            async let spotPricesByZoneTask = self.fetchSpotPricesByZoneIfNeeded(
+                neededZones: neededZones,
                 fromEpochSeconds: period.startEpochSeconds,
                 toEpochSeconds: period.endEpochSeconds,
                 tracker: tracker,
@@ -585,7 +600,7 @@ final class VattarViewModel: ObservableObject {
                 return all.sorted { $0.index < $1.index }
             }
 
-            let spotPrices = try await spotPricesTask
+            let spotPricesByZone = try await spotPricesByZoneTask
             if Task.isCancelled { return }
 
             var validInputs: [MeterBillingInput] = []
@@ -595,11 +610,13 @@ final class VattarViewModel: ObservableObject {
                     let cfg = perMeterConfigs[res.meter.id] ?? defaultConfig
                     let input = MeterBillingInput(series: series, config: cfg)
                     validInputs.append(input)
+                    let meterZoneCode = bridge.findBiddingZone(code: cfg.biddingZone).code
                     let summary = bridge.calculateInvoice(
                         period: period,
                         inputs: [input],
-                        spotPrices: spotPrices,
-                        defaultConfig: cfg
+                        spotPrices: spotPricesByZone[meterZoneCode] ?? [],
+                        defaultConfig: cfg,
+                        spotPricesByZone: spotPricesByZone
                     )
                     return MeterCardState(
                         meter: res.meter,
@@ -622,8 +639,9 @@ final class VattarViewModel: ObservableObject {
                 combined = bridge.calculateInvoice(
                     period: period,
                     inputs: validInputs,
-                    spotPrices: spotPrices,
-                    defaultConfig: defaultConfig
+                    spotPrices: spotPricesByZone[zoneInfo.code] ?? [],
+                    defaultConfig: defaultConfig,
+                    spotPricesByZone: spotPricesByZone
                 )
             } else {
                 combined = nil
@@ -643,25 +661,38 @@ final class VattarViewModel: ObservableObject {
         }
     }
 
-    private func fetchSpotPricesIfNeeded(
-        needsSpot: Bool,
-        biddingZone: String,
+    private func fetchSpotPricesByZoneIfNeeded(
+        neededZones: Set<String>,
         fromEpochSeconds: Int64,
         toEpochSeconds: Int64,
         tracker: ProgressTracker,
         isPreview: Bool
-    ) async throws -> [SpotPricePoint] {
-        guard needsSpot else { return [] }
-        let res = try await intervalCache.getOrFetchSpotPrices(
-            biddingZone: biddingZone,
-            fromEpochSeconds: fromEpochSeconds,
-            toEpochSeconds: toEpochSeconds
-        ) { missFrom, missTo in
-            try await self.bridge.fetchSpotPrices(
-                biddingZone: biddingZone,
-                fromEpochSeconds: missFrom,
-                toEpochSeconds: missTo
-            )
+    ) async throws -> [String: [SpotPricePoint]] {
+        guard !neededZones.isEmpty else { return [:] }
+        let cache = self.intervalCache
+        let bridge = self.bridge
+        let result: [String: [SpotPricePoint]] = try await withThrowingTaskGroup(of: (String, [SpotPricePoint]).self) { group in
+            for zCode in neededZones {
+                group.addTask {
+                    let prices = try await cache.getOrFetchSpotPrices(
+                        biddingZone: zCode,
+                        fromEpochSeconds: fromEpochSeconds,
+                        toEpochSeconds: toEpochSeconds
+                    ) { missFrom, missTo in
+                        try await bridge.fetchSpotPrices(
+                            biddingZone: zCode,
+                            fromEpochSeconds: missFrom,
+                            toEpochSeconds: missTo
+                        )
+                    }
+                    return (zCode, prices)
+                }
+            }
+            var map: [String: [SpotPricePoint]] = [:]
+            for try await (zCode, prices) in group {
+                map[zCode] = prices
+            }
+            return map
         }
         let progress = tracker.markSpotDone()
         if isPreview {
@@ -669,7 +700,7 @@ final class VattarViewModel: ObservableObject {
         } else {
             self.loadingProgress = progress
         }
-        return res
+        return result
     }
 
     private func formatHostPort(_ meter: DiscoveredMeter) -> String {

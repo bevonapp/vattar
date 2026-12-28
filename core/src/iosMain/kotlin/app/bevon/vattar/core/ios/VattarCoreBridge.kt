@@ -175,13 +175,15 @@ class VattarCoreBridge {
         period: BillingPeriod,
         inputs: List<MeterBillingInput>,
         spotPrices: List<SpotPricePoint>,
-        defaultConfig: BillingConfig
+        defaultConfig: BillingConfig,
+        spotPricesByZone: Map<String, List<SpotPricePoint>> = emptyMap()
     ): InvoiceSummary = InvoiceCalculator.calculatePerMeter(
         period = period,
         meterConfigs = inputs.map { it.series to it.config },
         spotPrices = spotPrices,
         defaultConfig = defaultConfig,
-        tariffCatalog = tariffCatalog
+        tariffCatalog = tariffCatalog,
+        spotPricesByZone = spotPricesByZone
     )
 
     fun buildBillingConfig(

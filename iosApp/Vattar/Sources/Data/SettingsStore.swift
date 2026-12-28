@@ -2,6 +2,8 @@ import Foundation
 import VattarCore
 
 struct MeterPricingOverride: Codable, Equatable {
+    var biddingZone: String? = nil
+    var tariffPresetId: String? = nil
     var energyPricingModeName: String = EnergyPricingMode.spot.name
     var fixedEnergyFlatCentsPerKwh: Double = 0.0
     var fixedEnergyDayCentsPerKwh: Double = 0.0
@@ -111,12 +113,14 @@ struct AppSettings: Equatable {
         guard let override = pricingOverride(forMeterId: meterId) else {
             return toBillingConfig(bridge: bridge, defaultFixedFeeLabel: defaultFixedFeeLabel)
         }
+        let effectiveZone = (override.biddingZone?.isEmpty == false) ? override.biddingZone! : biddingZone
+        let effectivePresetId = override.useCustomGridFees ? nil : (override.tariffPresetId ?? tariffPresetId)
         return bridge.buildBillingConfig(
-            biddingZone: biddingZone,
-            tariffPresetId: tariffPresetId,
-            useCustomGridFees: override.useCustomGridFees ? true : useCustomGridFees,
-            customDayGridFeeCents: override.useCustomGridFees ? override.customDayGridFeeCents : customDayGridFeeCents,
-            customNightGridFeeCents: override.useCustomGridFees ? override.customNightGridFeeCents : customNightGridFeeCents,
+            biddingZone: effectiveZone,
+            tariffPresetId: effectivePresetId,
+            useCustomGridFees: override.useCustomGridFees,
+            customDayGridFeeCents: override.useCustomGridFees ? override.customDayGridFeeCents : 0.0,
+            customNightGridFeeCents: override.useCustomGridFees ? override.customNightGridFeeCents : 0.0,
             energyPricingMode: override.energyPricingMode,
             fixedEnergyFlatCentsPerKwh: override.fixedEnergyFlatCentsPerKwh,
             fixedEnergyDayCentsPerKwh: override.fixedEnergyDayCentsPerKwh,

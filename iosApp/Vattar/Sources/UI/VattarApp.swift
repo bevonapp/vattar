@@ -135,6 +135,8 @@ private struct RootContentView: View {
                 initialName: viewModel.settings.customName(forMeterId: card.meter.id) ?? card.meter.name,
                 initialRecipient: viewModel.settings.recipient(forMeterId: card.meter.id) ?? "",
                 initialOverride: viewModel.settings.pricingOverride(forMeterId: card.meter.id),
+                defaultSettings: viewModel.settings,
+                bridge: viewModel.bridge,
                 onSave: { newName, newRecipient, override in
                     viewModel.updateMeterMetadata(
                         meterId: card.meter.id,
