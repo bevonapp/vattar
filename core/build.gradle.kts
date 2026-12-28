@@ -7,7 +7,15 @@ kotlin {
     jvmToolchain(17)
     jvm()
 
-    // Future iOS targets: uncomment iosArm64(), iosSimulatorArm64() when adding the iOS app.
+    listOf(
+        iosArm64(),
+        iosSimulatorArm64()
+    ).forEach { iosTarget ->
+        iosTarget.binaries.framework {
+            baseName = "VattarCore"
+            isStatic = true
+        }
+    }
 
     sourceSets {
         val commonMain by getting {
@@ -28,6 +36,18 @@ kotlin {
         val jvmMain by getting {
             dependencies {
             }
+        }
+        val iosMain by creating {
+            dependsOn(commonMain)
+            dependencies {
+                implementation("io.ktor:ktor-client-darwin:3.0.1")
+            }
+        }
+        val iosArm64Main by getting {
+            dependsOn(iosMain)
+        }
+        val iosSimulatorArm64Main by getting {
+            dependsOn(iosMain)
         }
     }
 }

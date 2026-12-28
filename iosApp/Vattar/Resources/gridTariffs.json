@@ -1,0 +1,3345 @@
+{
+  "schemaVersion": "1.1.0",
+  "lastUpdated": "2026-12-04",
+  "description": "Open-source European grid tariffs, seasonal/DST schedules, date-scheduled state levies, and VAT rates (net EUR cents/kWh, excl. VAT).",
+  "adValoremTaxRates": {
+    "ES": 0.05112696,
+    "RS": 0.075
+  },
+  "exciseSchedules": {
+    "EE": [
+      {
+        "effectiveFrom": "2027-01-01",
+        "exciseAndTaxEurPerKwh": 0.01469
+      },
+      {
+        "effectiveFrom": "2026-01-01",
+        "exciseAndTaxEurPerKwh": 0.01808
+      }
+    ],
+    "FI": [
+      {
+        "effectiveFrom": "2026-04-01",
+        "exciseAndTaxEurPerKwh": 0.02325
+      },
+      {
+        "effectiveFrom": "2026-01-01",
+        "exciseAndTaxEurPerKwh": 0.02253
+      }
+    ],
+    "LV": [
+      {
+        "effectiveFrom": "2023-01-01",
+        "exciseAndTaxEurPerKwh": 0
+      }
+    ],
+    "LT": [
+      {
+        "effectiveFrom": "2026-01-01",
+        "exciseAndTaxEurPerKwh": 0
+      }
+    ],
+    "DK1": [
+      {
+        "effectiveFrom": "2026-01-01",
+        "exciseAndTaxEurPerKwh": 0.00107
+      }
+    ],
+    "DK2": [
+      {
+        "effectiveFrom": "2026-01-01",
+        "exciseAndTaxEurPerKwh": 0.00107
+      }
+    ],
+    "SE1": [
+      {
+        "effectiveFrom": "2027-01-01",
+        "exciseAndTaxEurPerKwh": 0.02367
+      },
+      {
+        "effectiveFrom": "2026-01-01",
+        "exciseAndTaxEurPerKwh": 0.0235
+      }
+    ],
+    "SE2": [
+      {
+        "effectiveFrom": "2027-01-01",
+        "exciseAndTaxEurPerKwh": 0.03222
+      },
+      {
+        "effectiveFrom": "2026-01-01",
+        "exciseAndTaxEurPerKwh": 0.03204
+      }
+    ],
+    "SE3": [
+      {
+        "effectiveFrom": "2027-01-01",
+        "exciseAndTaxEurPerKwh": 0.03222
+      },
+      {
+        "effectiveFrom": "2026-01-01",
+        "exciseAndTaxEurPerKwh": 0.03204
+      }
+    ],
+    "SE4": [
+      {
+        "effectiveFrom": "2027-01-01",
+        "exciseAndTaxEurPerKwh": 0.03222
+      },
+      {
+        "effectiveFrom": "2026-01-01",
+        "exciseAndTaxEurPerKwh": 0.03204
+      }
+    ],
+    "NO1": [
+      {
+        "effectiveFrom": "2027-01-01",
+        "exciseAndTaxEurPerKwh": 0.00774
+      },
+      {
+        "effectiveFrom": "2026-01-01",
+        "exciseAndTaxEurPerKwh": 0.00756
+      }
+    ],
+    "NO2": [
+      {
+        "effectiveFrom": "2027-01-01",
+        "exciseAndTaxEurPerKwh": 0.00774
+      },
+      {
+        "effectiveFrom": "2026-01-01",
+        "exciseAndTaxEurPerKwh": 0.00756
+      }
+    ],
+    "NO3": [
+      {
+        "effectiveFrom": "2027-01-01",
+        "exciseAndTaxEurPerKwh": 0.00774
+      },
+      {
+        "effectiveFrom": "2026-01-01",
+        "exciseAndTaxEurPerKwh": 0.00756
+      }
+    ],
+    "NO4": [
+      {
+        "effectiveFrom": "2027-01-01",
+        "exciseAndTaxEurPerKwh": 0.00774
+      },
+      {
+        "effectiveFrom": "2026-01-01",
+        "exciseAndTaxEurPerKwh": 0.00756
+      }
+    ],
+    "NO5": [
+      {
+        "effectiveFrom": "2027-01-01",
+        "exciseAndTaxEurPerKwh": 0.00774
+      },
+      {
+        "effectiveFrom": "2026-01-01",
+        "exciseAndTaxEurPerKwh": 0.00756
+      }
+    ],
+    "DE-LU": [
+      {
+        "effectiveFrom": "2026-01-01",
+        "exciseAndTaxEurPerKwh": 0.04996
+      }
+    ],
+    "AT": [
+      {
+        "effectiveFrom": "2027-01-01",
+        "exciseAndTaxEurPerKwh": 0.015
+      },
+      {
+        "effectiveFrom": "2026-01-01",
+        "exciseAndTaxEurPerKwh": 0.0072
+      }
+    ],
+    "CH": [
+      {
+        "effectiveFrom": "2026-01-01",
+        "exciseAndTaxEurPerKwh": 0.03285
+      }
+    ],
+    "FR": [
+      {
+        "effectiveFrom": "2026-08-01",
+        "exciseAndTaxEurPerKwh": 0.03062
+      },
+      {
+        "effectiveFrom": "2026-02-01",
+        "exciseAndTaxEurPerKwh": 0.03085
+      }
+    ],
+    "NL": [
+      {
+        "effectiveFrom": "2026-01-01",
+        "exciseAndTaxEurPerKwh": 0.09161
+      }
+    ],
+    "BE": [
+      {
+        "effectiveFrom": "2029-01-01",
+        "exciseAndTaxEurPerKwh": 0.0342
+      },
+      {
+        "effectiveFrom": "2028-01-01",
+        "exciseAndTaxEurPerKwh": 0.0362
+      },
+      {
+        "effectiveFrom": "2027-01-01",
+        "exciseAndTaxEurPerKwh": 0.0392
+      },
+      {
+        "effectiveFrom": "2026-11-01",
+        "exciseAndTaxEurPerKwh": 0.0422
+      },
+      {
+        "effectiveFrom": "2026-08-01",
+        "exciseAndTaxEurPerKwh": 0.046
+      },
+      {
+        "effectiveFrom": "2026-01-01",
+        "exciseAndTaxEurPerKwh": 0.04748
+      }
+    ],
+    "GB": [
+      {
+        "effectiveFrom": "2026-01-01",
+        "exciseAndTaxEurPerKwh": 0
+      }
+    ],
+    "IE-SEM": [
+      {
+        "effectiveFrom": "2026-01-01",
+        "exciseAndTaxEurPerKwh": 0
+      }
+    ],
+    "ES": [
+      {
+        "effectiveFrom": "2026-01-01",
+        "exciseAndTaxEurPerKwh": 0
+      }
+    ],
+    "PL": [
+      {
+        "effectiveFrom": "2026-01-01",
+        "exciseAndTaxEurPerKwh": 0.00344
+      }
+    ],
+    "CZ": [
+      {
+        "effectiveFrom": "2027-01-01",
+        "exciseAndTaxEurPerKwh": 0.00614
+      },
+      {
+        "effectiveFrom": "2026-01-01",
+        "exciseAndTaxEurPerKwh": 0.00789
+      }
+    ],
+    "SK": [
+      {
+        "effectiveFrom": "2026-01-01",
+        "exciseAndTaxEurPerKwh": 0.02832
+      }
+    ],
+    "HU": [
+      {
+        "effectiveFrom": "2026-01-01",
+        "exciseAndTaxEurPerKwh": 0
+      }
+    ],
+    "RO": [
+      {
+        "effectiveFrom": "2026-11-01",
+        "exciseAndTaxEurPerKwh": 0.01821
+      },
+      {
+        "effectiveFrom": "2026-01-01",
+        "exciseAndTaxEurPerKwh": 0.01781
+      }
+    ],
+    "BG": [
+      {
+        "effectiveFrom": "2026-07-01",
+        "exciseAndTaxEurPerKwh": 0
+      }
+    ],
+    "SI": [
+      {
+        "effectiveFrom": "2026-01-01",
+        "exciseAndTaxEurPerKwh": 0.00246
+      }
+    ],
+    "HR": [
+      {
+        "effectiveFrom": "2026-01-01",
+        "exciseAndTaxEurPerKwh": 0.01324
+      }
+    ],
+    "GR": [
+      {
+        "effectiveFrom": "2027-01-01",
+        "exciseAndTaxEurPerKwh": 0.02265
+      },
+      {
+        "effectiveFrom": "2026-01-01",
+        "exciseAndTaxEurPerKwh": 0.0261
+      }
+    ],
+    "RS": [
+      {
+        "effectiveFrom": "2025-10-01",
+        "exciseAndTaxEurPerKwh": 0.00694
+      }
+    ],
+    "PT": [
+      {
+        "effectiveFrom": "2026-01-01",
+        "exciseAndTaxEurPerKwh": 0.001
+      }
+    ]
+  },
+  "vatSchedules": {
+    "EE": [
+      {
+        "effectiveFrom": "2025-07-01",
+        "vatRate": 0.24
+      }
+    ],
+    "FI": [
+      {
+        "effectiveFrom": "2024-09-01",
+        "vatRate": 0.255
+      }
+    ],
+    "SE1": [
+      {
+        "effectiveFrom": "2026-01-01",
+        "vatRate": 0.25
+      }
+    ],
+    "SE2": [
+      {
+        "effectiveFrom": "2026-01-01",
+        "vatRate": 0.25
+      }
+    ],
+    "SE3": [
+      {
+        "effectiveFrom": "2026-01-01",
+        "vatRate": 0.25
+      }
+    ],
+    "SE4": [
+      {
+        "effectiveFrom": "2026-01-01",
+        "vatRate": 0.25
+      }
+    ],
+    "NO1": [
+      {
+        "effectiveFrom": "2026-01-01",
+        "vatRate": 0.25
+      }
+    ],
+    "NO2": [
+      {
+        "effectiveFrom": "2026-01-01",
+        "vatRate": 0.25
+      }
+    ],
+    "NO3": [
+      {
+        "effectiveFrom": "2026-01-01",
+        "vatRate": 0.25
+      }
+    ],
+    "NO4": [
+      {
+        "effectiveFrom": "2026-01-01",
+        "vatRate": 0
+      }
+    ],
+    "NO5": [
+      {
+        "effectiveFrom": "2026-01-01",
+        "vatRate": 0.25
+      }
+    ],
+    "DE-LU": [
+      {
+        "effectiveFrom": "2026-01-01",
+        "vatRate": 0.19
+      }
+    ],
+    "AT": [
+      {
+        "effectiveFrom": "2026-01-01",
+        "vatRate": 0.2
+      }
+    ],
+    "CH": [
+      {
+        "effectiveFrom": "2026-01-01",
+        "vatRate": 0.081
+      }
+    ],
+    "FR": [
+      {
+        "effectiveFrom": "2025-08-01",
+        "vatRate": 0.2
+      }
+    ],
+    "NL": [
+      {
+        "effectiveFrom": "2026-01-01",
+        "vatRate": 0.21
+      }
+    ],
+    "BE": [
+      {
+        "effectiveFrom": "2026-01-01",
+        "vatRate": 0.06
+      }
+    ],
+    "GB": [
+      {
+        "effectiveFrom": "2027-07-01",
+        "vatRate": 0.05
+      },
+      {
+        "effectiveFrom": "2026-10-01",
+        "vatRate": 0
+      },
+      {
+        "effectiveFrom": "2026-01-01",
+        "vatRate": 0.05
+      }
+    ],
+    "IE-SEM": [
+      {
+        "effectiveFrom": "2026-01-01",
+        "vatRate": 0.09
+      }
+    ],
+    "ES": [
+      {
+        "effectiveFrom": "2026-06-01",
+        "vatRate": 0.21
+      },
+      {
+        "effectiveFrom": "2026-03-22",
+        "vatRate": 0.1
+      },
+      {
+        "effectiveFrom": "2026-01-01",
+        "vatRate": 0.21
+      }
+    ],
+    "PL": [
+      {
+        "effectiveFrom": "2023-01-01",
+        "vatRate": 0.23
+      }
+    ],
+    "CZ": [
+      {
+        "effectiveFrom": "2013-01-01",
+        "vatRate": 0.21
+      }
+    ],
+    "SK": [
+      {
+        "effectiveFrom": "2025-01-01",
+        "vatRate": 0.19
+      }
+    ],
+    "HU": [
+      {
+        "effectiveFrom": "2012-01-01",
+        "vatRate": 0.27
+      }
+    ],
+    "RO": [
+      {
+        "effectiveFrom": "2025-08-01",
+        "vatRate": 0.21
+      }
+    ],
+    "BG": [
+      {
+        "effectiveFrom": "2026-01-01",
+        "vatRate": 0.2
+      }
+    ],
+    "SI": [
+      {
+        "effectiveFrom": "2013-07-01",
+        "vatRate": 0.22
+      }
+    ],
+    "HR": [
+      {
+        "effectiveFrom": "2022-04-01",
+        "vatRate": 0.13
+      }
+    ],
+    "GR": [
+      {
+        "effectiveFrom": "2019-05-20",
+        "vatRate": 0.06
+      }
+    ],
+    "RS": [
+      {
+        "effectiveFrom": "2012-10-01",
+        "vatRate": 0.2
+      }
+    ],
+    "PT": [
+      {
+        "effectiveFrom": "2026-01-01",
+        "vatRate": 0.23
+      }
+    ],
+    "LV": [
+      {
+        "effectiveFrom": "2026-01-01",
+        "vatRate": 0.21
+      }
+    ],
+    "LT": [
+      {
+        "effectiveFrom": "2026-01-01",
+        "vatRate": 0.21
+      }
+    ],
+    "DK1": [
+      {
+        "effectiveFrom": "2026-01-01",
+        "vatRate": 0.25
+      }
+    ],
+    "DK2": [
+      {
+        "effectiveFrom": "2026-01-01",
+        "vatRate": 0.25
+      }
+    ]
+  },
+  "zonePresets": {
+    "EE": [
+      {
+        "id": "EE_VORK4",
+        "name": "Elektrilevi Võrk 4",
+        "dayFeeCents": 3.69,
+        "nightFeeCents": 2.1,
+        "nightStartHour": 22,
+        "nightEndHour": 7,
+        "weekendIsNight": true,
+        "holidaysAreNight": true
+      },
+      {
+        "id": "EE_VORK5",
+        "name": "Elektrilevi Võrk 5",
+        "dayFeeCents": 5.29,
+        "nightFeeCents": 3.03,
+        "nightStartHour": 22,
+        "nightEndHour": 7,
+        "weekendIsNight": true,
+        "holidaysAreNight": true,
+        "scheduleRules": [
+          {
+            "months": [
+              11,
+              12,
+              1,
+              2,
+              3
+            ],
+            "dayTypes": [
+              "weekday"
+            ],
+            "hours": [
+              [
+                9,
+                12
+              ],
+              [
+                16,
+                20
+              ]
+            ],
+            "feeCents": 8.18,
+            "tier": "winter_weekday_peak"
+          },
+          {
+            "months": [
+              11,
+              12,
+              1,
+              2,
+              3
+            ],
+            "dayTypes": [
+              "weekend",
+              "holiday"
+            ],
+            "hours": [
+              [
+                16,
+                20
+              ]
+            ],
+            "feeCents": 4.74,
+            "tier": "winter_weekend_peak"
+          }
+        ]
+      },
+      {
+        "id": "EE_VORK2",
+        "name": "Elektrilevi Võrk 2",
+        "dayFeeCents": 6.07,
+        "nightFeeCents": 3.51,
+        "nightStartHour": 22,
+        "nightEndHour": 7,
+        "weekendIsNight": true,
+        "holidaysAreNight": true
+      },
+      {
+        "id": "EE_VORK1",
+        "name": "Elektrilevi Võrk 1",
+        "dayFeeCents": 7.72,
+        "nightFeeCents": 7.72,
+        "nightStartHour": 22,
+        "nightEndHour": 7,
+        "weekendIsNight": false,
+        "holidaysAreNight": false
+      },
+      {
+        "id": "EE_IMATRA",
+        "name": "Imatra Elekter Partner 12/12 Pluss",
+        "dayFeeCents": 4.64,
+        "nightFeeCents": 2.71,
+        "nightStartHour": 23,
+        "nightEndHour": 7,
+        "weekendIsNight": true,
+        "holidaysAreNight": false,
+        "scheduleRules": [
+          {
+            "dst": "summer",
+            "daysOfWeek": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "dayTypes": [
+              "weekday",
+              "holiday"
+            ],
+            "hours": [
+              [
+                0,
+                8
+              ]
+            ],
+            "feeCents": 2.71,
+            "tier": "summer_dst_night"
+          },
+          {
+            "dst": "summer",
+            "daysOfWeek": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "dayTypes": [
+              "weekday",
+              "holiday"
+            ],
+            "hours": [
+              [
+                8,
+                24
+              ]
+            ],
+            "feeCents": 4.64,
+            "tier": "summer_dst_day"
+          }
+        ]
+      },
+      {
+        "id": "EE_IMATRA_PARTNER12",
+        "name": "Imatra Elekter Partner 12/12 (No Fixed Fee)",
+        "dayFeeCents": 7.24,
+        "nightFeeCents": 4.2,
+        "nightStartHour": 23,
+        "nightEndHour": 7,
+        "weekendIsNight": true,
+        "holidaysAreNight": false,
+        "scheduleRules": [
+          {
+            "dst": "summer",
+            "daysOfWeek": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "dayTypes": [
+              "weekday",
+              "holiday"
+            ],
+            "hours": [
+              [
+                0,
+                8
+              ]
+            ],
+            "feeCents": 4.2,
+            "tier": "summer_dst_night"
+          },
+          {
+            "dst": "summer",
+            "daysOfWeek": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "dayTypes": [
+              "weekday",
+              "holiday"
+            ],
+            "hours": [
+              [
+                8,
+                24
+              ]
+            ],
+            "feeCents": 7.24,
+            "tier": "summer_dst_day"
+          }
+        ]
+      },
+      {
+        "id": "EE_IMATRA_PARTNER24",
+        "name": "Imatra Elekter Partner 24 (Flat, No Fixed Fee)",
+        "dayFeeCents": 6.07,
+        "nightFeeCents": 6.07,
+        "nightStartHour": 23,
+        "nightEndHour": 7,
+        "weekendIsNight": false,
+        "holidaysAreNight": false,
+        "scheduleRules": []
+      }
+    ],
+    "FI": [
+      {
+        "id": "FI_CARUNA_YO",
+        "name": "Caruna Oy Yösiirto",
+        "dayFeeCents": 4.07,
+        "nightFeeCents": 2.49,
+        "nightStartHour": 22,
+        "nightEndHour": 7,
+        "weekendIsNight": false,
+        "holidaysAreNight": false,
+        "scheduleRules": []
+      },
+      {
+        "id": "FI_HELEN_AIKA",
+        "name": "Helen Sähköverkko Aikasiirto",
+        "dayFeeCents": 2.36,
+        "nightFeeCents": 1.24,
+        "nightStartHour": 22,
+        "nightEndHour": 7,
+        "weekendIsNight": false,
+        "holidaysAreNight": false,
+        "scheduleRules": []
+      },
+      {
+        "id": "FI_ELENIA_YO",
+        "name": "Elenia Yösiirto",
+        "dayFeeCents": 3.61,
+        "nightFeeCents": 2.2,
+        "nightStartHour": 22,
+        "nightEndHour": 7,
+        "weekendIsNight": false,
+        "holidaysAreNight": false,
+        "scheduleRules": []
+      },
+      {
+        "id": "FI_YLEIS",
+        "name": "Caruna Oy Yleissiirto 24/7",
+        "dayFeeCents": 4.19,
+        "nightFeeCents": 4.19,
+        "nightStartHour": 22,
+        "nightEndHour": 7,
+        "weekendIsNight": false,
+        "holidaysAreNight": false,
+        "scheduleRules": []
+      },
+      {
+        "id": "FI_CARUNA_KAUSI",
+        "name": "Caruna Oy Kausisiirto",
+        "dayFeeCents": 2.57,
+        "nightFeeCents": 2.57,
+        "nightStartHour": 22,
+        "nightEndHour": 7,
+        "weekendIsNight": false,
+        "holidaysAreNight": false,
+        "scheduleRules": [
+          {
+            "months": [
+              11,
+              12,
+              1,
+              2,
+              3
+            ],
+            "daysOfWeek": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ],
+            "dayTypes": [
+              "weekday",
+              "weekend"
+            ],
+            "hours": [
+              [
+                7,
+                22
+              ]
+            ],
+            "feeCents": 5.36,
+            "tier": "winter_mon_sat_peak"
+          }
+        ]
+      },
+      {
+        "id": "FI_ELENIA_KAUSI",
+        "name": "Elenia Vuodenaikasiirto",
+        "dayFeeCents": 2.2,
+        "nightFeeCents": 2.2,
+        "nightStartHour": 22,
+        "nightEndHour": 7,
+        "weekendIsNight": false,
+        "holidaysAreNight": false,
+        "scheduleRules": [
+          {
+            "months": [
+              11,
+              12,
+              1,
+              2,
+              3
+            ],
+            "daysOfWeek": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ],
+            "dayTypes": [
+              "weekday",
+              "weekend"
+            ],
+            "hours": [
+              [
+                7,
+                22
+              ]
+            ],
+            "feeCents": 4.43,
+            "tier": "winter_mon_sat_peak"
+          }
+        ]
+      },
+      {
+        "id": "FI_HELEN_YLEIS",
+        "name": "Helen Sähköverkko Yleissiirto 24/7",
+        "dayFeeCents": 3.76,
+        "nightFeeCents": 3.76,
+        "nightStartHour": 22,
+        "nightEndHour": 7,
+        "weekendIsNight": false,
+        "holidaysAreNight": false,
+        "scheduleRules": []
+      },
+      {
+        "id": "FI_ELENIA_YLEIS",
+        "name": "Elenia Yleissiirto 24/7",
+        "dayFeeCents": 4.69,
+        "nightFeeCents": 4.69,
+        "nightStartHour": 22,
+        "nightEndHour": 7,
+        "weekendIsNight": false,
+        "holidaysAreNight": false,
+        "scheduleRules": []
+      },
+      {
+        "id": "FI_CARUNA_ESPOO_YO",
+        "name": "Caruna Espoo Oy Yösiirto",
+        "dayFeeCents": 2.1,
+        "nightFeeCents": 0.92,
+        "nightStartHour": 22,
+        "nightEndHour": 7,
+        "weekendIsNight": false,
+        "holidaysAreNight": false,
+        "scheduleRules": []
+      }
+    ],
+    "LV": [
+      {
+        "id": "LV_T1",
+        "name": "Sadales tīkls Pamata 24/7",
+        "dayFeeCents": 3.962,
+        "nightFeeCents": 3.962,
+        "nightStartHour": 23,
+        "nightEndHour": 7,
+        "weekendIsNight": false,
+        "holidaysAreNight": false,
+        "scheduleRules": []
+      },
+      {
+        "id": "LV_SPECIALAIS",
+        "name": "Sadales tīkls Speciālais 24/7",
+        "dayFeeCents": 15.848,
+        "nightFeeCents": 15.848,
+        "nightStartHour": 23,
+        "nightEndHour": 7,
+        "weekendIsNight": false,
+        "holidaysAreNight": false,
+        "scheduleRules": []
+      }
+    ],
+    "LT": [
+      {
+        "id": "LT_ESO_2Z",
+        "name": "ESO Standartinis 2-zone",
+        "dayFeeCents": 10.7,
+        "nightFeeCents": 5.9,
+        "nightStartHour": 23,
+        "nightEndHour": 7,
+        "weekendIsNight": true,
+        "holidaysAreNight": false,
+        "scheduleRules": [
+          {
+            "dst": "summer",
+            "daysOfWeek": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "dayTypes": [
+              "weekday",
+              "holiday"
+            ],
+            "hours": [
+              [
+                0,
+                8
+              ]
+            ],
+            "feeCents": 5.9,
+            "tier": "summer_dst_night"
+          },
+          {
+            "dst": "summer",
+            "daysOfWeek": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "dayTypes": [
+              "weekday",
+              "holiday"
+            ],
+            "hours": [
+              [
+                8,
+                24
+              ]
+            ],
+            "feeCents": 10.7,
+            "tier": "summer_dst_day"
+          }
+        ]
+      },
+      {
+        "id": "LT_ESO_1Z",
+        "name": "ESO Standartinis 1-zone 24/7",
+        "dayFeeCents": 9.2,
+        "nightFeeCents": 9.2,
+        "nightStartHour": 23,
+        "nightEndHour": 7,
+        "weekendIsNight": false,
+        "holidaysAreNight": false,
+        "scheduleRules": []
+      },
+      {
+        "id": "LT_ESO_4Z",
+        "name": "ESO Standartinis 4-zone (Išmanusis)",
+        "dayFeeCents": 8.6,
+        "nightFeeCents": 5.2,
+        "nightStartHour": 22,
+        "nightEndHour": 7,
+        "weekendIsNight": false,
+        "holidaysAreNight": false,
+        "scheduleRules": [
+          {
+            "months": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12
+            ],
+            "dayTypes": [
+              "weekday"
+            ],
+            "hours": [
+              [
+                5,
+                7
+              ]
+            ],
+            "feeCents": 6.9,
+            "tier": "morning"
+          },
+          {
+            "months": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12
+            ],
+            "dayTypes": [
+              "weekday"
+            ],
+            "hours": [
+              [
+                7,
+                17
+              ]
+            ],
+            "feeCents": 8.6,
+            "tier": "day"
+          },
+          {
+            "months": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12
+            ],
+            "dayTypes": [
+              "weekday"
+            ],
+            "hours": [
+              [
+                17,
+                22
+              ]
+            ],
+            "feeCents": 12.1,
+            "tier": "evening_peak"
+          },
+          {
+            "months": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12
+            ],
+            "dayTypes": [
+              "weekend",
+              "holiday"
+            ],
+            "hours": [
+              [
+                7,
+                22
+              ]
+            ],
+            "feeCents": 8.6,
+            "tier": "weekend_holiday_day"
+          }
+        ]
+      }
+    ],
+    "DK1": [
+      {
+        "id": "DK1_DAY_NIGHT",
+        "name": "N1 Tarifmodel 3.0 + Energinet (DK1)",
+        "dayFeeCents": 5.08,
+        "nightFeeCents": 2.72,
+        "nightStartHour": 0,
+        "nightEndHour": 6,
+        "weekendIsNight": false,
+        "holidaysAreNight": false,
+        "scheduleRules": [
+          {
+            "months": [
+              10,
+              11,
+              12,
+              1,
+              2,
+              3
+            ],
+            "dayTypes": [
+              "all"
+            ],
+            "hours": [
+              [
+                0,
+                6
+              ]
+            ],
+            "feeCents": 2.72,
+            "tier": "winter_lavlast"
+          },
+          {
+            "months": [
+              10,
+              11,
+              12,
+              1,
+              2,
+              3
+            ],
+            "dayTypes": [
+              "all"
+            ],
+            "hours": [
+              [
+                6,
+                17
+              ],
+              [
+                21,
+                24
+              ]
+            ],
+            "feeCents": 5.08,
+            "tier": "winter_hojlast"
+          },
+          {
+            "months": [
+              10,
+              11,
+              12,
+              1,
+              2,
+              3
+            ],
+            "dayTypes": [
+              "all"
+            ],
+            "hours": [
+              [
+                17,
+                21
+              ]
+            ],
+            "feeCents": 12.14,
+            "tier": "winter_spidslast"
+          },
+          {
+            "months": [
+              4,
+              5,
+              6,
+              7,
+              8,
+              9
+            ],
+            "dayTypes": [
+              "all"
+            ],
+            "hours": [
+              [
+                0,
+                6
+              ]
+            ],
+            "feeCents": 2.72,
+            "tier": "summer_lavlast"
+          },
+          {
+            "months": [
+              4,
+              5,
+              6,
+              7,
+              8,
+              9
+            ],
+            "dayTypes": [
+              "all"
+            ],
+            "hours": [
+              [
+                6,
+                17
+              ],
+              [
+                21,
+                24
+              ]
+            ],
+            "feeCents": 3.31,
+            "tier": "summer_hojlast"
+          },
+          {
+            "months": [
+              4,
+              5,
+              6,
+              7,
+              8,
+              9
+            ],
+            "dayTypes": [
+              "all"
+            ],
+            "hours": [
+              [
+                17,
+                21
+              ]
+            ],
+            "feeCents": 6.13,
+            "tier": "summer_spidslast"
+          }
+        ]
+      }
+    ],
+    "DK2": [
+      {
+        "id": "DK2_DAY_NIGHT",
+        "name": "Radius Elnet Tarifmodel 3.0 + Energinet (DK2)",
+        "dayFeeCents": 5.81,
+        "nightFeeCents": 2.96,
+        "nightStartHour": 0,
+        "nightEndHour": 6,
+        "weekendIsNight": false,
+        "holidaysAreNight": false,
+        "scheduleRules": [
+          {
+            "months": [
+              10,
+              11,
+              12,
+              1,
+              2,
+              3
+            ],
+            "dayTypes": [
+              "all"
+            ],
+            "hours": [
+              [
+                0,
+                6
+              ]
+            ],
+            "feeCents": 2.96,
+            "tier": "winter_lavlast"
+          },
+          {
+            "months": [
+              10,
+              11,
+              12,
+              1,
+              2,
+              3
+            ],
+            "dayTypes": [
+              "all"
+            ],
+            "hours": [
+              [
+                6,
+                17
+              ],
+              [
+                21,
+                24
+              ]
+            ],
+            "feeCents": 5.81,
+            "tier": "winter_hojlast"
+          },
+          {
+            "months": [
+              10,
+              11,
+              12,
+              1,
+              2,
+              3
+            ],
+            "dayTypes": [
+              "all"
+            ],
+            "hours": [
+              [
+                17,
+                21
+              ]
+            ],
+            "feeCents": 14.35,
+            "tier": "winter_spidslast"
+          },
+          {
+            "months": [
+              4,
+              5,
+              6,
+              7,
+              8,
+              9
+            ],
+            "dayTypes": [
+              "all"
+            ],
+            "hours": [
+              [
+                0,
+                6
+              ]
+            ],
+            "feeCents": 2.96,
+            "tier": "summer_lavlast"
+          },
+          {
+            "months": [
+              4,
+              5,
+              6,
+              7,
+              8,
+              9
+            ],
+            "dayTypes": [
+              "all"
+            ],
+            "hours": [
+              [
+                6,
+                17
+              ],
+              [
+                21,
+                24
+              ]
+            ],
+            "feeCents": 3.68,
+            "tier": "summer_hojlast"
+          },
+          {
+            "months": [
+              4,
+              5,
+              6,
+              7,
+              8,
+              9
+            ],
+            "dayTypes": [
+              "all"
+            ],
+            "hours": [
+              [
+                17,
+                21
+              ]
+            ],
+            "feeCents": 7.09,
+            "tier": "summer_spidslast"
+          }
+        ]
+      },
+      {
+        "id": "DK2_CERIUS",
+        "name": "Cerius Tarifmodel 3.0 + Energinet (DK2)",
+        "dayFeeCents": 6.18,
+        "nightFeeCents": 3.09,
+        "nightStartHour": 0,
+        "nightEndHour": 6,
+        "weekendIsNight": false,
+        "holidaysAreNight": false,
+        "scheduleRules": [
+          {
+            "months": [
+              10,
+              11,
+              12,
+              1,
+              2,
+              3
+            ],
+            "dayTypes": [
+              "all"
+            ],
+            "hours": [
+              [
+                0,
+                6
+              ]
+            ],
+            "feeCents": 3.09,
+            "tier": "winter_lavlast"
+          },
+          {
+            "months": [
+              10,
+              11,
+              12,
+              1,
+              2,
+              3
+            ],
+            "dayTypes": [
+              "all"
+            ],
+            "hours": [
+              [
+                6,
+                17
+              ],
+              [
+                21,
+                24
+              ]
+            ],
+            "feeCents": 6.18,
+            "tier": "winter_hojlast"
+          },
+          {
+            "months": [
+              10,
+              11,
+              12,
+              1,
+              2,
+              3
+            ],
+            "dayTypes": [
+              "all"
+            ],
+            "hours": [
+              [
+                17,
+                21
+              ]
+            ],
+            "feeCents": 15.46,
+            "tier": "winter_spidslast"
+          },
+          {
+            "months": [
+              4,
+              5,
+              6,
+              7,
+              8,
+              9
+            ],
+            "dayTypes": [
+              "all"
+            ],
+            "hours": [
+              [
+                0,
+                6
+              ]
+            ],
+            "feeCents": 3.09,
+            "tier": "summer_lavlast"
+          },
+          {
+            "months": [
+              4,
+              5,
+              6,
+              7,
+              8,
+              9
+            ],
+            "dayTypes": [
+              "all"
+            ],
+            "hours": [
+              [
+                6,
+                17
+              ],
+              [
+                21,
+                24
+              ]
+            ],
+            "feeCents": 3.86,
+            "tier": "summer_hojlast"
+          },
+          {
+            "months": [
+              4,
+              5,
+              6,
+              7,
+              8,
+              9
+            ],
+            "dayTypes": [
+              "all"
+            ],
+            "hours": [
+              [
+                17,
+                21
+              ]
+            ],
+            "feeCents": 7.57,
+            "tier": "summer_spidslast"
+          }
+        ]
+      }
+    ],
+    "SE1": [
+      {
+        "id": "SE1_DAY_NIGHT",
+        "name": "Vattenfall Eldistribution T4 (SE1)",
+        "dayFeeCents": 2.17,
+        "nightFeeCents": 2.17,
+        "nightStartHour": 22,
+        "nightEndHour": 6,
+        "weekendIsNight": true,
+        "holidaysAreNight": true,
+        "scheduleRules": [
+          {
+            "months": [
+              11,
+              12,
+              1,
+              2,
+              3
+            ],
+            "dayTypes": [
+              "weekday"
+            ],
+            "hours": [
+              [
+                6,
+                22
+              ]
+            ],
+            "feeCents": 5.45,
+            "tier": "winter_weekday_peak"
+          }
+        ]
+      },
+      {
+        "id": "SE1_FLAT_24_7",
+        "name": "Vattenfall Eldistribution E4 (SE1 24/7)",
+        "dayFeeCents": 3.17,
+        "nightFeeCents": 3.17,
+        "nightStartHour": 22,
+        "nightEndHour": 6,
+        "weekendIsNight": false,
+        "holidaysAreNight": false
+      }
+    ],
+    "SE2": [
+      {
+        "id": "SE2_DAY_NIGHT",
+        "name": "Vattenfall Eldistribution T4 (SE2)",
+        "dayFeeCents": 2.17,
+        "nightFeeCents": 2.17,
+        "nightStartHour": 22,
+        "nightEndHour": 6,
+        "weekendIsNight": true,
+        "holidaysAreNight": true,
+        "scheduleRules": [
+          {
+            "months": [
+              11,
+              12,
+              1,
+              2,
+              3
+            ],
+            "dayTypes": [
+              "weekday"
+            ],
+            "hours": [
+              [
+                6,
+                22
+              ]
+            ],
+            "feeCents": 5.45,
+            "tier": "winter_weekday_peak"
+          }
+        ]
+      },
+      {
+        "id": "SE2_FLAT_24_7",
+        "name": "E.ON Nord Normal (SE2 24/7)",
+        "dayFeeCents": 1.87,
+        "nightFeeCents": 1.87,
+        "nightStartHour": 22,
+        "nightEndHour": 6,
+        "weekendIsNight": false,
+        "holidaysAreNight": false
+      },
+      {
+        "id": "SE2_VATTENFALL_E4",
+        "name": "Vattenfall Eldistribution E4 (SE2 24/7)",
+        "dayFeeCents": 3.17,
+        "nightFeeCents": 3.17,
+        "nightStartHour": 22,
+        "nightEndHour": 6,
+        "weekendIsNight": false,
+        "holidaysAreNight": false
+      }
+    ],
+    "SE3": [
+      {
+        "id": "SE3_DAY_NIGHT",
+        "name": "Vattenfall Eldistribution T4 (SE3)",
+        "dayFeeCents": 2.17,
+        "nightFeeCents": 2.17,
+        "nightStartHour": 22,
+        "nightEndHour": 6,
+        "weekendIsNight": true,
+        "holidaysAreNight": true,
+        "scheduleRules": [
+          {
+            "months": [
+              11,
+              12,
+              1,
+              2,
+              3
+            ],
+            "dayTypes": [
+              "weekday"
+            ],
+            "hours": [
+              [
+                6,
+                22
+              ]
+            ],
+            "feeCents": 5.45,
+            "tier": "winter_weekday_peak"
+          }
+        ]
+      },
+      {
+        "id": "SE3_FLAT_24_7",
+        "name": "Ellevio Standard (SE3 24/7)",
+        "dayFeeCents": 1.85,
+        "nightFeeCents": 1.85,
+        "nightStartHour": 22,
+        "nightEndHour": 6,
+        "weekendIsNight": false,
+        "holidaysAreNight": false
+      },
+      {
+        "id": "SE3_VATTENFALL_E4",
+        "name": "Vattenfall Eldistribution E4 (SE3 24/7)",
+        "dayFeeCents": 3.17,
+        "nightFeeCents": 3.17,
+        "nightStartHour": 22,
+        "nightEndHour": 6,
+        "weekendIsNight": false,
+        "holidaysAreNight": false
+      },
+      {
+        "id": "SE3_EON_STOCKHOLM",
+        "name": "E.ON Stockholm Normal (SE3 24/7)",
+        "dayFeeCents": 1.87,
+        "nightFeeCents": 1.87,
+        "nightStartHour": 22,
+        "nightEndHour": 6,
+        "weekendIsNight": false,
+        "holidaysAreNight": false
+      }
+    ],
+    "SE4": [
+      {
+        "id": "SE4_DAY_NIGHT",
+        "name": "E.ON Energidistribution Syd (SE4 Normal 24/7)",
+        "dayFeeCents": 2.3,
+        "nightFeeCents": 2.3,
+        "nightStartHour": 22,
+        "nightEndHour": 6,
+        "weekendIsNight": false,
+        "holidaysAreNight": false
+      },
+      {
+        "id": "SE4_FLAT_24_7",
+        "name": "SE4 Standard (E.ON Syd 24/7 Flat)",
+        "dayFeeCents": 2.3,
+        "nightFeeCents": 2.3,
+        "nightStartHour": 22,
+        "nightEndHour": 6,
+        "weekendIsNight": false,
+        "holidaysAreNight": false
+      }
+    ],
+    "NO1": [
+      {
+        "id": "NO1_DAY_NIGHT",
+        "name": "Elvia AS (NO1 Dag/Natt/Helg)",
+        "dayFeeCents": 2.7,
+        "nightFeeCents": 1.58,
+        "nightStartHour": 22,
+        "nightEndHour": 6,
+        "weekendIsNight": true,
+        "holidaysAreNight": true
+      }
+    ],
+    "NO2": [
+      {
+        "id": "NO2_DAY_NIGHT",
+        "name": "Glitre Nett (NO2 Dag/Natt)",
+        "dayFeeCents": 2.59,
+        "nightFeeCents": 1.48,
+        "nightStartHour": 22,
+        "nightEndHour": 6,
+        "weekendIsNight": false,
+        "holidaysAreNight": false
+      },
+      {
+        "id": "NO2_LNETT_DAY_NIGHT",
+        "name": "Lnett AS (NO2 Dag/Natt/Helg)",
+        "dayFeeCents": 2.38,
+        "nightFeeCents": 1.27,
+        "nightStartHour": 22,
+        "nightEndHour": 6,
+        "weekendIsNight": true,
+        "holidaysAreNight": true
+      }
+    ],
+    "NO3": [
+      {
+        "id": "NO3_DAY_NIGHT",
+        "name": "Tensio TS (NO3 Trondheim Dag/Natt)",
+        "dayFeeCents": 2.06,
+        "nightFeeCents": 1.01,
+        "nightStartHour": 22,
+        "nightEndHour": 6,
+        "weekendIsNight": false,
+        "holidaysAreNight": false
+      },
+      {
+        "id": "NO3_TENSIO_TN",
+        "name": "Tensio TN (NO3 Nord-Trøndelag Dag/Natt)",
+        "dayFeeCents": 2.53,
+        "nightFeeCents": 1.27,
+        "nightStartHour": 22,
+        "nightEndHour": 6,
+        "weekendIsNight": false,
+        "holidaysAreNight": false
+      }
+    ],
+    "NO4": [
+      {
+        "id": "NO4_DAY_NIGHT",
+        "name": "Arva AS (NO4 Dag/Natt, 0% MVA)",
+        "dayFeeCents": 2.15,
+        "nightFeeCents": 1.08,
+        "nightStartHour": 22,
+        "nightEndHour": 6,
+        "weekendIsNight": false,
+        "holidaysAreNight": false
+      }
+    ],
+    "NO5": [
+      {
+        "id": "NO5_DAY_NIGHT",
+        "name": "BKK AS (NO5 Dag/Natt/Helg)",
+        "dayFeeCents": 2.68,
+        "nightFeeCents": 0.98,
+        "nightStartHour": 22,
+        "nightEndHour": 6,
+        "weekendIsNight": true,
+        "holidaysAreNight": true
+      }
+    ],
+    "DE-LU": [
+      {
+        "id": "DE-LU_DAY_NIGHT",
+        "name": "Stromnetz Berlin (§14a EnWG Modul 3)",
+        "dayFeeCents": 7.46,
+        "nightFeeCents": 2.61,
+        "nightStartHour": 22,
+        "nightEndHour": 6,
+        "weekendIsNight": false,
+        "holidaysAreNight": false,
+        "scheduleRules": [
+          {
+            "dayTypes": [
+              "all"
+            ],
+            "hours": [
+              [
+                17,
+                20
+              ]
+            ],
+            "feeCents": 13.94,
+            "tier": "high_load_ht"
+          }
+        ]
+      },
+      {
+        "id": "DE-LU_FLAT_24_7",
+        "name": "Stromnetz Berlin Standard (24/7 Flat)",
+        "dayFeeCents": 7.46,
+        "nightFeeCents": 7.46,
+        "nightStartHour": 22,
+        "nightEndHour": 6,
+        "weekendIsNight": false,
+        "holidaysAreNight": false,
+        "scheduleRules": []
+      }
+    ],
+    "AT": [
+      {
+        "id": "AT_DAY_NIGHT",
+        "name": "Wiener Netze (NE7 + SNAP Solar)",
+        "dayFeeCents": 7.68,
+        "nightFeeCents": 7.68,
+        "nightStartHour": 22,
+        "nightEndHour": 6,
+        "weekendIsNight": false,
+        "holidaysAreNight": false,
+        "scheduleRules": [
+          {
+            "months": [
+              4,
+              5,
+              6,
+              7,
+              8,
+              9
+            ],
+            "dayTypes": [
+              "all"
+            ],
+            "hours": [
+              [
+                10,
+                16
+              ]
+            ],
+            "feeCents": 6.28,
+            "tier": "summer_midday_snap"
+          }
+        ]
+      },
+      {
+        "id": "AT_FLAT_24_7",
+        "name": "Wiener Netze Standard (24/7 Flat)",
+        "dayFeeCents": 7.68,
+        "nightFeeCents": 7.68,
+        "nightStartHour": 22,
+        "nightEndHour": 6,
+        "weekendIsNight": false,
+        "holidaysAreNight": false,
+        "scheduleRules": []
+      },
+      {
+        "id": "AT_NETZ_NOE_SNAP",
+        "name": "Netz NOe (NE7 + SNAP Solar)",
+        "dayFeeCents": 9.174,
+        "nightFeeCents": 9.174,
+        "nightStartHour": 22,
+        "nightEndHour": 6,
+        "weekendIsNight": false,
+        "holidaysAreNight": false,
+        "scheduleRules": [
+          {
+            "months": [
+              4,
+              5,
+              6,
+              7,
+              8,
+              9
+            ],
+            "dayTypes": [
+              "all"
+            ],
+            "hours": [
+              [
+                10,
+                16
+              ]
+            ],
+            "feeCents": 7.416,
+            "tier": "summer_midday_snap"
+          }
+        ]
+      }
+    ],
+    "CH": [
+      {
+        "id": "CH_DAY_NIGHT",
+        "name": "ewz Zurich (Netznutzung HT/NT)",
+        "dayFeeCents": 12.92,
+        "nightFeeCents": 6.47,
+        "nightStartHour": 22,
+        "nightEndHour": 6,
+        "weekendIsNight": false,
+        "holidaysAreNight": false,
+        "scheduleRules": [
+          {
+            "daysOfWeek": [
+              0
+            ],
+            "dayTypes": [
+              "all"
+            ],
+            "feeCents": 6.47,
+            "tier": "sunday_nt"
+          }
+        ]
+      },
+      {
+        "id": "CH_FLAT_24_7",
+        "name": "EKZ Netz 400F (2026 Flat, Canton Zurich)",
+        "dayFeeCents": 8.79,
+        "nightFeeCents": 8.79,
+        "nightStartHour": 22,
+        "nightEndHour": 6,
+        "weekendIsNight": false,
+        "holidaysAreNight": false,
+        "scheduleRules": []
+      },
+      {
+        "id": "CH_BKW_FLAT",
+        "name": "BKW Standard Einheitstarif (2026 Flat, Bern)",
+        "dayFeeCents": 9.1,
+        "nightFeeCents": 9.1,
+        "nightStartHour": 22,
+        "nightEndHour": 6,
+        "weekendIsNight": false,
+        "holidaysAreNight": false,
+        "scheduleRules": []
+      }
+    ],
+    "FR": [
+      {
+        "id": "FR_DAY_NIGHT",
+        "name": "Enedis TURPE 7 CU4 (4-Tier HP/HC)",
+        "dayFeeCents": 1.71,
+        "nightFeeCents": 1.2,
+        "nightStartHour": 22,
+        "nightEndHour": 6,
+        "weekendIsNight": false,
+        "holidaysAreNight": false,
+        "scheduleRules": [
+          {
+            "months": [
+              11,
+              12,
+              1,
+              2,
+              3
+            ],
+            "dayTypes": [
+              "all"
+            ],
+            "hours": [
+              [
+                22,
+                6
+              ]
+            ],
+            "feeCents": 4.09,
+            "tier": "haute_saison_hc"
+          },
+          {
+            "months": [
+              11,
+              12,
+              1,
+              2,
+              3
+            ],
+            "dayTypes": [
+              "all"
+            ],
+            "hours": [
+              [
+                6,
+                22
+              ]
+            ],
+            "feeCents": 7.72,
+            "tier": "haute_saison_hp"
+          }
+        ]
+      },
+      {
+        "id": "FR_FLAT_24_7",
+        "name": "Enedis TURPE 7 Base (24/7 Weighted)",
+        "dayFeeCents": 4.01,
+        "nightFeeCents": 4.01,
+        "nightStartHour": 22,
+        "nightEndHour": 6,
+        "weekendIsNight": false,
+        "holidaysAreNight": false,
+        "scheduleRules": []
+      },
+      {
+        "id": "FR_TURPE7_MU4",
+        "name": "Enedis TURPE 7 MU4 (4-Tier Medium Use)",
+        "dayFeeCents": 1.66,
+        "nightFeeCents": 1.14,
+        "nightStartHour": 22,
+        "nightEndHour": 6,
+        "weekendIsNight": false,
+        "holidaysAreNight": false,
+        "scheduleRules": [
+          {
+            "months": [
+              11,
+              12,
+              1,
+              2,
+              3
+            ],
+            "dayTypes": [
+              "all"
+            ],
+            "hours": [
+              [
+                22,
+                6
+              ]
+            ],
+            "feeCents": 3.84,
+            "tier": "haute_saison_hc"
+          },
+          {
+            "months": [
+              11,
+              12,
+              1,
+              2,
+              3
+            ],
+            "dayTypes": [
+              "all"
+            ],
+            "hours": [
+              [
+                6,
+                22
+              ]
+            ],
+            "feeCents": 7.21,
+            "tier": "haute_saison_hp"
+          }
+        ]
+      }
+    ],
+    "NL": [
+      {
+        "id": "NL_DAY_NIGHT",
+        "name": "NL DSOs (Fixed Capacity — 0.00 c/kWh Variable)",
+        "dayFeeCents": 0,
+        "nightFeeCents": 0,
+        "nightStartHour": 23,
+        "nightEndHour": 7,
+        "weekendIsNight": true,
+        "holidaysAreNight": false,
+        "scheduleRules": []
+      },
+      {
+        "id": "NL_FLAT_24_7",
+        "name": "NL Standard (24/7 Fixed Capacity — 0.00 c/kWh)",
+        "dayFeeCents": 0,
+        "nightFeeCents": 0,
+        "nightStartHour": 23,
+        "nightEndHour": 7,
+        "weekendIsNight": false,
+        "holidaysAreNight": false,
+        "scheduleRules": []
+      }
+    ],
+    "BE": [
+      {
+        "id": "BE_DAY_NIGHT",
+        "name": "Fluvius Antwerpen (Flanders — Capaciteitstarief + Flat kWh)",
+        "dayFeeCents": 5.05,
+        "nightFeeCents": 5.05,
+        "nightStartHour": 22,
+        "nightEndHour": 7,
+        "weekendIsNight": false,
+        "holidaysAreNight": false,
+        "scheduleRules": []
+      },
+      {
+        "id": "BE_FLAT_24_7",
+        "name": "Fluvius Antwerpen Standard (24/7 Flat, excl. kW Peak)",
+        "dayFeeCents": 5.05,
+        "nightFeeCents": 5.05,
+        "nightStartHour": 22,
+        "nightEndHour": 7,
+        "weekendIsNight": false,
+        "holidaysAreNight": false,
+        "scheduleRules": []
+      },
+      {
+        "id": "BE_ORES_BIHORAIRE",
+        "name": "ORES Assets (Wallonia 2026 Solar + Night Bihoraire)",
+        "dayFeeCents": 10.43,
+        "nightFeeCents": 4.88,
+        "nightStartHour": 22,
+        "nightEndHour": 7,
+        "weekendIsNight": false,
+        "holidaysAreNight": false,
+        "scheduleRules": [
+          {
+            "dayTypes": [
+              "all"
+            ],
+            "hours": [
+              [
+                11,
+                17
+              ]
+            ],
+            "feeCents": 4.88,
+            "tier": "solar_midday_hc"
+          }
+        ]
+      },
+      {
+        "id": "BE_SIBELGA_DAY_NIGHT",
+        "name": "Sibelga (Brussels 2026 Bihoraire)",
+        "dayFeeCents": 5.72,
+        "nightFeeCents": 3.43,
+        "nightStartHour": 22,
+        "nightEndHour": 7,
+        "weekendIsNight": true,
+        "holidaysAreNight": false,
+        "scheduleRules": []
+      }
+    ],
+    "GB": [
+      {
+        "id": "GB_DAY_NIGHT",
+        "name": "UKPN EPN Domestic DUoS (Red/Amber/Green)",
+        "dayFeeCents": 2.29,
+        "nightFeeCents": 0.29,
+        "nightStartHour": 23,
+        "nightEndHour": 7,
+        "weekendIsNight": true,
+        "holidaysAreNight": false,
+        "scheduleRules": [
+          {
+            "daysOfWeek": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "dayTypes": [
+              "weekday",
+              "holiday"
+            ],
+            "hours": [
+              [
+                16,
+                19
+              ]
+            ],
+            "feeCents": 18.57,
+            "tier": "red_peak"
+          }
+        ]
+      },
+      {
+        "id": "GB_FLAT_24_7",
+        "name": "UKPN EPN Standard (24/7 Time-Weighted DUoS)",
+        "dayFeeCents": 2.58,
+        "nightFeeCents": 2.58,
+        "nightStartHour": 23,
+        "nightEndHour": 7,
+        "weekendIsNight": false,
+        "holidaysAreNight": false,
+        "scheduleRules": []
+      }
+    ],
+    "IE-SEM": [
+      {
+        "id": "IE-SEM_DAY_NIGHT",
+        "name": "ESB Networks DG1/DG2 (Day/Night)",
+        "dayFeeCents": 7.354,
+        "nightFeeCents": 0.934,
+        "nightStartHour": 23,
+        "nightEndHour": 8,
+        "weekendIsNight": false,
+        "holidaysAreNight": false,
+        "scheduleRules": []
+      },
+      {
+        "id": "IE-SEM_FLAT_24_7",
+        "name": "ESB Networks DG1/DG2 (24-Hour Flat)",
+        "dayFeeCents": 5.992,
+        "nightFeeCents": 5.992,
+        "nightStartHour": 23,
+        "nightEndHour": 8,
+        "weekendIsNight": false,
+        "holidaysAreNight": false,
+        "scheduleRules": []
+      },
+      {
+        "id": "IE-SEM_SMART_TOU",
+        "name": "ESB Networks DG1/DG2 (Smart Meter TOU)",
+        "dayFeeCents": 7.229,
+        "nightFeeCents": 0.934,
+        "nightStartHour": 23,
+        "nightEndHour": 8,
+        "weekendIsNight": false,
+        "holidaysAreNight": false,
+        "scheduleRules": [
+          {
+            "dayTypes": [
+              "all"
+            ],
+            "hours": [
+              [
+                17,
+                19
+              ]
+            ],
+            "feeCents": 7.952,
+            "tier": "evening_peak"
+          }
+        ]
+      }
+    ],
+    "ES": [
+      {
+        "id": "ES_DAY_NIGHT",
+        "name": "CNMC / MITECO 2.0TD (Punta/Llano/Valle)",
+        "dayFeeCents": 6.003,
+        "nightFeeCents": 0.329,
+        "nightStartHour": 0,
+        "nightEndHour": 8,
+        "weekendIsNight": true,
+        "holidaysAreNight": true,
+        "scheduleRules": [
+          {
+            "dayTypes": [
+              "weekday"
+            ],
+            "hours": [
+              [
+                10,
+                14
+              ],
+              [
+                18,
+                22
+              ]
+            ],
+            "feeCents": 9.298,
+            "tier": "p1_punta"
+          },
+          {
+            "dayTypes": [
+              "weekday"
+            ],
+            "hours": [
+              [
+                8,
+                10
+              ],
+              [
+                14,
+                18
+              ],
+              [
+                22,
+                24
+              ]
+            ],
+            "feeCents": 2.707,
+            "tier": "p2_llano"
+          }
+        ]
+      },
+      {
+        "id": "ES_FLAT_24_7",
+        "name": "ES 2.0TD Time-Weighted Avg (24/7)",
+        "dayFeeCents": 3.188,
+        "nightFeeCents": 3.188,
+        "nightStartHour": 0,
+        "nightEndHour": 8,
+        "weekendIsNight": false,
+        "holidaysAreNight": false,
+        "scheduleRules": []
+      }
+    ],
+    "PT": [
+      {
+        "id": "PT_DAY_NIGHT",
+        "name": "E-REDES / ERSE Bi-Horária (Ciclo Diário)",
+        "dayFeeCents": 8.35,
+        "nightFeeCents": 1.58,
+        "nightStartHour": 22,
+        "nightEndHour": 8,
+        "weekendIsNight": false,
+        "holidaysAreNight": false,
+        "scheduleRules": []
+      },
+      {
+        "id": "PT_FLAT_24_7",
+        "name": "E-REDES / ERSE Tarifa Simples (24/7)",
+        "dayFeeCents": 6.07,
+        "nightFeeCents": 6.07,
+        "nightStartHour": 22,
+        "nightEndHour": 8,
+        "weekendIsNight": false,
+        "holidaysAreNight": false,
+        "scheduleRules": []
+      },
+      {
+        "id": "PT_BI_SEMANAL",
+        "name": "E-REDES / ERSE Bi-Horária (Ciclo Semanal)",
+        "dayFeeCents": 8.35,
+        "nightFeeCents": 1.58,
+        "nightStartHour": 0,
+        "nightEndHour": 7,
+        "weekendIsNight": true,
+        "holidaysAreNight": false,
+        "scheduleRules": [
+          {
+            "daysOfWeek": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "dayTypes": [
+              "all"
+            ],
+            "hours": [
+              [
+                0,
+                7
+              ]
+            ],
+            "feeCents": 1.58,
+            "tier": "weekday_vazio"
+          },
+          {
+            "daysOfWeek": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "dayTypes": [
+              "all"
+            ],
+            "hours": [
+              [
+                7,
+                24
+              ]
+            ],
+            "feeCents": 8.35,
+            "tier": "weekday_fora_vazio"
+          },
+          {
+            "dst": "winter",
+            "daysOfWeek": [
+              6
+            ],
+            "dayTypes": [
+              "all"
+            ],
+            "hours": [
+              [
+                10,
+                13
+              ],
+              [
+                19,
+                22
+              ]
+            ],
+            "feeCents": 8.35,
+            "tier": "winter_sat_fora_vazio_approx"
+          },
+          {
+            "dst": "summer",
+            "daysOfWeek": [
+              6
+            ],
+            "dayTypes": [
+              "all"
+            ],
+            "hours": [
+              [
+                9,
+                14
+              ],
+              [
+                20,
+                22
+              ]
+            ],
+            "feeCents": 8.35,
+            "tier": "summer_sat_fora_vazio_approx"
+          },
+          {
+            "daysOfWeek": [
+              6
+            ],
+            "dayTypes": [
+              "all"
+            ],
+            "feeCents": 1.58,
+            "tier": "sat_vazio"
+          },
+          {
+            "daysOfWeek": [
+              0
+            ],
+            "dayTypes": [
+              "all"
+            ],
+            "feeCents": 1.58,
+            "tier": "sun_vazio"
+          }
+        ]
+      },
+      {
+        "id": "PT_TRI_DIARIO",
+        "name": "E-REDES / ERSE Tri-Horária (Ciclo Diário)",
+        "dayFeeCents": 4.12,
+        "nightFeeCents": 1.58,
+        "nightStartHour": 22,
+        "nightEndHour": 8,
+        "weekendIsNight": false,
+        "holidaysAreNight": false,
+        "scheduleRules": [
+          {
+            "dst": "winter",
+            "dayTypes": [
+              "all"
+            ],
+            "hours": [
+              [
+                9,
+                11
+              ],
+              [
+                18,
+                21
+              ]
+            ],
+            "feeCents": 24.52,
+            "tier": "winter_ponta_hourly_approx"
+          },
+          {
+            "dst": "summer",
+            "dayTypes": [
+              "all"
+            ],
+            "hours": [
+              [
+                11,
+                13
+              ],
+              [
+                20,
+                21
+              ]
+            ],
+            "feeCents": 24.52,
+            "tier": "summer_ponta_hourly_approx"
+          }
+        ]
+      }
+    ],
+    "IT-NORTH": [
+      {
+        "id": "IT-North_FLAT_24_7",
+        "name": "ARERA Tariffa TD + Oneri (24/7 Flat)",
+        "dayFeeCents": 4.788,
+        "nightFeeCents": 4.788,
+        "nightStartHour": 23,
+        "nightEndHour": 7,
+        "weekendIsNight": false,
+        "holidaysAreNight": false,
+        "scheduleRules": []
+      },
+      {
+        "id": "IT-North_DAY_NIGHT",
+        "name": "ARERA Tariffa TD (F1–F3 Same Grid Rate)",
+        "dayFeeCents": 4.788,
+        "nightFeeCents": 4.788,
+        "nightStartHour": 23,
+        "nightEndHour": 7,
+        "weekendIsNight": true,
+        "holidaysAreNight": true,
+        "scheduleRules": []
+      }
+    ],
+    "IT-CENTRE-NORTH": [
+      {
+        "id": "IT-Centre-North_FLAT_24_7",
+        "name": "ARERA Tariffa TD + Oneri (24/7 Flat)",
+        "dayFeeCents": 4.788,
+        "nightFeeCents": 4.788,
+        "nightStartHour": 23,
+        "nightEndHour": 7,
+        "weekendIsNight": false,
+        "holidaysAreNight": false,
+        "scheduleRules": []
+      },
+      {
+        "id": "IT-Centre-North_DAY_NIGHT",
+        "name": "ARERA Tariffa TD (F1–F3 Same Grid Rate)",
+        "dayFeeCents": 4.788,
+        "nightFeeCents": 4.788,
+        "nightStartHour": 23,
+        "nightEndHour": 7,
+        "weekendIsNight": true,
+        "holidaysAreNight": true,
+        "scheduleRules": []
+      }
+    ],
+    "IT-CENTRE-SOUTH": [
+      {
+        "id": "IT-Centre-South_FLAT_24_7",
+        "name": "ARERA Tariffa TD + Oneri (24/7 Flat)",
+        "dayFeeCents": 4.788,
+        "nightFeeCents": 4.788,
+        "nightStartHour": 23,
+        "nightEndHour": 7,
+        "weekendIsNight": false,
+        "holidaysAreNight": false,
+        "scheduleRules": []
+      },
+      {
+        "id": "IT-Centre-South_DAY_NIGHT",
+        "name": "ARERA Tariffa TD (F1–F3 Same Grid Rate)",
+        "dayFeeCents": 4.788,
+        "nightFeeCents": 4.788,
+        "nightStartHour": 23,
+        "nightEndHour": 7,
+        "weekendIsNight": true,
+        "holidaysAreNight": true,
+        "scheduleRules": []
+      }
+    ],
+    "IT-SOUTH": [
+      {
+        "id": "IT-South_FLAT_24_7",
+        "name": "ARERA Tariffa TD + Oneri (24/7 Flat)",
+        "dayFeeCents": 4.788,
+        "nightFeeCents": 4.788,
+        "nightStartHour": 23,
+        "nightEndHour": 7,
+        "weekendIsNight": false,
+        "holidaysAreNight": false,
+        "scheduleRules": []
+      },
+      {
+        "id": "IT-South_DAY_NIGHT",
+        "name": "ARERA Tariffa TD (F1–F3 Same Grid Rate)",
+        "dayFeeCents": 4.788,
+        "nightFeeCents": 4.788,
+        "nightStartHour": 23,
+        "nightEndHour": 7,
+        "weekendIsNight": true,
+        "holidaysAreNight": true,
+        "scheduleRules": []
+      }
+    ],
+    "IT-SICILY": [
+      {
+        "id": "IT-Sicily_FLAT_24_7",
+        "name": "ARERA Tariffa TD + Oneri (24/7 Flat)",
+        "dayFeeCents": 4.788,
+        "nightFeeCents": 4.788,
+        "nightStartHour": 23,
+        "nightEndHour": 7,
+        "weekendIsNight": false,
+        "holidaysAreNight": false,
+        "scheduleRules": []
+      },
+      {
+        "id": "IT-Sicily_DAY_NIGHT",
+        "name": "ARERA Tariffa TD (F1–F3 Same Grid Rate)",
+        "dayFeeCents": 4.788,
+        "nightFeeCents": 4.788,
+        "nightStartHour": 23,
+        "nightEndHour": 7,
+        "weekendIsNight": true,
+        "holidaysAreNight": true,
+        "scheduleRules": []
+      }
+    ],
+    "IT-SARDINIA": [
+      {
+        "id": "IT-Sardinia_FLAT_24_7",
+        "name": "ARERA Tariffa TD + Oneri (24/7 Flat)",
+        "dayFeeCents": 4.788,
+        "nightFeeCents": 4.788,
+        "nightStartHour": 23,
+        "nightEndHour": 7,
+        "weekendIsNight": false,
+        "holidaysAreNight": false,
+        "scheduleRules": []
+      },
+      {
+        "id": "IT-Sardinia_DAY_NIGHT",
+        "name": "ARERA Tariffa TD (F1–F3 Same Grid Rate)",
+        "dayFeeCents": 4.788,
+        "nightFeeCents": 4.788,
+        "nightStartHour": 23,
+        "nightEndHour": 7,
+        "weekendIsNight": true,
+        "holidaysAreNight": true,
+        "scheduleRules": []
+      }
+    ],
+    "PL": [
+      {
+        "id": "PL_DAY_NIGHT",
+        "name": "PGE Dystrybucja (Taryfa G12w)",
+        "dayFeeCents": 9.402,
+        "nightFeeCents": 1.531,
+        "nightStartHour": 22,
+        "nightEndHour": 6,
+        "weekendIsNight": true,
+        "holidaysAreNight": true,
+        "scheduleRules": [
+          {
+            "dayTypes": [
+              "weekday"
+            ],
+            "hours": [
+              [
+                13,
+                15
+              ]
+            ],
+            "feeCents": 1.531,
+            "tier": "weekday_midday_offpeak"
+          }
+        ]
+      },
+      {
+        "id": "PL_PGE_G12",
+        "name": "PGE Dystrybucja (Taryfa G12)",
+        "dayFeeCents": 9.768,
+        "nightFeeCents": 2.466,
+        "nightStartHour": 22,
+        "nightEndHour": 6,
+        "weekendIsNight": false,
+        "holidaysAreNight": false,
+        "scheduleRules": [
+          {
+            "dayTypes": [
+              "all"
+            ],
+            "hours": [
+              [
+                13,
+                15
+              ]
+            ],
+            "feeCents": 2.466,
+            "tier": "midday_offpeak"
+          }
+        ]
+      },
+      {
+        "id": "PL_FLAT_24_7",
+        "name": "PGE Dystrybucja (Taryfa G11 24/7)",
+        "dayFeeCents": 8.543,
+        "nightFeeCents": 8.543,
+        "nightStartHour": 22,
+        "nightEndHour": 6,
+        "weekendIsNight": false,
+        "holidaysAreNight": false,
+        "scheduleRules": []
+      }
+    ],
+    "CZ": [
+      {
+        "id": "CZ_DAY_NIGHT",
+        "name": "ČEZ Distribuce (D27d EV Tarif)",
+        "dayFeeCents": 9.232,
+        "nightFeeCents": 0.477,
+        "nightStartHour": 22,
+        "nightEndHour": 6,
+        "weekendIsNight": false,
+        "holidaysAreNight": false,
+        "scheduleRules": []
+      },
+      {
+        "id": "CZ_FLAT_24_7",
+        "name": "ČEZ Distribuce (D02d Standard 24/7)",
+        "dayFeeCents": 8.519,
+        "nightFeeCents": 8.519,
+        "nightStartHour": 22,
+        "nightEndHour": 6,
+        "weekendIsNight": false,
+        "holidaysAreNight": false,
+        "scheduleRules": []
+      }
+    ],
+    "SK": [
+      {
+        "id": "SK_DAY_NIGHT",
+        "name": "ZSDIS (D3 Aktiv / ex-DD4)",
+        "dayFeeCents": 1.143,
+        "nightFeeCents": 1.143,
+        "nightStartHour": 22,
+        "nightEndHour": 6,
+        "weekendIsNight": false,
+        "holidaysAreNight": false,
+        "scheduleRules": []
+      },
+      {
+        "id": "SK_FLAT_24_7",
+        "name": "ZSDIS (DD2 / D2 DomovKlasik 24/7)",
+        "dayFeeCents": 2.145,
+        "nightFeeCents": 2.145,
+        "nightStartHour": 22,
+        "nightEndHour": 6,
+        "weekendIsNight": false,
+        "holidaysAreNight": false,
+        "scheduleRules": []
+      }
+    ],
+    "HU": [
+      {
+        "id": "HU_DAY_NIGHT",
+        "name": "MEKH RHD (A1 / B Vezérelt)",
+        "dayFeeCents": 6.33,
+        "nightFeeCents": 4.377,
+        "nightStartHour": 22,
+        "nightEndHour": 6,
+        "weekendIsNight": false,
+        "holidaysAreNight": false,
+        "scheduleRules": []
+      },
+      {
+        "id": "HU_FLAT_24_7",
+        "name": "MEKH RHD (A1 Standard 24/7)",
+        "dayFeeCents": 6.33,
+        "nightFeeCents": 6.33,
+        "nightStartHour": 22,
+        "nightEndHour": 6,
+        "weekendIsNight": false,
+        "holidaysAreNight": false,
+        "scheduleRules": []
+      }
+    ],
+    "RO": [
+      {
+        "id": "RO_DAY_NIGHT",
+        "name": "Rețele Electrice România (JT 24/7)",
+        "dayFeeCents": 6.852,
+        "nightFeeCents": 6.852,
+        "nightStartHour": 22,
+        "nightEndHour": 6,
+        "weekendIsNight": false,
+        "holidaysAreNight": false,
+        "scheduleRules": []
+      },
+      {
+        "id": "RO_FLAT_24_7",
+        "name": "Rețele Electrice România (Standard 24/7 Flat)",
+        "dayFeeCents": 6.852,
+        "nightFeeCents": 6.852,
+        "nightStartHour": 22,
+        "nightEndHour": 6,
+        "weekendIsNight": false,
+        "holidaysAreNight": false,
+        "scheduleRules": []
+      },
+      {
+        "id": "RO_DEER_FLAT_24_7",
+        "name": "DEER (Distribuție Energie Electrică România JT)",
+        "dayFeeCents": 7.561,
+        "nightFeeCents": 7.561,
+        "nightStartHour": 22,
+        "nightEndHour": 6,
+        "weekendIsNight": false,
+        "holidaysAreNight": false,
+        "scheduleRules": []
+      },
+      {
+        "id": "RO_DEO_FLAT_24_7",
+        "name": "Distribuție Energie Oltenia (JT 24/7)",
+        "dayFeeCents": 7.149,
+        "nightFeeCents": 7.149,
+        "nightStartHour": 22,
+        "nightEndHour": 6,
+        "weekendIsNight": false,
+        "holidaysAreNight": false,
+        "scheduleRules": []
+      }
+    ],
+    "BG": [
+      {
+        "id": "BG_DAY_NIGHT",
+        "name": "Electrohold / ЕРМ Запад (Мрежови услуги 24/7)",
+        "dayFeeCents": 3.557,
+        "nightFeeCents": 3.557,
+        "nightStartHour": 22,
+        "nightEndHour": 6,
+        "weekendIsNight": false,
+        "holidaysAreNight": false,
+        "scheduleRules": []
+      },
+      {
+        "id": "BG_FLAT_24_7",
+        "name": "Electrohold / ЕРМ Запад (Standard 24/7)",
+        "dayFeeCents": 3.557,
+        "nightFeeCents": 3.557,
+        "nightStartHour": 22,
+        "nightEndHour": 6,
+        "weekendIsNight": false,
+        "holidaysAreNight": false,
+        "scheduleRules": []
+      },
+      {
+        "id": "BG_EVN_FLAT_24_7",
+        "name": "EVN / ЕР Юг (Мрежови услуги 24/7)",
+        "dayFeeCents": 3.585,
+        "nightFeeCents": 3.585,
+        "nightStartHour": 22,
+        "nightEndHour": 6,
+        "weekendIsNight": false,
+        "holidaysAreNight": false,
+        "scheduleRules": []
+      }
+    ],
+    "SI": [
+      {
+        "id": "SI_DAY_NIGHT",
+        "name": "SODO Omrežnina (5 časovnih blokov)",
+        "dayFeeCents": 2.217,
+        "nightFeeCents": 1.299,
+        "nightStartHour": 22,
+        "nightEndHour": 6,
+        "weekendIsNight": true,
+        "holidaysAreNight": true,
+        "scheduleRules": [
+          {
+            "months": [
+              11,
+              12,
+              1,
+              2
+            ],
+            "dayTypes": [
+              "weekday"
+            ],
+            "hours": [
+              [
+                7,
+                14
+              ],
+              [
+                16,
+                20
+              ]
+            ],
+            "feeCents": 2.217,
+            "tier": "high_season_weekday_block_1"
+          },
+          {
+            "months": [
+              11,
+              12,
+              1,
+              2
+            ],
+            "dayTypes": [
+              "weekday"
+            ],
+            "hours": [
+              [
+                6,
+                7
+              ],
+              [
+                14,
+                16
+              ],
+              [
+                20,
+                22
+              ]
+            ],
+            "feeCents": 1.998,
+            "tier": "high_season_weekday_block_2"
+          },
+          {
+            "months": [
+              11,
+              12,
+              1,
+              2
+            ],
+            "dayTypes": [
+              "weekday"
+            ],
+            "hours": [
+              [
+                22,
+                6
+              ]
+            ],
+            "feeCents": 1.717,
+            "tier": "high_season_weekday_block_3"
+          },
+          {
+            "months": [
+              11,
+              12,
+              1,
+              2
+            ],
+            "dayTypes": [
+              "weekend",
+              "holiday"
+            ],
+            "hours": [
+              [
+                7,
+                14
+              ],
+              [
+                16,
+                20
+              ]
+            ],
+            "feeCents": 1.998,
+            "tier": "high_season_nonworkday_block_2"
+          },
+          {
+            "months": [
+              11,
+              12,
+              1,
+              2
+            ],
+            "dayTypes": [
+              "weekend",
+              "holiday"
+            ],
+            "hours": [
+              [
+                6,
+                7
+              ],
+              [
+                14,
+                16
+              ],
+              [
+                20,
+                22
+              ]
+            ],
+            "feeCents": 1.717,
+            "tier": "high_season_nonworkday_block_3"
+          },
+          {
+            "months": [
+              11,
+              12,
+              1,
+              2
+            ],
+            "dayTypes": [
+              "weekend",
+              "holiday"
+            ],
+            "hours": [
+              [
+                22,
+                6
+              ]
+            ],
+            "feeCents": 1.805,
+            "tier": "high_season_nonworkday_block_4"
+          },
+          {
+            "months": [
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10
+            ],
+            "dayTypes": [
+              "weekday"
+            ],
+            "hours": [
+              [
+                7,
+                14
+              ],
+              [
+                16,
+                20
+              ]
+            ],
+            "feeCents": 1.998,
+            "tier": "low_season_weekday_block_2"
+          },
+          {
+            "months": [
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10
+            ],
+            "dayTypes": [
+              "weekday"
+            ],
+            "hours": [
+              [
+                6,
+                7
+              ],
+              [
+                14,
+                16
+              ],
+              [
+                20,
+                22
+              ]
+            ],
+            "feeCents": 1.717,
+            "tier": "low_season_weekday_block_3"
+          },
+          {
+            "months": [
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10
+            ],
+            "dayTypes": [
+              "weekday"
+            ],
+            "hours": [
+              [
+                22,
+                6
+              ]
+            ],
+            "feeCents": 1.805,
+            "tier": "low_season_weekday_block_4"
+          },
+          {
+            "months": [
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10
+            ],
+            "dayTypes": [
+              "weekend",
+              "holiday"
+            ],
+            "hours": [
+              [
+                7,
+                14
+              ],
+              [
+                16,
+                20
+              ]
+            ],
+            "feeCents": 1.717,
+            "tier": "low_season_nonworkday_block_3"
+          },
+          {
+            "months": [
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10
+            ],
+            "dayTypes": [
+              "weekend",
+              "holiday"
+            ],
+            "hours": [
+              [
+                6,
+                7
+              ],
+              [
+                14,
+                16
+              ],
+              [
+                20,
+                22
+              ]
+            ],
+            "feeCents": 1.805,
+            "tier": "low_season_nonworkday_block_4"
+          },
+          {
+            "months": [
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10
+            ],
+            "dayTypes": [
+              "weekend",
+              "holiday"
+            ],
+            "hours": [
+              [
+                22,
+                6
+              ]
+            ],
+            "feeCents": 1.299,
+            "tier": "low_season_nonworkday_block_5"
+          }
+        ]
+      }
+    ],
+    "HR": [
+      {
+        "id": "HR_DAY_NIGHT",
+        "name": "HEP ODS (Bijeli tarifni model VT/NT)",
+        "dayFeeCents": 6.57,
+        "nightFeeCents": 2.869,
+        "nightStartHour": 21,
+        "nightEndHour": 7,
+        "weekendIsNight": false,
+        "holidaysAreNight": false,
+        "scheduleRules": [
+          {
+            "dst": "winter",
+            "dayTypes": [
+              "all"
+            ],
+            "hours": [
+              [
+                21,
+                7
+              ]
+            ],
+            "feeCents": 2.869,
+            "tier": "winter_nt"
+          },
+          {
+            "dst": "winter",
+            "dayTypes": [
+              "all"
+            ],
+            "hours": [
+              [
+                7,
+                21
+              ]
+            ],
+            "feeCents": 6.57,
+            "tier": "winter_vt"
+          },
+          {
+            "dst": "summer",
+            "dayTypes": [
+              "all"
+            ],
+            "hours": [
+              [
+                22,
+                8
+              ]
+            ],
+            "feeCents": 2.869,
+            "tier": "summer_nt"
+          },
+          {
+            "dst": "summer",
+            "dayTypes": [
+              "all"
+            ],
+            "hours": [
+              [
+                8,
+                22
+              ]
+            ],
+            "feeCents": 6.57,
+            "tier": "summer_vt"
+          }
+        ]
+      },
+      {
+        "id": "HR_FLAT_24_7",
+        "name": "HEP ODS (Plavi tarifni model 24/7)",
+        "dayFeeCents": 5.232,
+        "nightFeeCents": 5.232,
+        "nightStartHour": 21,
+        "nightEndHour": 7,
+        "weekendIsNight": false,
+        "holidaysAreNight": false,
+        "scheduleRules": []
+      }
+    ],
+    "GR": [
+      {
+        "id": "GR_DAY_NIGHT",
+        "name": "ΔΕΔΔΗΕ / ΑΔΜΗΕ (Γ1Ν Διζωνικό - ΧΧΔ+ΧΧΣ)",
+        "dayFeeCents": 1.5,
+        "nightFeeCents": 1.5,
+        "nightStartHour": 2,
+        "nightEndHour": 5,
+        "weekendIsNight": false,
+        "holidaysAreNight": false,
+        "scheduleRules": []
+      },
+      {
+        "id": "GR_FLAT_24_7",
+        "name": "ΔΕΔΔΗΕ / ΑΔΜΗΕ (Γ1 Standard 24/7)",
+        "dayFeeCents": 1.5,
+        "nightFeeCents": 1.5,
+        "nightStartHour": 2,
+        "nightEndHour": 5,
+        "weekendIsNight": false,
+        "holidaysAreNight": false,
+        "scheduleRules": []
+      }
+    ],
+    "RS": [
+      {
+        "id": "RS_DAY_NIGHT",
+        "name": "Elektrodistribucija Srbije (Pristup sistemu VT/NT)",
+        "dayFeeCents": 3.892,
+        "nightFeeCents": 0.973,
+        "nightStartHour": 22,
+        "nightEndHour": 6,
+        "weekendIsNight": false,
+        "holidaysAreNight": false,
+        "scheduleRules": []
+      },
+      {
+        "id": "RS_FLAT_24_7",
+        "name": "Elektrodistribucija Srbije (Jednotarifno 24/7)",
+        "dayFeeCents": 3.405,
+        "nightFeeCents": 3.405,
+        "nightStartHour": 22,
+        "nightEndHour": 6,
+        "weekendIsNight": false,
+        "holidaysAreNight": false,
+        "scheduleRules": []
+      }
+    ]
+  }
+}
