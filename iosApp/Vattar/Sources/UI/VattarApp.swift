@@ -35,16 +35,17 @@ private struct RootContentView: View {
                     )
                     .navigationBarTitleDisplayMode(.inline)
                     .toolbar {
-                        ToolbarItem(placement: .navigationBarLeading) {
+                        ToolbarItem(placement: .principal) {
                             HStack(spacing: 8) {
                                 Image("VattarLogo")
                                     .resizable()
                                     .scaledToFit()
                                     .frame(width: 28, height: 28)
-                                    .clipShape(RoundedRectangle(cornerRadius: 7))
+                                    .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
                                 Text(L10n.str("app_name"))
                                     .font(.headline)
                                     .fontWeight(.bold)
+                                    .fixedSize()
                             }
                         }
                         ToolbarItemGroup(placement: .navigationBarTrailing) {
