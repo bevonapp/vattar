@@ -29,6 +29,8 @@ private val Context.vattarDataStore by preferencesDataStore(name = "vattar_setti
 
 @Serializable
 data class MeterPricingOverride(
+    val biddingZone: String? = null,
+    val tariffPresetId: String? = null,
     val energyPricingMode: EnergyPricingMode = EnergyPricingMode.SPOT,
     val fixedEnergyFlatCentsPerKwh: Double = 0.0,
     val fixedEnergyDayCentsPerKwh: Double = 0.0,
@@ -86,6 +88,8 @@ data class AppSettings(
             0.0
         }
         return base.copy(
+            biddingZone = override.biddingZone?.takeIf { it.isNotBlank() } ?: base.biddingZone,
+            tariffPresetId = if (override.useCustomGridFees) null else (override.tariffPresetId ?: base.tariffPresetId),
             energyPricingMode = override.energyPricingMode,
             fixedEnergyFlatCentsPerKwh = override.fixedEnergyFlatCentsPerKwh,
             fixedEnergyDayCentsPerKwh = override.fixedEnergyDayCentsPerKwh,
@@ -93,8 +97,8 @@ data class AppSettings(
             fixedEnergyNightStartHour = override.fixedEnergyNightStartHour.coerceIn(0, 23),
             fixedEnergyNightEndHour = override.fixedEnergyNightEndHour.coerceIn(0, 23),
             supplierMarginEurPerKwh = safeMargin,
-            customDayGridFeeCents = if (override.useCustomGridFees) override.customDayGridFeeCents else base.customDayGridFeeCents,
-            customNightGridFeeCents = if (override.useCustomGridFees) override.customNightGridFeeCents else base.customNightGridFeeCents
+            customDayGridFeeCents = if (override.useCustomGridFees) override.customDayGridFeeCents else null,
+            customNightGridFeeCents = if (override.useCustomGridFees) override.customNightGridFeeCents else null
         )
     }
     fun toBillingConfig(defaultFixedFeeLabel: String): BillingConfig {

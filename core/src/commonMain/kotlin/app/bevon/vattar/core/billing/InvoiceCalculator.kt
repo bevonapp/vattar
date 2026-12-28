@@ -191,14 +191,18 @@ object InvoiceCalculator {
         meterConfigs: List<Pair<MeterReadingSeries, BillingConfig>>,
         spotPrices: List<SpotPricePoint>,
         defaultConfig: BillingConfig,
-        tariffCatalog: GridTariffCatalog
+        tariffCatalog: GridTariffCatalog,
+        spotPricesByZone: Map<String, List<SpotPricePoint>> = emptyMap()
     ): InvoiceSummary {
-        val zoneInfo = EuropeanBiddingZones.findByCode(defaultConfig.biddingZone)
+        val primaryConfig = if (meterConfigs.size == 1) meterConfigs.first().second else defaultConfig
+        val zoneInfo = EuropeanBiddingZones.findByCode(primaryConfig.biddingZone)
         val timeZone = TimeZone.of(zoneInfo.timezone)
-        val spotLookup = SpotPriceLookup(spotPrices)
+        val defaultSpotLookup = SpotPriceLookup(spotPrices)
+        val spotLookupsByZone = spotPricesByZone.mapKeys { it.key.trim().uppercase() }
+            .mapValues { SpotPriceLookup(it.value) }
         val periodReferenceDate = Instant.fromEpochSeconds(period.startEpochSeconds)
             .toLocalDateTime(timeZone).date
-        val vatRate = defaultConfig.customVatRate ?: tariffCatalog.resolveVatRate(zoneInfo.code, periodReferenceDate)
+        val vatRate = primaryConfig.customVatRate ?: tariffCatalog.resolveVatRate(zoneInfo.code, periodReferenceDate)
         val adValoremRate = tariffCatalog.resolveAdValoremTaxRate(zoneInfo.code)
 
         var missingSpotCount = 0
@@ -213,6 +217,7 @@ object InvoiceCalculator {
         val breakdowns = meterConfigs.map { (series, config) ->
             val meterZone = EuropeanBiddingZones.findByCode(config.biddingZone)
             val meterTz = TimeZone.of(meterZone.timezone)
+            val spotLookup = spotLookupsByZone[meterZone.code] ?: defaultSpotLookup
             val basePreset = tariffCatalog.findPreset(meterZone.code, config.tariffPresetId)
                 ?: GridTariffPreset(
                     id = "${meterZone.code}_CUSTOM",

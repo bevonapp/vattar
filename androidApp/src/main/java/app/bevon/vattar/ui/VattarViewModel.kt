@@ -350,15 +350,24 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
         previewJob?.cancel()
         previewJob = viewModelScope.launch {
             val settings = settingsRepo.settingsFlow.first()
-            val zoneInfo = EuropeanBiddingZones.findByCode(settings.biddingZone)
+            val defaultFixedLabel = settingsRepo.defaultFixedFeeLabel()
+            val perMeterConfigs = metersToBill.associate { it.id to settings.billingConfigForMeter(it.id, defaultFixedLabel) }
+            val primaryZoneCode = if (metersToBill.size == 1) {
+                perMeterConfigs[metersToBill.first().id]?.biddingZone ?: settings.biddingZone
+            } else {
+                settings.biddingZone
+            }
+            val zoneInfo = EuropeanBiddingZones.findByCode(primaryZoneCode)
             val tz = TimeZone.of(zoneInfo.timezone)
             val period = BillingPeriod.previousCalendarMonth(timeZone = tz)
 
             _uiState.update { it.copy(isLoadingPreview = true, previewProgress = 0f, errorMessage = null) }
             try {
-                val defaultFixedLabel = settingsRepo.defaultFixedFeeLabel()
-                val perMeterConfigs = metersToBill.associate { it.id to settings.billingConfigForMeter(it.id, defaultFixedLabel) }
-                val needsSpot = perMeterConfigs.values.any { it.energyPricingMode == EnergyPricingMode.SPOT }
+                val neededZones = perMeterConfigs.values
+                    .filter { it.energyPricingMode == EnergyPricingMode.SPOT }
+                    .map { EuropeanBiddingZones.findByCode(it.biddingZone).code }
+                    .toSet()
+                val needsSpot = neededZones.isNotEmpty()
                 val perMeterProgress = ConcurrentHashMap<String, Float>()
                 val meterCount = metersToBill.size.coerceAtLeast(1)
                 val meterWeight = if (needsSpot) 0.80f else 1.0f
@@ -372,25 +381,29 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
                     _uiState.update { it.copy(previewProgress = total) }
                 }
 
-                val (seriesList, spotPrices) = coroutineScope {
+                val (seriesList, spotPricesByZone) = coroutineScope {
                     val spotDeferred = async {
                         if (needsSpot) {
-                            val res = intervalCache.getOrFetchSpotPrices(
-                                biddingZone = zoneInfo.code,
-                                fromEpochSeconds = period.startEpochSeconds,
-                                toEpochSeconds = period.endEpochSeconds
-                            ) { missFrom, missTo ->
-                                spotPriceClient.fetchHistoricalPrices(
-                                    biddingZone = zoneInfo.code,
-                                    fromEpochSeconds = missFrom,
-                                    toEpochSeconds = missTo
-                                )
-                            }
+                            val map = neededZones.map { zCode ->
+                                async {
+                                    zCode to intervalCache.getOrFetchSpotPrices(
+                                        biddingZone = zCode,
+                                        fromEpochSeconds = period.startEpochSeconds,
+                                        toEpochSeconds = period.endEpochSeconds
+                                    ) { missFrom, missTo ->
+                                        spotPriceClient.fetchHistoricalPrices(
+                                            biddingZone = zCode,
+                                            fromEpochSeconds = missFrom,
+                                            toEpochSeconds = missTo
+                                        )
+                                    }
+                                }
+                            }.awaitAll().toMap()
                             spotDone = true
                             publishPreviewProgress()
-                            res
+                            map
                         } else {
-                            emptyList()
+                            emptyMap()
                         }
                     }
                     val meterDeferreds = metersToBill.map { meter ->
@@ -425,9 +438,10 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
                 val invoice = InvoiceCalculator.calculatePerMeter(
                     period = period,
                     meterConfigs = seriesList.map { it to (perMeterConfigs[it.meter.id] ?: defaultConfig) },
-                    spotPrices = spotPrices,
+                    spotPrices = spotPricesByZone[zoneInfo.code].orEmpty(),
                     defaultConfig = defaultConfig,
-                    tariffCatalog = tariffCatalog
+                    tariffCatalog = tariffCatalog,
+                    spotPricesByZone = spotPricesByZone
                 )
 
                 val effectiveHeader = if (metersToBill.size == 1) {
@@ -588,7 +602,11 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
             val perMeterConfigs = meterPairs.associate { (m, _) ->
                 m.id to settings.billingConfigForMeter(m.id, defaultFixedLabel)
             }
-            val needsSpot = perMeterConfigs.values.any { it.energyPricingMode == EnergyPricingMode.SPOT }
+            val neededZones = perMeterConfigs.values
+                .filter { it.energyPricingMode == EnergyPricingMode.SPOT }
+                .map { EuropeanBiddingZones.findByCode(it.biddingZone).code }
+                .toSet()
+            val needsSpot = neededZones.isNotEmpty()
             val perMeterProgress = ConcurrentHashMap<String, Float>()
             val meterCount = meterPairs.size.coerceAtLeast(1)
             val meterWeight = if (needsSpot) 0.80f else 1.0f
@@ -602,25 +620,29 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
                 _uiState.update { it.copy(loadingProgress = total) }
             }
 
-            val (spotPrices, perMeterData) = coroutineScope {
+            val (spotPricesByZone, perMeterData) = coroutineScope {
                 val spotDeferred = async {
                     if (needsSpot) {
-                        val res = intervalCache.getOrFetchSpotPrices(
-                            biddingZone = zoneInfo.code,
-                            fromEpochSeconds = period.startEpochSeconds,
-                            toEpochSeconds = period.endEpochSeconds
-                        ) { missFrom, missTo ->
-                            spotPriceClient.fetchHistoricalPrices(
-                                biddingZone = zoneInfo.code,
-                                fromEpochSeconds = missFrom,
-                                toEpochSeconds = missTo
-                            )
-                        }
+                        val map = neededZones.map { zCode ->
+                            async {
+                                zCode to intervalCache.getOrFetchSpotPrices(
+                                    biddingZone = zCode,
+                                    fromEpochSeconds = period.startEpochSeconds,
+                                    toEpochSeconds = period.endEpochSeconds
+                                ) { missFrom, missTo ->
+                                    spotPriceClient.fetchHistoricalPrices(
+                                        biddingZone = zCode,
+                                        fromEpochSeconds = missFrom,
+                                        toEpochSeconds = missTo
+                                    )
+                                }
+                            }
+                        }.awaitAll().toMap()
                         spotDone = true
                         publishLoadingProgress()
-                        res
+                        map
                     } else {
-                        emptyList()
+                        emptyMap()
                     }
                 }
                 val meterDeferreds = meterPairs.map { (meter, rawName) ->
@@ -672,10 +694,11 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
                     val series = MeterReadingSeries(meter, intervals)
                     val meterCfg = perMeterConfigs[meter.id] ?: defaultConfig
                     validSeriesConfigs += (series to meterCfg)
+                    val meterZoneCode = EuropeanBiddingZones.findByCode(meterCfg.biddingZone).code
                     val summary = InvoiceCalculator.calculate(
                         period = period,
                         meterSeries = listOf(series),
-                        spotPrices = spotPrices,
+                        spotPrices = spotPricesByZone[meterZoneCode].orEmpty(),
                         config = meterCfg,
                         tariffCatalog = tariffCatalog
                     )
@@ -699,9 +722,10 @@ class VattarViewModel(application: Application) : AndroidViewModel(application) 
                 InvoiceCalculator.calculatePerMeter(
                     period = period,
                     meterConfigs = validSeriesConfigs,
-                    spotPrices = spotPrices,
+                    spotPrices = spotPricesByZone[zoneInfo.code].orEmpty(),
                     defaultConfig = defaultConfig,
-                    tariffCatalog = tariffCatalog
+                    tariffCatalog = tariffCatalog,
+                    spotPricesByZone = spotPricesByZone
                 )
             } else {
                 null

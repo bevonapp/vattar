@@ -292,6 +292,8 @@ fun VattarApp(viewModel: VattarViewModel) {
                     initialName = state.settings?.customNameForMeter(editingCard.meter.id) ?: editingCard.meter.name,
                     initialRecipient = state.settings?.recipientForMeter(editingCard.meter.id) ?: "",
                     initialOverride = state.settings?.pricingOverrideForMeter(editingCard.meter.id),
+                    defaultSettings = state.settings,
+                    catalog = viewModel.tariffCatalog,
                     onDismiss = { editingMeterId = null },
                     onConfirm = { newName, newRecipient, override ->
                         editingMeterId = null
@@ -1406,26 +1408,62 @@ private fun EditMeterDialog(
     initialName: String,
     initialRecipient: String,
     initialOverride: MeterPricingOverride?,
+    defaultSettings: AppSettings?,
+    catalog: GridTariffCatalog,
     onDismiss: () -> Unit,
     onConfirm: (String, String, MeterPricingOverride?) -> Unit
 ) {
     var name by rememberSaveable { mutableStateOf(initialName) }
     var recipient by rememberSaveable { mutableStateOf(initialRecipient) }
     var useCustomPricing by rememberSaveable { mutableStateOf(initialOverride != null) }
-    var modeName by rememberSaveable { mutableStateOf((initialOverride?.energyPricingMode ?: EnergyPricingMode.SPOT).name) }
+
+    var zoneCode by rememberSaveable {
+        mutableStateOf(initialOverride?.biddingZone ?: defaultSettings?.biddingZone ?: "EE")
+    }
+    val presets = remember(zoneCode) { catalog.presetsForZone(zoneCode) }
+    var presetId by rememberSaveable(zoneCode) {
+        mutableStateOf(
+            presets.firstOrNull { it.id == (initialOverride?.tariffPresetId ?: defaultSettings?.tariffPresetId) }?.id
+                ?: presets.firstOrNull()?.id
+        )
+    }
+    var zoneExpanded by remember { mutableStateOf(false) }
+    var presetExpanded by remember { mutableStateOf(false) }
+
+    var modeName by rememberSaveable {
+        mutableStateOf((initialOverride?.energyPricingMode ?: defaultSettings?.energyPricingMode ?: EnergyPricingMode.SPOT).name)
+    }
     val mode = EnergyPricingMode.entries.firstOrNull { it.name == modeName } ?: EnergyPricingMode.SPOT
     var modeExpanded by remember { mutableStateOf(false) }
 
-    var marginText by rememberSaveable { mutableStateOf(formatNum(initialOverride?.supplierMarginCentsPerKwh ?: 0.0, 2)) }
-    var flatText by rememberSaveable { mutableStateOf(formatNum(initialOverride?.fixedEnergyFlatCentsPerKwh ?: 0.0, 2)) }
-    var dayText by rememberSaveable { mutableStateOf(formatNum(initialOverride?.fixedEnergyDayCentsPerKwh ?: 0.0, 2)) }
-    var nightText by rememberSaveable { mutableStateOf(formatNum(initialOverride?.fixedEnergyNightCentsPerKwh ?: 0.0, 2)) }
-    var nightStartText by rememberSaveable { mutableStateOf((initialOverride?.fixedEnergyNightStartHour ?: 22).toString()) }
-    var nightEndText by rememberSaveable { mutableStateOf((initialOverride?.fixedEnergyNightEndHour ?: 7).toString()) }
+    var marginText by rememberSaveable {
+        mutableStateOf(formatNum(initialOverride?.supplierMarginCentsPerKwh ?: defaultSettings?.supplierMarginCentsPerKwh ?: 0.0, 2))
+    }
+    var flatText by rememberSaveable {
+        mutableStateOf(formatNum(initialOverride?.fixedEnergyFlatCentsPerKwh ?: defaultSettings?.fixedEnergyFlatCentsPerKwh ?: 0.0, 2))
+    }
+    var dayText by rememberSaveable {
+        mutableStateOf(formatNum(initialOverride?.fixedEnergyDayCentsPerKwh ?: defaultSettings?.fixedEnergyDayCentsPerKwh ?: 0.0, 2))
+    }
+    var nightText by rememberSaveable {
+        mutableStateOf(formatNum(initialOverride?.fixedEnergyNightCentsPerKwh ?: defaultSettings?.fixedEnergyNightCentsPerKwh ?: 0.0, 2))
+    }
+    var nightStartText by rememberSaveable {
+        mutableStateOf((initialOverride?.fixedEnergyNightStartHour ?: defaultSettings?.fixedEnergyNightStartHour ?: 22).toString())
+    }
+    var nightEndText by rememberSaveable {
+        mutableStateOf((initialOverride?.fixedEnergyNightEndHour ?: defaultSettings?.fixedEnergyNightEndHour ?: 7).toString())
+    }
 
-    var useCustomGrid by rememberSaveable { mutableStateOf(initialOverride?.useCustomGridFees ?: false) }
-    var gridDayText by rememberSaveable { mutableStateOf(formatNum(initialOverride?.customDayGridFeeCents ?: 0.0, 2)) }
-    var gridNightText by rememberSaveable { mutableStateOf(formatNum(initialOverride?.customNightGridFeeCents ?: 0.0, 2)) }
+    var useCustomGrid by rememberSaveable {
+        mutableStateOf(initialOverride?.useCustomGridFees ?: defaultSettings?.useCustomGridFees ?: false)
+    }
+    var gridDayText by rememberSaveable {
+        mutableStateOf(formatNum(initialOverride?.customDayGridFeeCents ?: defaultSettings?.customDayGridFeeCents ?: 0.0, 2))
+    }
+    var gridNightText by rememberSaveable {
+        mutableStateOf(formatNum(initialOverride?.customNightGridFeeCents ?: defaultSettings?.customNightGridFeeCents ?: 0.0, 2))
+    }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -1466,6 +1504,29 @@ private fun EditMeterDialog(
                 }
 
                 if (useCustomPricing) {
+                    ExposedDropdownMenuBox(expanded = zoneExpanded, onExpandedChange = { zoneExpanded = !zoneExpanded }) {
+                        OutlinedTextField(
+                            value = EuropeanBiddingZones.findByCode(zoneCode).displayName,
+                            onValueChange = {},
+                            readOnly = true,
+                            label = { Text(stringResource(R.string.settings_bidding_zone)) },
+                            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = zoneExpanded) },
+                            modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryNotEditable).fillMaxWidth()
+                        )
+                        ExposedDropdownMenu(expanded = zoneExpanded, onDismissRequest = { zoneExpanded = false }) {
+                            EuropeanBiddingZones.all.forEach { zone ->
+                                DropdownMenuItem(
+                                    text = { Text(zone.displayName) },
+                                    onClick = {
+                                        zoneCode = zone.code
+                                        presetId = catalog.presetsForZone(zone.code).firstOrNull()?.id
+                                        zoneExpanded = false
+                                    }
+                                )
+                            }
+                        }
+                    }
+
                     val activeModeLabel = when (mode) {
                         EnergyPricingMode.SPOT -> stringResource(R.string.settings_energy_mode_spot)
                         EnergyPricingMode.FIXED_FLAT -> stringResource(R.string.settings_energy_mode_fixed_flat)
@@ -1555,17 +1616,40 @@ private fun EditMeterDialog(
                         }
                     }
 
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text(
-                            text = stringResource(R.string.settings_grid_custom_option),
-                            style = MaterialTheme.typography.bodyMedium,
-                            modifier = Modifier.weight(1f).padding(end = 8.dp)
+                    val customGridLabel = stringResource(R.string.settings_grid_custom_option)
+                    ExposedDropdownMenuBox(expanded = presetExpanded, onExpandedChange = { presetExpanded = !presetExpanded }) {
+                        val activeGridName = if (useCustomGrid) {
+                            customGridLabel
+                        } else {
+                            presets.firstOrNull { it.id == presetId }?.name ?: presets.firstOrNull()?.name ?: customGridLabel
+                        }
+                        OutlinedTextField(
+                            value = activeGridName,
+                            onValueChange = {},
+                            readOnly = true,
+                            label = { Text(stringResource(R.string.settings_grid_tariff)) },
+                            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = presetExpanded) },
+                            modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryNotEditable).fillMaxWidth()
                         )
-                        Switch(checked = useCustomGrid, onCheckedChange = { useCustomGrid = it })
+                        ExposedDropdownMenu(expanded = presetExpanded, onDismissRequest = { presetExpanded = false }) {
+                            presets.forEach { preset ->
+                                DropdownMenuItem(
+                                    text = { Text(preset.name) },
+                                    onClick = {
+                                        useCustomGrid = false
+                                        presetId = preset.id
+                                        presetExpanded = false
+                                    }
+                                )
+                            }
+                            DropdownMenuItem(
+                                text = { Text(customGridLabel) },
+                                onClick = {
+                                    useCustomGrid = true
+                                    presetExpanded = false
+                                }
+                            )
+                        }
                     }
 
                     if (useCustomGrid) {
@@ -1595,6 +1679,8 @@ private fun EditMeterDialog(
                     fun parseDec(s: String) = (s.replace(',', '.').toDoubleOrNull() ?: 0.0).coerceAtLeast(0.0)
                     val override = if (useCustomPricing) {
                         MeterPricingOverride(
+                            biddingZone = zoneCode,
+                            tariffPresetId = if (useCustomGrid) null else presetId,
                             energyPricingMode = mode,
                             fixedEnergyFlatCentsPerKwh = parseDec(flatText),
                             fixedEnergyDayCentsPerKwh = parseDec(dayText),
