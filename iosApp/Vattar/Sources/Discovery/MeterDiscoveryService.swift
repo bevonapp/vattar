@@ -255,25 +255,27 @@ final class MeterDiscoveryService {
 }
 
 /// Collects Bonjour service discoveries and resolves them to IPv4/host candidates.
-private final class MdnsCandidateCollector: NSObject, NetServiceDelegate {
+private final class MdnsCandidateCollector: @unchecked Sendable {
     private let lock = NSLock()
     private var serviceSpecs: Set<String> = []
     private var entries: [(name: String, type: String, domain: String)] = []
 
     func addService(name: String, type: String, domain: String) {
         let key = "\(name)|\(type)|\(domain)"
-        lock.lock()
-        if !serviceSpecs.contains(key) {
-            serviceSpecs.insert(key)
-            entries.append((name, type, domain))
+        lock.withLock {
+            if !serviceSpecs.contains(key) {
+                serviceSpecs.insert(key)
+                entries.append((name, type, domain))
+            }
         }
-        lock.unlock()
+    }
+
+    private func snapshotEntries() -> [(name: String, type: String, domain: String)] {
+        lock.withLock { entries }
     }
 
     func resolveAll() async -> [(String, Int)] {
-        lock.lock()
-        let snapshot = entries
-        lock.unlock()
+        let snapshot = snapshotEntries()
         guard !snapshot.isEmpty else { return [] }
 
         return await withTaskGroup(of: (String, Int)?.self) { group in
@@ -293,22 +295,21 @@ private final class MdnsCandidateCollector: NSObject, NetServiceDelegate {
     }
 }
 
-private final class SingleNetServiceResolver: NSObject, NetServiceDelegate {
+private final class SingleNetServiceResolver: NSObject, NetServiceDelegate, @unchecked Sendable {
     private var continuation: CheckedContinuation<(String, Int)?, Never>?
     private var service: NetService?
     private var selfRetain: SingleNetServiceResolver?
 
+    @MainActor
     static func resolve(name: String, type: String, domain: String) async -> (String, Int)? {
         await withCheckedContinuation { cont in
             let resolver = SingleNetServiceResolver()
             resolver.continuation = cont
             resolver.selfRetain = resolver
-            DispatchQueue.main.async {
-                let svc = NetService(domain: domain, type: type, name: name)
-                resolver.service = svc
-                svc.delegate = resolver
-                svc.resolve(withTimeout: 1.5)
-            }
+            let svc = NetService(domain: domain, type: type, name: name)
+            resolver.service = svc
+            svc.delegate = resolver
+            svc.resolve(withTimeout: 1.5)
         }
     }
 
