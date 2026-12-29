@@ -8,6 +8,9 @@
     <base-config cleartextTrafficPermitted="true" />
     <domain-config cleartextTrafficPermitted="false">
         <domain includeSubdomains="true">dashboard.elering.ee</domain>
+        <domain includeSubdomains="true">api.energidataservice.dk</domain>
+        <domain includeSubdomains="true">api.awattar.de</domain>
+        <domain includeSubdomains="true">api.awattar.at</domain>
         <domain includeSubdomains="true">api.energy-charts.info</domain>
         <domain includeSubdomains="true">shelly.cloud</domain>
     </domain-config>

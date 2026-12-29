@@ -8,6 +8,8 @@ import io.ktor.client.request.parameter
 import io.ktor.http.isSuccess
 import kotlinx.coroutines.CancellationException
 import kotlinx.datetime.Instant
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -28,12 +30,13 @@ data class SpotPricePoint(
 )
 
 /**
- * European historical day-ahead electricity spot price client.
+ * Multi-source European historical day-ahead electricity spot price client.
  *
- * - Primary for EE, FI, LV, LT: Elering Live public API (`dashboard.elering.ee/api/nps/price`)
- *   for low-latency (~130 ms) Nordic/Baltic reliability, falling back automatically to Energy-Charts.
- * - Primary for all other European bidding zones (and fallback): Energy-Charts public API
- *   by Fraunhofer ISE (`api.energy-charts.info/price`, CC BY 4.0).
+ * Uses fast, free, zero-API-key public European sources with automatic failover:
+ * - **EE, FI, LV, LT:** Elering Live (`dashboard.elering.ee`) → Energy-Charts fallback
+ * - **DK1, DK2, NO2, SE3, SE4:** Energinet Energi Data Service (`api.energidataservice.dk`) → Energy-Charts fallback
+ * - **DE-LU, AT:** aWATTar (`api.awattar.de` / `api.awattar.at`) ↔ Energy-Charts fallback
+ * - **All other European zones:** Energy-Charts by Fraunhofer ISE (`api.energy-charts.info`, CC BY 4.0)
  */
 class SpotPriceClient(
     private val httpClient: HttpClient,
@@ -47,21 +50,45 @@ class SpotPriceClient(
     ): List<SpotPricePoint> {
         if (toEpochSeconds <= fromEpochSeconds) return emptyList()
         val zone = biddingZone.trim().uppercase()
-        val eleringKey = ELERING_ZONES[zone]
 
-        if (eleringKey != null) {
+        // 1. Baltic & Finland: fast Elering Live primary
+        ELERING_ZONES[zone]?.let { eleringKey ->
             try {
                 val points = fetchFromElering(eleringKey, fromEpochSeconds, toEpochSeconds)
                 if (points.isNotEmpty()) return points
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
-                // Fall through to Energy-Charts fallback
+                // Fall through to Energy-Charts
             }
         }
 
+        // 2. Denmark & Southern Nordics: fast Energinet Energi Data Service (15-min DayAheadPrices)
+        if (zone in ENERGINET_ZONES) {
+            try {
+                val points = fetchFromEnergiDataService(zone, fromEpochSeconds, toEpochSeconds)
+                if (points.isNotEmpty()) return points
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // Fall through to Energy-Charts
+            }
+        }
+
+        // 3. Energy-Charts.info (all 38 European bidding zones)
         val energyChartsZone = ENERGY_CHARTS_BZN_MAP[zone] ?: zone
-        return fetchFromEnergyCharts(energyChartsZone, fromEpochSeconds, toEpochSeconds)
+        val awattarHost = AWATTAR_HOSTS[zone]
+        try {
+            val points = fetchFromEnergyCharts(energyChartsZone, fromEpochSeconds, toEpochSeconds)
+            if (points.isNotEmpty() || awattarHost == null) return points
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            if (awattarHost == null) throw e
+        }
+
+        // 4. Germany / Austria fallback: aWATTar public marketdata API
+        return fetchFromAwattar(awattarHost, fromEpochSeconds, toEpochSeconds)
     }
 
     private suspend fun fetchFromElering(
@@ -93,6 +120,75 @@ class SpotPriceClient(
             val eurPerMwh = (obj["price"] as? JsonPrimitive)?.doubleOrNull ?: return@mapNotNull null
             if (!eurPerMwh.isFinite()) return@mapNotNull null
             ts to (eurPerMwh / 1000.0)
+        }
+
+        return toSpotPricePoints(rawPoints, fromEpochSeconds, toEpochSeconds)
+    }
+
+    private suspend fun fetchFromEnergiDataService(
+        priceArea: String,
+        fromEpochSeconds: Long,
+        toEpochSeconds: Long
+    ): List<SpotPricePoint> {
+        val startParam = formatUtcMinute(fromEpochSeconds - 3600)
+        val endParam = formatUtcMinute(toEpochSeconds + 3600)
+
+        val response = httpClient.get("https://api.energidataservice.dk/dataset/DayAheadPrices") {
+            parameter("start", startParam)
+            parameter("end", endParam)
+            parameter("filter", """{"PriceArea":["$priceArea"]}""")
+            parameter("sort", "TimeUTC asc")
+            parameter("limit", "5000")
+            header("Accept", "application/json")
+            header("User-Agent", USER_AGENT)
+        }
+        if (!response.status.isSuccess()) {
+            throw IllegalStateException("Energi Data Service returned HTTP ${response.status.value}")
+        }
+
+        val body = response.readBoundedUtf8(MAX_RESPONSE_BYTES, "Spot price API")
+        val payload = json.decodeFromString<EnergiDataServiceResponse>(body)
+        val rawPoints = payload.records.mapNotNull { rec ->
+            val eurPerMwh = rec.dayAheadPriceEur ?: return@mapNotNull null
+            if (!eurPerMwh.isFinite()) return@mapNotNull null
+            val utcRaw = rec.timeUtc?.trim() ?: return@mapNotNull null
+            val iso = if (utcRaw.endsWith("Z", ignoreCase = true)) utcRaw else "${utcRaw}Z"
+            val ts = try {
+                Instant.parse(iso).epochSeconds
+            } catch (_: Exception) {
+                return@mapNotNull null
+            }
+            ts to (eurPerMwh / 1000.0)
+        }
+
+        return toSpotPricePoints(rawPoints, fromEpochSeconds, toEpochSeconds)
+    }
+
+    private suspend fun fetchFromAwattar(
+        host: String,
+        fromEpochSeconds: Long,
+        toEpochSeconds: Long
+    ): List<SpotPricePoint> {
+        val startMs = (fromEpochSeconds - 3600L) * 1000L
+        val endMs = (toEpochSeconds + 3600L) * 1000L
+
+        val response = httpClient.get("https://$host/v1/marketdata") {
+            parameter("start", startMs)
+            parameter("end", endMs)
+            header("Accept", "application/json")
+            header("User-Agent", USER_AGENT)
+        }
+        if (!response.status.isSuccess()) {
+            throw IllegalStateException("aWATTar API returned HTTP ${response.status.value}")
+        }
+
+        val body = response.readBoundedUtf8(MAX_RESPONSE_BYTES, "Spot price API")
+        val payload = json.decodeFromString<AwattarResponse>(body)
+        val rawPoints = payload.data.mapNotNull { entry ->
+            val price = entry.marketPrice ?: return@mapNotNull null
+            if (!price.isFinite()) return@mapNotNull null
+            val tsSec = entry.startTimestamp / 1000L
+            tsSec to (price / 1000.0)
         }
 
         return toSpotPricePoints(rawPoints, fromEpochSeconds, toEpochSeconds)
@@ -179,6 +275,12 @@ class SpotPriceClient(
         }
     }
 
+    private fun formatUtcMinute(epochSeconds: Long): String {
+        val ldt = Instant.fromEpochSeconds(epochSeconds).toLocalDateTime(TimeZone.UTC)
+        fun Int.pad2() = toString().padStart(2, '0')
+        return "${ldt.year}-${ldt.monthNumber.pad2()}-${ldt.dayOfMonth.pad2()}T${ldt.hour.pad2()}:${ldt.minute.pad2()}"
+    }
+
     companion object {
         private const val USER_AGENT = "Vattar/0.5 (+https://github.com/bevonapp/vattar)"
         private const val MAX_RESPONSE_BYTES = 4L * 1024 * 1024
@@ -187,6 +289,11 @@ class SpotPriceClient(
             "FI" to "fi",
             "LV" to "lv",
             "LT" to "lt"
+        )
+        private val ENERGINET_ZONES = setOf("DK1", "DK2", "NO2", "SE3", "SE4")
+        private val AWATTAR_HOSTS = mapOf(
+            "DE-LU" to "api.awattar.de",
+            "AT" to "api.awattar.at"
         )
         // Energy-Charts uses mixed-case names for Italian bidding zones
         private val ENERGY_CHARTS_BZN_MAP = mapOf(
@@ -204,4 +311,26 @@ class SpotPriceClient(
 private data class EnergyChartsResponse(
     @SerialName("unix_seconds") val unixSeconds: List<Long> = emptyList(),
     val price: List<Double?> = emptyList()
+)
+
+@Serializable
+private data class EnergiDataServiceResponse(
+    val records: List<EnergiDataServiceRecord> = emptyList()
+)
+
+@Serializable
+private data class EnergiDataServiceRecord(
+    @SerialName("TimeUTC") val timeUtc: String? = null,
+    @SerialName("DayAheadPriceEUR") val dayAheadPriceEur: Double? = null
+)
+
+@Serializable
+private data class AwattarResponse(
+    val data: List<AwattarEntry> = emptyList()
+)
+
+@Serializable
+private data class AwattarEntry(
+    @SerialName("start_timestamp") val startTimestamp: Long,
+    @SerialName("marketprice") val marketPrice: Double? = null
 )

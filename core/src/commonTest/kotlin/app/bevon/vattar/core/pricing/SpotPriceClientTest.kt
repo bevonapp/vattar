@@ -77,4 +77,54 @@ class SpotPriceClientTest {
         assertEquals(1, itPoints.size)
         assertEquals(0.0955, itPoints[0].eurPerKwh, 1e-6)
     }
+
+    @Test
+    fun usesEnergiDataServiceForDenmarkAndAwattarFallbackForGermany() = runTest {
+        val t0 = 1761955200L // 2025-11-01T00:00:00Z
+        val mockEngine = MockEngine { request ->
+            val headers = headersOf(HttpHeaders.ContentType, "application/json")
+            when (request.url.host) {
+                "api.energidataservice.dk" -> respond(
+                    content = """
+                    {
+                      "records": [
+                        {"TimeUTC": "2025-11-01T00:00:00", "DayAheadPriceEUR": 85.0},
+                        {"TimeUTC": "2025-11-01T00:15:00", "DayAheadPriceEUR": 95.0}
+                      ]
+                    }
+                    """.trimIndent(),
+                    status = HttpStatusCode.OK,
+                    headers = headers
+                )
+                "api.energy-charts.info" -> respond(
+                    content = """{"error":"timeout"}""",
+                    status = HttpStatusCode.GatewayTimeout,
+                    headers = headers
+                )
+                "api.awattar.de" -> respond(
+                    content = """
+                    {
+                      "data": [
+                        {"start_timestamp": ${t0 * 1000L}, "end_timestamp": ${(t0 + 3600) * 1000L}, "marketprice": 72.5}
+                      ]
+                    }
+                    """.trimIndent(),
+                    status = HttpStatusCode.OK,
+                    headers = headers
+                )
+                else -> respond("{}", HttpStatusCode.NotFound, headers)
+            }
+        }
+
+        val client = SpotPriceClient(HttpClient(mockEngine))
+
+        val dkPoints = client.fetchHistoricalPrices("DK1", t0, t0 + 3600)
+        assertEquals(2, dkPoints.size)
+        assertEquals(0.085, dkPoints[0].eurPerKwh, 1e-6)
+        assertEquals(900, dkPoints[0].durationSeconds)
+
+        val dePoints = client.fetchHistoricalPrices("DE-LU", t0, t0 + 3600)
+        assertEquals(1, dePoints.size)
+        assertEquals(0.0725, dePoints[0].eurPerKwh, 1e-6)
+    }
 }
