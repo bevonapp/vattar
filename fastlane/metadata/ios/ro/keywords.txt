@@ -1,0 +1,1 @@
+shelly,pro 3em,contor,factura curent,pret spot,tarif,pdf,kwh,energie

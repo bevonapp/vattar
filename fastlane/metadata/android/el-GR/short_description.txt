@@ -1,1 +1,1 @@
-Τοπική μέτρηση Shelly Pro 3EM χωρίς cloud & μηνιαίοι λογαριασμοί PDF.
+Open-source υπομέτρηση Shelly Pro 3EM, ευρωπαϊκά τιμολόγια & PDF λογαριασμοί.

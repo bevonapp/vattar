@@ -1,1 +1,1 @@
-Vietinė Shelly Pro 3EM apskaita ir mėnesinės PDF elektros sąskaitos.
+Atvirojo kodo Shelly Pro 3EM subapskaita, Europos tarifai ir PDF sąskaitos.

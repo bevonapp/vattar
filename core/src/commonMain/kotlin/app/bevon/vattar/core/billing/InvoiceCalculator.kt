@@ -194,19 +194,26 @@ object InvoiceCalculator {
         tariffCatalog: GridTariffCatalog,
         spotPricesByZone: Map<String, List<SpotPricePoint>> = emptyMap()
     ): InvoiceSummary {
-        val primaryConfig = if (meterConfigs.size == 1) meterConfigs.first().second else defaultConfig
+        val distinctZones = meterConfigs.map { it.second.biddingZone.trim().uppercase() }.distinct()
+        val primaryConfig = when {
+            meterConfigs.size == 1 -> meterConfigs.first().second
+            distinctZones.size == 1 -> defaultConfig.copy(biddingZone = distinctZones.first())
+            else -> defaultConfig
+        }
         val zoneInfo = EuropeanBiddingZones.findByCode(primaryConfig.biddingZone)
         val timeZone = TimeZone.of(zoneInfo.timezone)
         val defaultSpotLookup = SpotPriceLookup(spotPrices)
         val spotLookupsByZone = spotPricesByZone.mapKeys { it.key.trim().uppercase() }
             .mapValues { SpotPriceLookup(it.value) }
-        val periodReferenceDate = Instant.fromEpochSeconds(period.startEpochSeconds)
+        val refEpochSeconds = period.startEpochSeconds + (period.endEpochSeconds - period.startEpochSeconds) / 2
+        val periodReferenceDate = Instant.fromEpochSeconds(refEpochSeconds)
             .toLocalDateTime(timeZone).date
         val vatRate = primaryConfig.customVatRate ?: tariffCatalog.resolveVatRate(zoneInfo.code, periodReferenceDate)
         val adValoremRate = tariffCatalog.resolveAdValoremTaxRate(zoneInfo.code)
 
         var missingSpotCount = 0
         var totalPricedKwh = 0.0
+        var totalSpotModeKwh = 0.0
         var totalUnpricedKwh = 0.0
         var rawTotalSpotCost = 0.0
         var rawTotalMarginCost = 0.0
@@ -345,6 +352,9 @@ object InvoiceCalculator {
                 leviesCost += kwh * meta.exciseEurPerKwh
             }
 
+            if (meterConfig.energyPricingMode == EnergyPricingMode.SPOT) {
+                totalSpotModeKwh += (dayKwh + nightKwh)
+            }
             rawTotalSpotCost += spotCost
             rawTotalMarginCost += marginCost
             rawTotalGridDay += gridDayCost
@@ -357,9 +367,12 @@ object InvoiceCalculator {
             val rGridNight = roundCents(gridNightCost)
             val rLevies = roundCents(leviesCost)
             val variableBase = rSpot + rMargin + rGridDay + rGridNight + rLevies
-            val meterAdValorem = roundCents(variableBase.coerceAtLeast(0.0) * adValoremRate)
+            val meterRefDate = Instant.fromEpochSeconds(refEpochSeconds).toLocalDateTime(meterTz).date
+            val meterAdValoremRate = tariffCatalog.resolveAdValoremTaxRate(meterZone.code)
+            val meterVatRate = meterConfig.customVatRate ?: tariffCatalog.resolveVatRate(meterZone.code, meterRefDate)
+            val meterAdValorem = roundCents(variableBase.coerceAtLeast(0.0) * meterAdValoremRate)
             val meterSubtotal = roundCents(variableBase + meterAdValorem)
-            val meterVat = roundCents(meterSubtotal * vatRate)
+            val meterVat = roundCents(meterSubtotal * meterVatRate)
             val meterTotalInclVat = roundCents(meterSubtotal + meterVat)
 
             MeterCostBreakdown(
@@ -409,17 +422,18 @@ object InvoiceCalculator {
         val weightedAvgSpot = if (totalPricedKwh > 0.0) rawTotalSpotCost / totalPricedKwh else 0.0
         val defaultPresetName = tariffCatalog.findPreset(zoneInfo.code, defaultConfig.tariffPresetId)?.name
             ?: "${zoneInfo.displayName} Grid"
-        val effectiveTariffName = if (meterConfigs.size == 1) {
-            val singleCfg = meterConfigs.first().second
-            if (singleCfg.customDayGridFeeCents != null || singleCfg.customNightGridFeeCents != null) {
+        val resolvedTariffNames = meterConfigs.map { (_, cfg) ->
+            val mZone = EuropeanBiddingZones.findByCode(cfg.biddingZone)
+            if (cfg.customDayGridFeeCents != null || cfg.customNightGridFeeCents != null) {
                 "Custom Grid Tariff"
             } else {
-                tariffCatalog.findPreset(zoneInfo.code, singleCfg.tariffPresetId)?.name ?: defaultPresetName
+                tariffCatalog.findPreset(mZone.code, cfg.tariffPresetId)?.name ?: "${mZone.displayName} Grid"
             }
-        } else if (defaultConfig.customDayGridFeeCents != null || defaultConfig.customNightGridFeeCents != null) {
-            "Custom Grid Tariff"
-        } else {
-            defaultPresetName
+        }.distinct()
+        val effectiveTariffName = when (resolvedTariffNames.size) {
+            0 -> defaultPresetName
+            1 -> resolvedTariffNames.first()
+            else -> "Mixed Tariffs"
         }
 
         val summaryMode = if (meterConfigs.all { it.second.energyPricingMode != EnergyPricingMode.SPOT }) {
@@ -430,6 +444,8 @@ object InvoiceCalculator {
         val effectiveMargin = if (meterConfigs.size == 1) {
             val c = meterConfigs.first().second
             if (c.energyPricingMode == EnergyPricingMode.SPOT && c.supplierMarginEurPerKwh.isFinite()) c.supplierMarginEurPerKwh else 0.0
+        } else if (totalSpotModeKwh > 0.0) {
+            rawTotalMarginCost / totalSpotModeKwh
         } else {
             if (defaultConfig.energyPricingMode == EnergyPricingMode.SPOT && defaultConfig.supplierMarginEurPerKwh.isFinite()) defaultConfig.supplierMarginEurPerKwh else 0.0
         }

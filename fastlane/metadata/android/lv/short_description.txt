@@ -1,1 +1,1 @@
-Lokāla Shelly Pro 3EM apakšuzskaite un ikmēneša PDF elektrības rēķini.
+Atvērtā koda Shelly Pro 3EM apakšuzskaite, Eiropas tarifi un PDF rēķini.

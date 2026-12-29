@@ -1,0 +1,1 @@
+shelly,pro 3em,energiemeter,stroomfactuur,dynamisch tarief,spotprijs,pdf,kwh

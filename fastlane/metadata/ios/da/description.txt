@@ -1,0 +1,11 @@
+Vattar er en privatlivsvenlig open source-app til elbimmåling og gennemsigtig månedlig elafregning.
+
+Forbinder direkte til en eller flere Shelly Pro 3EM eller Shelly 3EM-elmålere på dit hjemme-Wi-Fi — uden skykonto, abonnement eller 24/7-server. På farten kan du valgfrit forbinde med din egen Shelly Cloud-nøgle.
+
+Funktioner:
+• Lokalt Wi-Fi & valgfri Shelly Cloud: Finder Shelly Pro 3EM-målere automatisk på lokalnetværket, med valgfri fjernadgang via Shelly Cloud.
+• Live månedsoversigt: Se øjeblikkeligt månedens forbrug (kWh), reelle omkostning, dag/nat-fordeling og aktuel effekt (W) med hurtig lokal cache.
+• A4 PDF-regning med ét tryk: Lav en tydelig elregning for sidste måned og del via e-mail eller beskeder.
+• Flere målere & pris pr. måler: Omdøb målere, saml flere på én regning eller indstil eget prisområde, nettarif eller fast elpris pr. måler.
+• 38 europæiske prisområder & 105 nettariffer: Officielle europæiske spotpriser, 15-min eller 1-times opløsning, dag/nat/helligdagstariffer, afgifter og moms.
+• 100 % privat & open source (GPLv3): Ingen reklamer, ingen sporing.

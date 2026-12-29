@@ -1,10 +1,11 @@
-Vattar ir atvērtā pirmkoda lietotne bez mākoņa elektroenerģijas apakšuzskaitei un pārskatāmu ikmēneša rēķinu sagatavošanai.
+Vattar ir atvērtā pirmkoda, privātumam draudzīga lietotne elektroenerģijas apakšuzskaitei un pārskatāmu ikmēneša rēķinu sagatavošanai.
 
-Savienojas tieši ar Shelly Pro 3EM skaitītājiem mājas Wi-Fi tīklā — bez mākoņa konta un bez 24/7 servera.
+Savienojas tieši ar vienu vai vairākiem Shelly Pro 3EM vai Shelly 3EM skaitītājiem mājas Wi-Fi tīklā — bez mākoņa konta, abonementa un 24/7 servera. Esot ārpus mājas, pēc izvēles var izmantot savu Shelly Cloud atslēgu.
 
 Galvenās iespējas:
-• Automātiska skaitītāju atrašana mājas Wi-Fi tīklā.
-• Tekošā mēneša patēriņš (kWh), izmaksas (€) un momentānā jauda (W).
-• Iepriekšējā mēneša PDF rēķins ar vienu pieskārienu un kopīgošana e-pastā vai čatos.
-• Vairāku skaitītāju atbalsts: individuāli vai apvienoti rēķini.
-• Eiropas biržas cenas, dienas/nakts/brīvdienu tīkla tarifi, nodokļi un PVN.
+• Lokālais Wi-Fi un izvēles Shelly Cloud: Automātiski atrod Shelly Pro 3EM skaitītājus lokālajā tīklā ar izvēles attālinātu piekļuvi caur Shelly Cloud.
+• Tekošā mēneša pārskats: Uzreiz redzams patēriņš (kWh), reālās izmaksas, dienas/nakts sadalījums un momentānā jauda (W) ar ātru lokālo kešatmiņu.
+• A4 PDF rēķins ar vienu pieskārienu: Izveido detalizētu iepriekšējā mēneša rēķinu kopīgošanai e-pastā vai ziņapmaiņā.
+• Vairāki skaitītāji un individuāli tarifi: Pārdēvējiet skaitītājus, apvienojiet vienā rēķinā vai iestatiet katram savu cenu zonu, tīkla tarifu vai fiksētu cenu.
+• 38 Eiropas cenu zonas un 105 tīkla tarifi: Oficiālās Eiropas biržas cenas, 15 min vai 1 h izšķirtspēja, dienas/nakts/svētku tarifi, nodokļi un PVN.
+• 100% privāts un atvērtā koda (GPLv3): Bez reklāmām un izsekošanas.

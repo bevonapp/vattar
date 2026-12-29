@@ -10,6 +10,7 @@ import platform.Foundation.stringWithContentsOfFile
  * Lazily loads and caches the bundled European grid tariff catalog (`gridTariffs.json`) on iOS.
  */
 object BundledTariffLoader {
+    @kotlin.concurrent.Volatile
     private var cachedCatalog: GridTariffCatalog? = null
 
     @OptIn(ExperimentalForeignApi::class)

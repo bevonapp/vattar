@@ -130,8 +130,10 @@ class SpotPriceClient(
         fromEpochSeconds: Long,
         toEpochSeconds: Long
     ): List<SpotPricePoint> {
-        val startParam = formatUtcMinute(fromEpochSeconds - 3600)
-        val endParam = formatUtcMinute(toEpochSeconds + 3600)
+        // Energinet interprets `start`/`end` in Danish local time (Europe/Copenhagen, CET/CEST).
+        // Pad by ±2h to safely cover both UTC+1/UTC+2 offsets and October DST fall-back.
+        val startParam = formatMinuteInZone(fromEpochSeconds - 7200, COPENHAGEN_TZ)
+        val endParam = formatMinuteInZone(toEpochSeconds + 7200, COPENHAGEN_TZ)
 
         val response = httpClient.get("https://api.energidataservice.dk/dataset/DayAheadPrices") {
             parameter("start", startParam)
@@ -275,14 +277,15 @@ class SpotPriceClient(
         }
     }
 
-    private fun formatUtcMinute(epochSeconds: Long): String {
-        val ldt = Instant.fromEpochSeconds(epochSeconds).toLocalDateTime(TimeZone.UTC)
+    private fun formatMinuteInZone(epochSeconds: Long, timeZone: TimeZone): String {
+        val ldt = Instant.fromEpochSeconds(epochSeconds).toLocalDateTime(timeZone)
         fun Int.pad2() = toString().padStart(2, '0')
         return "${ldt.year}-${ldt.monthNumber.pad2()}-${ldt.dayOfMonth.pad2()}T${ldt.hour.pad2()}:${ldt.minute.pad2()}"
     }
 
     companion object {
-        private const val USER_AGENT = "Vattar/0.5 (+https://github.com/bevonapp/vattar)"
+        private const val USER_AGENT = "Vattar/1.0 (+https://github.com/bevonapp/vattar)"
+        private val COPENHAGEN_TZ = TimeZone.of("Europe/Copenhagen")
         private const val MAX_RESPONSE_BYTES = 4L * 1024 * 1024
         private val ELERING_ZONES = mapOf(
             "EE" to "ee",

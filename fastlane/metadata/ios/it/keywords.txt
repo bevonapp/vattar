@@ -1,0 +1,1 @@
+shelly,pro 3em,contatore,bolletta luce,prezzo spot,tariffa,pdf,kwh,energia

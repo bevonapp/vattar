@@ -1,1 +1,1 @@
-Felhőmentes Shelly Pro 3EM almérés és havi PDF villanyszámlák.
+Nyílt forráskódú Shelly Pro 3EM almérés, európai tarifák és PDF számlák.

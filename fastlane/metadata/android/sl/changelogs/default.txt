@@ -1,1 +1,6 @@
-v0.3.1: Per-meter custom electricity & grid pricing (override spot vs fixed flat/day-night tariff individually for each meter).
+Vattar 1.0.0 — Prva javna različica:
+• Samodejno odkrivanje Wi-Fi + izbirni oddaljeni dostop prek Shelly Clouda
+• 38 evropskih con in 105 omrežnin s samodejnim rezervnim virom cen
+• Cona, omrežnina in fiksna cena za vsak števec posebej
+• Ločljivost 15 min / 1 uro in hiter lokalni predpomnilnik
+• Pregledni A4 PDF računi za elektriko z enim dotikom

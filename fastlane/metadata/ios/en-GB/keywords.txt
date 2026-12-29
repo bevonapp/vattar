@@ -1,0 +1,1 @@
+shelly,pro 3em,energy meter,electricity bill,spot price,tariff,pdf invoice,submetering,kwh,power

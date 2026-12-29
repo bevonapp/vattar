@@ -1,1 +1,6 @@
-v0.3.1: Per-meter custom electricity & grid pricing (override spot vs fixed flat/day-night tariff individually for each meter).
+Vattar 1.0.0 — Pirmā publiskā versija:
+• Automātiska Wi-Fi atrašana + izvēles Shelly Cloud attālinātā piekļuve
+• 38 Eiropas zonas un 105 tīkla tarifi ar automātisku cenu rezerves avotu
+• Individuāla zona, tīkla tarifs un fiksēta cena katram skaitītājam
+• 15 min / 1 h precizitāte un ātra lokālā kešatmiņa
+• Detalizēti A4 PDF elektrības rēķini ar vienu pieskārienu

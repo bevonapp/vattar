@@ -1,1 +1,1 @@
-Skyfri Shelly Pro 3EM-undermåling og månedlige PDF-strømfakturaer.
+Åpen kildekode for Shelly Pro 3EM-undermåling, spotpriser & PDF-fakturaer.

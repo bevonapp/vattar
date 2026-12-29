@@ -1,0 +1,6 @@
+Vattar 1.0.0 — Pierwsze publiczne wydanie:
+• Automatyczne wykrywanie Wi-Fi + opcjonalny dostęp zdalny Shelly Cloud
+• 38 europejskich stref i 105 taryf sieciowych z automatycznym źródłem zapasowym
+• Indywidualna strefa, taryfa i stała stawka dla każdego licznika
+• Rozdzielczość 15 min / 1 h i szybka pamięć podręczna
+• Przejrzyste rachunki PDF A4 jednym kliknięciem

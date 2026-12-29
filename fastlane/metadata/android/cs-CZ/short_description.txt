@@ -1,1 +1,1 @@
-Lokální podružné měření Shelly Pro 3EM a měsíční PDF faktury.
+Open-source podružné měření Shelly Pro 3EM, evropské tarify a PDF účty.

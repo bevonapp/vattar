@@ -1,0 +1,6 @@
+Vattar 1.0.0 — Prima versiune publică:
+• Descoperire Wi-Fi automată + acces opțional de la distanță prin Shelly Cloud
+• 38 zone europene și 105 tarife de rețea cu sursă de rezervă automată
+• Zonă, tarif de rețea și preț fix configurabile per contor
+• Rezoluție 15 min / 1 oră și cache local rapid
+• Facturi PDF A4 detaliate dintr-o atingere

@@ -1,0 +1,1 @@
+shelly,pro 3em,brojilo,struja,racun,tarifa,spot cijena,pdf,kwh

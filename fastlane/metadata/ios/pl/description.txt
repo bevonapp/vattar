@@ -1,0 +1,11 @@
+Vattar to prywatna aplikacja open-source do odczytu podliczników energii elektrycznej i przejrzystych miesięcznych rozliczeń.
+
+Łączy się bezpośrednio z jednym lub wieloma licznikami Shelly Pro 3EM lub Shelly 3EM w domowej sieci Wi-Fi — bez konta w chmurze, abonamentu i serwera 24/7. Poza domem możesz opcjonalnie połączyć się własnym kluczem Shelly Cloud.
+
+Najważniejsze funkcje:
+• Lokalne Wi-Fi i opcjonalny Shelly Cloud: Automatycznie wykrywa liczniki Shelly Pro 3EM w sieci lokalnej oraz oferuje opcjonalny dostęp zdalny przez Shelly Cloud.
+• Podgląd bieżącego miesiąca: Natychmiastowe zużycie (kWh), realny koszt, podział dzień/noc i aktualna moc (W) z szybkim lokalnym buforem.
+• Rachunek PDF A4 jednym kliknięciem: Przejrzyste rozliczenie za poprzedni miesiąc gotowe do udostępnienia e-mailem lub komunikatorem.
+• Wiele liczników i własne stawki: Nadawaj nazwy licznikom, łącz je na jednym rachunku lub ustawiaj osobną strefę, taryfę sieciową czy stałą cenę prądu dla każdego licznika.
+• 38 europejskich stref cenowych i 105 taryf sieciowych: Oficjalne europejskie ceny giełdowe, rozdzielczość 15 min lub 1 h, taryfy dzień/noc/święta, podatki i VAT.
+• 100% prywatności i open-source (GPLv3): Bez reklam i śledzenia.

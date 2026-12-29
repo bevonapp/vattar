@@ -1,0 +1,11 @@
+A Vattar egy adatvédelemre épülő, nyílt forráskódú alkalmazás villamosenergia-alméréshez és átlátható havi elszámoláshoz.
+
+Közvetlenül csatlakozik egy vagy több Shelly Pro 3EM vagy Shelly 3EM fogyasztásmérőhöz az otthoni Wi-Fi hálózaton — felhőfiók, előfizetés és 24/7 szerver nélkül. Otthonától távol opcionálisan saját Shelly Cloud kulcsával is elérheti mérőit.
+
+Főbb funkciók:
+• Helyi Wi-Fi és opcionális Shelly Cloud: Automatikusan felismeri a Shelly Pro 3EM mérőket a helyi hálózaton, opcionális távoli eléréssel a Shelly Cloudon keresztül.
+• Aktuális havi áttekintés: Azonnali fogyasztás (kWh), valós költség, nappali/éjszakai bontás és pillanatnyi teljesítmény (W) gyors helyi gyorsítótárral.
+• A4 PDF számla egy érintéssel: Részletes előző havi elszámolás e-mailben vagy üzenetben történő megosztáshoz.
+• Több mérő és egyedi díjszabás: Nevezze át a mérőket, vonja össze őket egy számlára, vagy állítson be mérőnként eltérő zónát, hálózati tarifát vagy fix árat.
+• 38 európai árzóna és 105 hálózati tarifa: Hivatalos európai tőzsdei árak, 15 perces vagy 1 órás felbontás, nappali/éjszakai/ünnepnapi tarifák, adók és ÁFA.
+• 100% privát és nyílt forráskódú (GPLv3): Reklám- és követésmentes.

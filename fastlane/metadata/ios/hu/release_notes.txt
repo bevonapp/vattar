@@ -1,0 +1,6 @@
+Vattar 1.0.0 — Első nyilvános kiadás:
+• Automatikus Wi-Fi felismerés + opcionális Shelly Cloud távoli elérés
+• 38 európai árzóna és 105 hálózati tarifa automatikus tartalék forrással
+• Mérőnkénti zóna, hálózati tarifa és fix ár beállítása
+• 15 perces / 1 órás felbontás és gyors helyi gyorsítótár
+• Részletes A4 PDF elszámolás egy érintéssel

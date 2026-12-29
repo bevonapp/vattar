@@ -1,0 +1,1 @@
+shelly,pro 3em,strommaler,stromfaktura,spotpris,nettleie,pdf,kwh

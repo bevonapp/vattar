@@ -1,0 +1,6 @@
+Vattar 1.0.0 — Pirmasis viešas leidimas:
+• Automatinė Wi-Fi paieška + pasirenkama nuotolinė prieiga per Shelly Cloud
+• 38 Europos zonos ir 105 tinklo tarifai su automatiniu atsarginiu kainų šaltiniu
+• Individuali zona, tinklo tarifas ir fiksuota kaina kiekvienam skaitikliui
+• 15 min / 1 val. tikslumas ir sparti vietinė talpykla
+• Detalios A4 PDF elektros sąskaitos vienu paspaudimu

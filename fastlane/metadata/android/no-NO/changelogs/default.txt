@@ -1,1 +1,6 @@
-v0.3.1: Per-meter custom electricity & grid pricing (override spot vs fixed flat/day-night tariff individually for each meter).
+Vattar 1.0.0 — Første offentlige utgivelse:
+• Automatisk Wi-Fi-søk + valgfri fjerntilgang via Shelly Cloud
+• 38 europeiske prisområder & 105 nettariffer med automatisk reservekilde
+• Prisområde, nettleie & fastpris per måler
+• 15-min / 1-times oppløsning & rask lokal hurtigbuffer
+• Spesifiserte A4 PDF-strømfakturaer med ett trykk

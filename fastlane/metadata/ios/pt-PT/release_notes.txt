@@ -1,0 +1,6 @@
+Vattar 1.0.0 — Primeira versão pública:
+• Deteção Wi-Fi automática + acesso remoto opcional Shelly Cloud
+• 38 zonas europeias e 105 tarifas de rede com failover automático
+• Zona, tarifa de rede e preço fixo por contador
+• Resolução de 15 min / 1 h e cache local rápida
+• Faturas PDF A4 discriminadas num toque

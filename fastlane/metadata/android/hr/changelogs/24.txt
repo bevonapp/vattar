@@ -1,0 +1,6 @@
+Vattar 1.0.0 — Prvo javno izdanje:
+• Automatsko Wi-Fi otkrivanje + opcijski udaljeni pristup putem Shelly Clouda
+• 38 europskih zona i 105 mrežnih tarifa s automatskim pričuvnim izvorom cijena
+• Zona, mrežna tarifa i fiksna cijena po brojilu
+• Razlučivost 15 min / 1 h i brza lokalna predmemorija
+• Detaljni A4 PDF računi za struju jednim dodirom

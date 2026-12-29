@@ -1,1 +1,1 @@
-Lokalno očitanje Shelly Pro 3EM i mjesečni PDF računi za struju.
+Open-source podbrojila Shelly Pro 3EM, europske tarife i PDF računi.

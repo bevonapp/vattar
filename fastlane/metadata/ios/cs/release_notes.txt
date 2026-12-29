@@ -1,0 +1,6 @@
+Vattar 1.0.0 — První veřejné vydání:
+• Automatické vyhledání na Wi-Fi + volitelný vzdálený přístup Shelly Cloud
+• 38 evropských zón a 105 distribučních tarifů s automatickým záložním zdrojem
+• Vlastní zóna, tarif a pevná cena pro každý elektroměr
+• Rozlišení 15 min / 1 h a rychlá lokální mezipaměť
+• Přehledné PDF vyúčtování A4 jedním klepnutím

@@ -1,1 +1,6 @@
-v0.3.1: Per-meter custom electricity & grid pricing (override spot vs fixed flat/day-night tariff individually for each meter).
+Vattar 1.0.0 — First public release:
+• Automatic local Wi-Fi discovery + optional Shelly Cloud remote access
+• 38 European bidding zones & 105 grid tariff presets with automatic spot-price failover
+• Per-meter bidding zone, grid tariff & fixed-rate overrides
+• 15-min / 1-hour metering resolution & fast incremental local cache
+• One-tap itemized A4 PDF electricity invoices

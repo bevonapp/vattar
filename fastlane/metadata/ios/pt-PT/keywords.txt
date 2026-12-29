@@ -1,0 +1,1 @@
+shelly,pro 3em,contador,fatura luz,preco spot,tarifa,pdf,kwh,eletricidade

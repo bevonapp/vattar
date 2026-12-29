@@ -216,13 +216,16 @@ object GridTariffEngine {
                 val tierLower = rule.tier?.lowercase().orEmpty()
                 val tokens = tierLower.split('_', '-', ' ').filter { it.isNotEmpty() }.toSet()
                 val isForaVazio = tierLower.contains("fora_vazio") || tierLower.contains("fora-vazio")
+                val isSeasonPrefixed = tierLower.startsWith("low_season") || tierLower.startsWith("high_season")
                 val offPeak = when {
                     isForaVazio -> false
                     tierLower.contains("off_peak") || "offpeak" in tokens ||
                         "night" in tokens || "valle" in tokens ||
-                        "vazio" in tokens || "low" in tokens || "hc" in tokens -> true
+                        "vazio" in tokens || "hc" in tokens ||
+                        (!isSeasonPrefixed && "low" in tokens) -> true
                     "peak" in tokens || "day" in tokens ||
-                        "punta" in tokens || "high" in tokens || "hp" in tokens -> false
+                        "punta" in tokens || "hp" in tokens ||
+                        (!isSeasonPrefixed && "high" in tokens) -> false
                     preset.dayFeeCents > preset.nightFeeCents -> rounded <= roundFeeCents(preset.nightFeeCents)
                     else -> isNightPeriod(preset, localHour, isWeekend, isPublicHoliday)
                 }

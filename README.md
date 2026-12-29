@@ -22,7 +22,7 @@ Vattar connects directly to a local energy meter over your home Wi-Fi (no cloud 
 
 ## Data Sources & Attribution
 
-- European day-ahead electricity spot prices (all 38 bidding zones): [Energy-Charts.info by Fraunhofer ISE](https://api.energy-charts.info/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))
+- European day-ahead electricity spot prices (all 38 bidding zones): [Energy-Charts.info by Fraunhofer ISE](https://api.energy-charts.info/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), [Elering Live](https://dashboard.elering.ee/) (EE, FI, LV, LT), [Energinet Energi Data Service](https://www.energidataservice.dk/) (DK1, DK2, NO2, SE3, SE4), and [aWATTar](https://www.awattar.com/) (DE-LU, AT failover)
 
 ## Roadmap
 

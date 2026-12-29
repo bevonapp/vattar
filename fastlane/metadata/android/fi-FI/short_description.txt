@@ -1,1 +1,1 @@
-Pilvetön Shelly Pro 3EM -alamittaus ja kuukausittaiset PDF-sähkölaskut.
+Avoimen lähdekoodin Shelly Pro 3EM -alamittaus, pörssihinnat ja PDF-laskut.

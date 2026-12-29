@@ -33,7 +33,6 @@ struct SettingsView: View {
     @State private var cloudAuthKey: String = ""
 
     @State private var showAboutSheet = false
-    @State private var didInitialize = false
 
     private var zones: [BiddingZoneInfo] {
         bridge.allBiddingZones()
@@ -185,10 +184,10 @@ struct SettingsView: View {
             }
         }
         .onAppear {
-            if !didInitialize {
-                syncFromSettings(settings)
-                didInitialize = true
-            }
+            syncFromSettings(settings)
+        }
+        .onChange(of: settings) { newSettings in
+            syncFromSettings(newSettings)
         }
         .sheet(isPresented: $showAboutSheet) {
             NavigationStack {

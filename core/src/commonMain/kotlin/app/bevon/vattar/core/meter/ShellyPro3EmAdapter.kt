@@ -195,21 +195,42 @@ class ShellyPro3EmAdapter(
         toEpochSeconds: Long
     ): Long {
         return try {
-            val resp = httpClient.get("$baseUrl/rpc/EMData.GetRecords?id=0")
-            if (!resp.status.isSuccess()) return fromEpochSeconds
-            val payload = json.decodeFromString<ShellyEmRecordsResponse>(
-                resp.readBoundedUtf8(MAX_RESPONSE_BYTES, "Shelly")
-            )
-            if (payload.dataBlocks.isEmpty()) return fromEpochSeconds
-            val overlappingStarts = payload.dataBlocks.mapNotNull { block ->
-                val blockEnd = block.ts + block.records.toLong() * block.period.coerceAtLeast(1)
-                if (blockEnd <= fromEpochSeconds || block.ts >= toEpochSeconds) {
-                    null
+            var cursorTs: Long? = fromEpochSeconds
+            var pages = 0
+            var earliestOverlap: Long? = null
+            var sawAnyBlock = false
+            while (cursorTs != null && pages < MAX_RECORD_PAGES) {
+                pages++
+                val resp = httpClient.get("$baseUrl/rpc/EMData.GetRecords?id=0&ts=$cursorTs")
+                if (!resp.status.isSuccess()) return fromEpochSeconds
+                val payload = json.decodeFromString<ShellyEmRecordsResponse>(
+                    resp.readBoundedUtf8(MAX_RESPONSE_BYTES, "Shelly")
+                )
+                if (payload.dataBlocks.isNotEmpty()) {
+                    sawAnyBlock = true
+                    for (block in payload.dataBlocks) {
+                        val blockEnd = block.ts + block.records.toLong() * block.period.coerceAtLeast(1)
+                        if (blockEnd > fromEpochSeconds && block.ts < toEpochSeconds) {
+                            val clamped = maxOf(block.ts, fromEpochSeconds)
+                            if (earliestOverlap == null || clamped < earliestOverlap) {
+                                earliestOverlap = clamped
+                            }
+                        }
+                    }
+                }
+                val next = payload.nextRecordTs
+                if (next == null || next <= cursorTs || next >= toEpochSeconds) {
+                    cursorTs = null
                 } else {
-                    maxOf(block.ts, fromEpochSeconds)
+                    cursorTs = next
                 }
             }
-            overlappingStarts.minOrNull() ?: toEpochSeconds
+            when {
+                earliestOverlap != null -> earliestOverlap
+                cursorTs != null -> fromEpochSeconds // Pagination limit hit; fall back safely
+                sawAnyBlock -> toEpochSeconds
+                else -> fromEpochSeconds
+            }
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
@@ -443,6 +464,7 @@ class ShellyPro3EmAdapter(
     companion object {
         const val ADAPTER_TYPE = "shelly-pro-3em"
         const val MAX_PAGES = 5_000
+        private const val MAX_RECORD_PAGES = 32
         private const val CSV_CHUNK_SECONDS = 86_400L
         private const val MAX_RESPONSE_BYTES = 4L * 1024 * 1024
     }
@@ -450,7 +472,8 @@ class ShellyPro3EmAdapter(
 
 @Serializable
 internal data class ShellyEmRecordsResponse(
-    @SerialName("data_blocks") val dataBlocks: List<ShellyEmRecordBlock> = emptyList()
+    @SerialName("data_blocks") val dataBlocks: List<ShellyEmRecordBlock> = emptyList(),
+    @SerialName("next_record_ts") val nextRecordTs: Long? = null
 )
 
 @Serializable

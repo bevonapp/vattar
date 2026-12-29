@@ -1,1 +1,1 @@
-Lokalny odczyt Shelly Pro 3EM i miesięczne rachunki PDF za prąd.
+Open-source podliczniki Shelly Pro 3EM, taryfy europejskie i rachunki PDF.

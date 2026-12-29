@@ -1,0 +1,11 @@
+Vattar is een privacyvriendelijke open-source app voor tussenmeting van elektriciteit en transparante maandelijkse stroomfacturen.
+
+Maakt rechtstreeks verbinding met een of meer Shelly Pro 3EM of Shelly 3EM energiemeters op je eigen wifi — zonder cloudaccount, abonnement of 24/7-server. Onderweg kun je optioneel verbinden met je eigen Shelly Cloud-sleutel.
+
+Belangrijkste functies:
+• Lokale wifi & optionele Shelly Cloud: Vindt Shelly Pro 3EM-meters automatisch op je thuisnetwerk, met optionele toegang op afstand via Shelly Cloud.
+• Live maandoverzicht: Zie direct het maandverbruik (kWh), de echte kosten, dag-/nachtverdeling en actueel vermogen (W) met snelle lokale cache.
+• A4 PDF-factuur met één tik: Maak een duidelijke stroomfactuur voor de vorige maand en deel deze via e-mail of chatapps.
+• Meerdere meters & tarieven per meter: Geef meters een naam, bundel ze op één factuur of stel per meter een eigen zone, nettarief of vaste stroomprijs in.
+• 38 Europese biedingszones & 105 nettarieven: Officiële Europese day-ahead stroomprijzen, 15-minuten of 1-uurs resolutie, dag-/nacht-/feestdagtarieven, belastingen en btw.
+• 100% privé & open-source (GPLv3): Geen advertenties, geen tracking.

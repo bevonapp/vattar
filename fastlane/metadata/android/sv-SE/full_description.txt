@@ -1,10 +1,11 @@
-Vattar är en molnfri mobilapp med öppen källkod för undermätning av el och transparent månatlig fakturering.
+Vattar är en integritetsvänlig app med öppen källkod för undermätning av el och transparent månatlig elfakturering.
 
-Ansluter direkt till en eller flera Shelly Pro 3EM-elmätare på ditt hemma-Wi-Fi — utan molnkonto eller 24/7-server.
+Ansluter direkt till en eller flera Shelly Pro 3EM eller Shelly 3EM-elmätare på ditt hemma-Wi-Fi — utan molnkonto, prenumeration eller 24/7-server. När du inte är hemma kan du valfritt ansluta med din egen Shelly Cloud-nyckel.
 
 Funktioner:
-• Automatisk Wi-Fi-sökning hittar alla Shelly Pro 3EM-mätare i nätverket.
-• Se innevarande månads förbrukning (kWh), kostnad (€) och effekt just nu (W).
-• Skapa PDF-faktura för förra månaden med ett tryck och dela via e-post eller chatt.
-• Stöd för flera mätare: separata fakturor eller samlingsfaktura.
-• Europeiska spotpriser, elnätstariffer (dag/natt/helg/helgdag), energiskatt och moms.
+• Lokalt Wi-Fi & valfri Shelly Cloud: Hittar Shelly Pro 3EM-mätare automatiskt i nätverket, med valfri fjärråtkomst via Shelly Cloud.
+• Liveöversikt för månaden: Se direkt förbrukning (kWh), verklig kostnad, dag/natt-fördelning och effekt just nu (W) med snabb lokal cache.
+• A4 PDF-faktura med ett tryck: Skapa en tydlig och specificerad elfaktura för förra månaden och dela via e-post eller chatt.
+• Flera mätare & pris per mätare: Döp om mätare, samla flera på en faktura eller ställ in eget elområde, elnätstariff eller fast elpris per mätare.
+• 38 europeiska elområden & 105 nättariffer: Officiella europeiska spotpriser, 15-minuters eller 1-timmes upplösning, dag/natt/helgdagstariffer, energiskatt och moms.
+• 100 % privat & öppen källkod (GPLv3): Ingen reklam, ingen spårning.

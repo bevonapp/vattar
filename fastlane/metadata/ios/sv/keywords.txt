@@ -1,0 +1,1 @@
+shelly,pro 3em,elmatare,elfaktura,spotpris,elnat,tariff,pdf,kwh

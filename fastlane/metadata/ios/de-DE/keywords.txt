@@ -1,0 +1,1 @@
+shelly,pro 3em,stromzahler,stromrechnung,strompreis,borse,tarif,pdf rechnung,kwh

@@ -1,1 +1,1 @@
-Sous-comptage Shelly Pro 3EM sans cloud et factures PDF mensuelles.
+Sous-comptage Shelly Pro 3EM open-source, tarifs européens et factures PDF.

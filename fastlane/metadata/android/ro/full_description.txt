@@ -1,10 +1,11 @@
-Vattar este o aplicație mobilă open-source, fără cloud, pentru subcontorizare electrică și facturare lunară transparentă.
+Vattar este o aplicație open-source axată pe confidențialitate pentru subcontorizarea energiei electrice și facturare lunară transparentă.
 
-Se conectează direct prin Wi-Fi local la contoarele Shelly Pro 3EM — fără cont cloud și fără server 24/7.
+Se conectează direct la unul sau mai multe contoare Shelly Pro 3EM sau Shelly 3EM pe Wi-Fi-ul de acasă — fără cont cloud, abonament sau server 24/7. Când ești plecat, te poți conecta opțional cu propria cheie Shelly Cloud.
 
-Funcții:
-• Descoperire automată prin Wi-Fi a tuturor contoarelor Shelly Pro 3EM.
-• Consumul lunii curente (kWh), costul (€) și puterea instantanee (W).
-• Factură PDF pentru luna trecută dintr-o atingere, partajabilă prin e-mail sau chat.
-• Mai multe contoare: facturi separate sau factură combinată detaliată.
-• Prețuri spot europene, tarife de rețea, taxe și TVA.
+Funcții principale:
+• Wi-Fi local și Shelly Cloud opțional: Descoperă automat contoarele Shelly Pro 3EM în rețeaua locală, cu acces de la distanță opțional prin Shelly Cloud.
+• Rezumat live al lunii curente: Vezi instant consumul (kWh), costul real, distribuția zi/noapte și puterea instantanee (W) cu cache local rapid.
+• Facturi PDF A4 dintr-o atingere: Generează o factură clară pentru luna anterioară și distribuie prin e-mail sau mesagerie.
+• Mai multe contoare și tarife dedicate: Redenumește contoarele, combină-le pe o singură factură sau setează zonă, tarif de rețea ori preț fix per contor.
+• 38 zone europene și 105 tarife de rețea: Prețuri spot europene oficiale, rezoluție de 15 min sau 1 oră, tarife zi/noapte/sărbători, taxe și TVA.
+• 100% privat și open-source (GPLv3): Fără reclame, fără urmărire.
