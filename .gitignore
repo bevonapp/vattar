@@ -11,8 +11,25 @@ local.properties
 *.ap_
 *.dex
 *.class
+
+# Secrets, keys & signing credentials (never commit)
 *.jks
 *.keystore
+*.p8
+*.p12
+*.pfx
+*.mobileprovision
+*.provisionprofile
+*.cer
+*.pem
+*.key
+*service-account*.json
+*service_account*.json
+play-store*.json
+google-services.json
+GoogleService-Info.plist
+.env
+.env.*
 
 # IDE
 .idea/
@@ -21,11 +38,14 @@ local.properties
 .DS_Store
 Thumbs.db
 
-# iOS (future)
+# iOS / Xcode
 *.xcworkspace/xcuserdata/
 *.xcodeproj/xcuserdata/
 DerivedData/
 Pods/
+*.ipa
+*.dSYM.zip
+*.dSYM/
 
 # Logs & temp
 *.log

@@ -10,7 +10,7 @@ Before creating and pushing any new `v*` release tag (e.g., `v0.4.0`):
    - Open-source hygiene (zero proprietary references or secrets), privacy compliance (`allowBackup=false`), and security
    - All 24 European locales (`strings.xml`, `<plurals>`, Fastlane changelogs)
 3. Fix all CRITICAL and HIGH findings and expand unit tests before tagging.
-4. Verify `androidApp/build.gradle.kts` (`versionCode` / `versionName`), `docs/fdroid-metadata.yml`, and `fastlane/metadata/android/*/changelogs/<versionCode>.txt` are synchronized with the release tag.
+4. Verify `androidApp/build.gradle.kts` (`versionCode` / `versionName`), iOS project version parity (`./scripts/sync-version.sh --check`), `docs/fdroid-metadata.yml`, and `fastlane/metadata/android/*/changelogs/<versionCode>.txt` are synchronized with the release tag.
 5. Push `main` and verify **Android CI** (`:core:jvmTest` + `:androidApp:assembleDebug`) passes before tagging `vX.Y.Z`.
 
 ## Open-Source & Privacy Rules

@@ -41,16 +41,16 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with:
           distribution: temurin
           java-version: '17'
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
 
       - name: Read and validate version from build.gradle.kts
         id: ver
@@ -70,6 +70,9 @@ jobs:
           fi
           echo "name=${VER_NAME}" >> "$GITHUB_OUTPUT"
           echo "code=${VER_CODE}" >> "$GITHUB_OUTPUT"
+
+      - name: Verify Android & iOS version parity
+        run: ./scripts/sync-version.sh --check
 
       - name: Run core unit tests
         run: ./gradlew :core:jvmTest
@@ -118,7 +121,7 @@ jobs:
 
       - name: Upload Release Artifacts
         if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: vattar-release-${{ steps.ver.outputs.name }}
           path: release-dist/
@@ -126,7 +129,7 @@ jobs:
 
       - name: Publish GitHub Release (on tag)
         if: startsWith(github.ref, 'refs/tags/v') && steps.keystore.outputs.signed == 'true'
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
           files: |
             release-dist/vattar-${{ steps.ver.outputs.name }}.apk
@@ -156,7 +159,7 @@ jobs:
 
       - name: Upload AAB to Google Play (Internal testing track by default)
         if: ${{ (startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/play-internal' || inputs.upload_to_play_store == true) && steps.keystore.outputs.signed == 'true' && steps.play_prep.outputs.has_key == 'true' }}
-        uses: r0adkll/upload-google-play@v1
+        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_STORE_JSON_KEY }}
           packageName: app.bevon.vattar

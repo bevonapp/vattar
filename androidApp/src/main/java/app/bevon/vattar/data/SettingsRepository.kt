@@ -271,7 +271,12 @@ class SettingsRepository(private val context: Context) {
                 prefs.remove(KEY_SHELLY_CLOUD_KEY)
             } else {
                 prefs[KEY_SHELLY_CLOUD_URL] = cleanUrl
-                prefs[KEY_SHELLY_CLOUD_KEY] = SecretBox.encrypt(cleanKey)
+                val encryptedKey = SecretBox.encrypt(cleanKey)
+                if (encryptedKey.isBlank()) {
+                    prefs.remove(KEY_SHELLY_CLOUD_KEY)
+                } else {
+                    prefs[KEY_SHELLY_CLOUD_KEY] = encryptedKey
+                }
             }
         }
     }

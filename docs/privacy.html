@@ -27,9 +27,9 @@
 
   <main class="container prose">
     <h1>Privacy Policy</h1>
-    <p><strong>Effective Date:</strong> December 24, 2026</p>
+    <p><strong>Effective Date:</strong> December 28, 2026</p>
     <p>
-      Vattar is an open-source, cloud-free electricity sub-metering and billing application.
+      Vattar is an open-source, cloud-free electricity sub-metering and billing application for Android and iOS.
       Your privacy is fundamental to how Vattar is built.
     </p>
 
@@ -42,30 +42,34 @@
     <h2>2. Local-Only Storage &amp; Ephemeral Cache</h2>
     <p>
       All optional settings you enter (bidding zone, grid tariff package, supplier margin, optional fixed
-      monthly fees, custom meter names, optional invoice header details such as sender/recipient name and IBAN,
-      or optional Shelly Cloud credentials) are stored exclusively on your device with cloud backup disabled
-      (<code>allowBackup="false"</code>). Any optional Shelly Cloud Authorization Key is encrypted at rest using
-      Android Keystore (AES-256-GCM).
+      monthly fees, custom meter names, per-meter pricing overrides, optional invoice header details such as
+      sender/recipient name and IBAN, or optional Shelly Cloud credentials) are stored exclusively on your
+      device with cloud backup disabled:
     </p>
+    <ul>
+      <li><strong>Android:</strong> Stored in local Preferences DataStore (<code>android:allowBackup="false"</code>), with any optional Shelly Cloud Authorization Key encrypted at rest using Android Keystore (AES-256-GCM).</li>
+      <li><strong>iOS:</strong> Stored in local application storage excluded from iCloud and Finder/iTunes backups (<code>isExcludedFromBackup = true</code>), with any optional Shelly Cloud Authorization Key stored in the device-only iOS Keychain (<code>kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly</code>, never synced to iCloud Keychain).</li>
+    </ul>
     <p>
-      For fast repeat opens, Vattar also remembers up to 20 local LAN meter addresses in DataStore and keeps an
-      ephemeral on-device interval/spot cache in Android's <code>cacheDir</code> (automatically pruned after 75 days;
-      cloud cache files are deleted when you clear Shelly Cloud credentials). Generated PDF files in temporary cache
-      are automatically purged after 24 hours.
+      For fast repeat opens, Vattar also remembers up to 20 local LAN meter addresses on your device (excluded
+      from cloud backup) and keeps an ephemeral on-device interval/spot cache in temporary cache storage
+      (<code>cacheDir</code> on Android / <code>Caches</code> on iOS, automatically pruned after 75 days; cloud
+      cache files are deleted immediately when you clear Shelly Cloud credentials). Generated PDF files in
+      temporary cache are automatically purged after 24 hours.
     </p>
 
     <h2>3. Network Requests</h2>
     <p>Vattar only makes network requests directly from your device to:</p>
     <ul>
-      <li><strong>Your local Wi-Fi network (LAN):</strong> To discover and read energy data from your local energy meters (e.g., Shelly Pro 3EM) over local HTTP, mDNS, and a Wi-Fi-only <code>/24</code> fallback scan.</li>
-      <li><strong>Public European electricity market API:</strong> To fetch anonymous historical day-ahead electricity spot prices from <code>api.energy-charts.info</code> (Fraunhofer ISE, CC BY 4.0). No personal or meter-identifying information is sent.</li>
+      <li><strong>Your local Wi-Fi network (LAN):</strong> To discover and read energy data from your local energy meters (e.g., Shelly Pro 3EM) over local HTTP, mDNS / Bonjour (<code>_shelly._tcp</code>), and a Wi-Fi-only <code>/24</code> fallback scan.</li>
+      <li><strong>Public European electricity market APIs:</strong> To fetch anonymous historical day-ahead electricity spot prices from <code>dashboard.elering.ee</code> (EE, FI, LV, LT) and <code>api.energy-charts.info</code> (all 38 European zones, Fraunhofer ISE, CC BY 4.0). No personal or meter-identifying information is sent.</li>
       <li><strong>Your own Shelly Cloud server (strictly opt-in):</strong> Disabled by default. Only if you explicitly enter your <code>https://*.shelly.cloud</code> Server URL and Authorization Cloud Key in Settings will Vattar connect directly from your phone to your Shelly Cloud account while away from home.</li>
     </ul>
 
     <h2>4. Sharing PDF Invoices</h2>
     <p>
       When you generate a PDF invoice, Vattar creates the file locally in temporary cache and hands it off to
-      Android's native Share Sheet so you choose which app receives it.
+      your device's native Share Sheet (Android or iOS) so you choose which app receives it.
     </p>
 
     <h2>5. Contact &amp; Source Code</h2>

@@ -6,9 +6,16 @@ import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.parameter
 import io.ktor.http.isSuccess
+import kotlinx.coroutines.CancellationException
+import kotlinx.datetime.Instant
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.doubleOrNull
+import kotlinx.serialization.json.longOrNull
 
 /**
  * Single spot electricity price interval (net EUR/kWh, excluding VAT).
@@ -21,10 +28,12 @@ data class SpotPricePoint(
 )
 
 /**
- * Unified European historical day-ahead electricity spot price client.
+ * European historical day-ahead electricity spot price client.
  *
- * Uses the public Energy-Charts API by Fraunhofer ISE (`api.energy-charts.info/price`, CC BY 4.0)
- * across all 38 European bidding zones (including Nord Pool and EPEX SPOT zones).
+ * - Primary for EE, FI, LV, LT: Elering Live public API (`dashboard.elering.ee/api/nps/price`)
+ *   for low-latency (~130 ms) Nordic/Baltic reliability, falling back automatically to Energy-Charts.
+ * - Primary for all other European bidding zones (and fallback): Energy-Charts public API
+ *   by Fraunhofer ISE (`api.energy-charts.info/price`, CC BY 4.0).
  */
 class SpotPriceClient(
     private val httpClient: HttpClient,
@@ -38,8 +47,55 @@ class SpotPriceClient(
     ): List<SpotPricePoint> {
         if (toEpochSeconds <= fromEpochSeconds) return emptyList()
         val zone = biddingZone.trim().uppercase()
+        val eleringKey = ELERING_ZONES[zone]
+
+        if (eleringKey != null) {
+            try {
+                val points = fetchFromElering(eleringKey, fromEpochSeconds, toEpochSeconds)
+                if (points.isNotEmpty()) return points
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // Fall through to Energy-Charts fallback
+            }
+        }
+
         val energyChartsZone = ENERGY_CHARTS_BZN_MAP[zone] ?: zone
         return fetchFromEnergyCharts(energyChartsZone, fromEpochSeconds, toEpochSeconds)
+    }
+
+    private suspend fun fetchFromElering(
+        eleringKey: String,
+        fromEpochSeconds: Long,
+        toEpochSeconds: Long
+    ): List<SpotPricePoint> {
+        val startIso = Instant.fromEpochSeconds(fromEpochSeconds - 3600).toString()
+        val endIso = Instant.fromEpochSeconds(toEpochSeconds + 3600).toString()
+
+        val response = httpClient.get("https://dashboard.elering.ee/api/nps/price") {
+            parameter("start", startIso)
+            parameter("end", endIso)
+            header("Accept", "application/json")
+            header("User-Agent", USER_AGENT)
+        }
+        if (!response.status.isSuccess()) {
+            throw IllegalStateException("Elering API returned HTTP ${response.status.value}")
+        }
+
+        val body = response.readBoundedUtf8(MAX_RESPONSE_BYTES, "Spot price API")
+        val root = json.parseToJsonElement(body) as? JsonObject ?: return emptyList()
+        val dataObj = root["data"] as? JsonObject ?: return emptyList()
+        val entries = dataObj[eleringKey] as? JsonArray ?: return emptyList()
+
+        val rawPoints = entries.mapNotNull { elem ->
+            val obj = elem as? JsonObject ?: return@mapNotNull null
+            val ts = (obj["timestamp"] as? JsonPrimitive)?.longOrNull ?: return@mapNotNull null
+            val eurPerMwh = (obj["price"] as? JsonPrimitive)?.doubleOrNull ?: return@mapNotNull null
+            if (!eurPerMwh.isFinite()) return@mapNotNull null
+            ts to (eurPerMwh / 1000.0)
+        }
+
+        return toSpotPricePoints(rawPoints, fromEpochSeconds, toEpochSeconds)
     }
 
     private suspend fun fetchFromEnergyCharts(
@@ -126,6 +182,12 @@ class SpotPriceClient(
     companion object {
         private const val USER_AGENT = "Vattar/0.5 (+https://github.com/bevonapp/vattar)"
         private const val MAX_RESPONSE_BYTES = 4L * 1024 * 1024
+        private val ELERING_ZONES = mapOf(
+            "EE" to "ee",
+            "FI" to "fi",
+            "LV" to "lv",
+            "LT" to "lt"
+        )
         // Energy-Charts uses mixed-case names for Italian bidding zones
         private val ENERGY_CHARTS_BZN_MAP = mapOf(
             "IT-NORTH" to "IT-North",
