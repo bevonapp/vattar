@@ -352,7 +352,7 @@ object InvoiceCalculator {
                 leviesCost += kwh * meta.exciseEurPerKwh
             }
 
-            if (meterConfig.energyPricingMode == EnergyPricingMode.SPOT) {
+            if (config.energyPricingMode == EnergyPricingMode.SPOT) {
                 totalSpotModeKwh += (dayKwh + nightKwh)
             }
             rawTotalSpotCost += spotCost
@@ -369,7 +369,7 @@ object InvoiceCalculator {
             val variableBase = rSpot + rMargin + rGridDay + rGridNight + rLevies
             val meterRefDate = Instant.fromEpochSeconds(refEpochSeconds).toLocalDateTime(meterTz).date
             val meterAdValoremRate = tariffCatalog.resolveAdValoremTaxRate(meterZone.code)
-            val meterVatRate = meterConfig.customVatRate ?: tariffCatalog.resolveVatRate(meterZone.code, meterRefDate)
+            val meterVatRate = config.customVatRate ?: tariffCatalog.resolveVatRate(meterZone.code, meterRefDate)
             val meterAdValorem = roundCents(variableBase.coerceAtLeast(0.0) * meterAdValoremRate)
             val meterSubtotal = roundCents(variableBase + meterAdValorem)
             val meterVat = roundCents(meterSubtotal * meterVatRate)
