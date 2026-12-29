@@ -26,6 +26,7 @@ import app.bevon.vattar.core.pricing.SpotPricePoint
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.darwin.Darwin
 import io.ktor.client.plugins.HttpTimeout
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -89,17 +90,20 @@ class VattarCoreBridge {
 
     // --- Discovery & Probing ---
 
+    @Throws(Exception::class, CancellationException::class)
     suspend fun probeLocalDevice(host: String, port: Int = 80): DiscoveredMeter? =
         withContext(Dispatchers.Default) {
             shellyAdapter.probeDevice(host, port)
         }
 
+    @Throws(Exception::class, CancellationException::class)
     suspend fun discoverCloudDevices(serverUrl: String, authKey: String): List<DiscoveredMeter> =
         withContext(Dispatchers.Default) {
             val adapter = getOrCreateCloudAdapter(serverUrl, authKey) ?: return@withContext emptyList()
             adapter.discoverDevices()
         }
 
+    @Throws(Exception::class, CancellationException::class)
     suspend fun clearCachedCloudAdapter() {
         cloudMutex.withLock {
             cachedCloudKey = null
@@ -109,6 +113,7 @@ class VattarCoreBridge {
 
     // --- Live & Historical Meter Data ---
 
+    @Throws(Exception::class, CancellationException::class)
     suspend fun fetchLiveStatus(
         meter: DiscoveredMeter,
         cloudServerUrl: String = "",
@@ -118,6 +123,7 @@ class VattarCoreBridge {
         adapter.fetchLiveStatus(meter)
     }
 
+    @Throws(Exception::class, CancellationException::class)
     suspend fun fetchEnergyIntervals(
         meter: DiscoveredMeter,
         fromEpochSeconds: Long,
@@ -139,6 +145,7 @@ class VattarCoreBridge {
 
     // --- Spot Prices ---
 
+    @Throws(Exception::class, CancellationException::class)
     suspend fun fetchSpotPrices(
         biddingZone: String,
         fromEpochSeconds: Long,
