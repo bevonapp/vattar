@@ -1,26 +1,6 @@
-name: iOS CI
+name: iOS CI (Manual Only — Xcode Cloud handles automatic iOS builds)
 
 on:
-  push:
-    branches: [ main ]
-    paths:
-      - 'core/**'
-      - 'iosApp/**'
-      - 'androidApp/build.gradle.kts'
-      - 'scripts/**'
-      - 'build.gradle.kts'
-      - 'settings.gradle.kts'
-      - '.github/workflows/ios-ci.yml'
-  pull_request:
-    branches: [ main ]
-    paths:
-      - 'core/**'
-      - 'iosApp/**'
-      - 'androidApp/build.gradle.kts'
-      - 'scripts/**'
-      - 'build.gradle.kts'
-      - 'settings.gradle.kts'
-      - '.github/workflows/ios-ci.yml'
   workflow_dispatch:
 
 permissions:
